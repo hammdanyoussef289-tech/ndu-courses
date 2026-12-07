@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>حاسبة المعدل — مكتبة المقررات</title>
+<meta name="description" content="حاسبة المعدل الأكاديمي لبرنامج ماجستير العلوم العسكرية، بأوزان الخطة الأكاديمية للدورة (٥٣).">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/gpa.css">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main">
+  <p class="loading" id="loading"></p>
+  <div class="gcols" id="app" hidden>
+    <section class="gcourses" aria-labelledby="h-courses">
+      <div class="gsec-h">
+        <div>
+          <h2 class="h-font" id="h-courses"></h2>
+          <p class="sub" id="coursesSub"></p>
+        </div>
+        <button type="button" class="btn" id="resetBtn" hidden></button>
+      </div>
+      <div class="groups" id="groups"></div>
+    </section>
+
+    <section class="gresults" id="results" aria-labelledby="h-results">
+      <div class="gsec-h"><h2 class="h-font" id="h-results"></h2></div>
+
+      <div class="rhero" id="rhero">
+        <div id="heroEmpty" class="rhero-full">
+          <div class="rhero-txt">
+            <p class="rhero-k" id="emptyK"></p>
+            <p class="rhero-t" id="emptyT"></p>
+          </div>
+          <div class="medal ghost" aria-hidden="true"><span class="medal-l">؟</span></div>
+        </div>
+        <div id="heroFull" class="rhero-full" hidden>
+          <div class="rhero-txt">
+            <p class="rhero-k"><span id="heroLabel"></span><span class="rhero-chip" id="heroChip"></span></p>
+            <p class="rhero-v" id="heroMid"></p>
+            <p class="rhero-r"><span id="heroRangeL"></span> <b id="heroRange"></b></p>
+            <p class="rhero-span" id="heroSpan" hidden></p>
+          </div>
+          <div class="medal" id="medal"></div>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis" hidden>
+        <div class="card kpi"><div class="kpi-l" id="k1l"></div><div class="kpi-v" id="k1v"></div><div class="kpi-s" id="k1s"></div></div>
+        <div class="card kpi"><div class="kpi-l" id="k2l"></div><div class="kpi-v" id="k2v"></div><div class="kpi-s" id="k2s"></div></div>
+        <div class="card kpi"><div class="kpi-l" id="k3l"></div><div class="kpi-v" id="k3v"></div><div class="kpi-s" id="k3s"></div></div>
+      </div>
+
+      <div class="card panel" id="mapCard">
+        <div class="chart-h">
+          <h3 class="h-font" id="mapT"></h3>
+          <p id="mapP"></p>
+        </div>
+        <div class="hmap" id="hmap"></div>
+        <div class="legend">
+          <span><i style="background:var(--mark)"></i><span id="lgSet"></span></span>
+          <span><i style="background:var(--track)"></i><span id="lgNot"></span></span>
+          <span id="lgWarn" hidden><i style="background:var(--warn)"></i><span id="lgWarnT"></span></span>
+          <span id="lgCrit" hidden><i style="background:var(--crit)"></i><span id="lgCritT"></span></span>
+        </div>
+      </div>
+
+      <div class="card panel" id="rangeCard" hidden>
+        <div class="chart-h">
+          <h3 class="h-font" id="rangeT"></h3>
+          <p id="rangeP"></p>
+        </div>
+        <div class="rchart" id="rchart"></div>
+      </div>
+
+      <details class="card method" id="method">
+        <summary><span id="methodT"></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="method-b" id="methodB">
+          <div class="tbl-wrap"><table class="scale" id="scaleTbl"><thead><tr id="scaleHead"></tr></thead><tbody></tbody></table></div>
+        </div>
+      </details>
+    </section>
+  </div>
+  <div class="gnote" id="gnote" hidden></div>
+</main>
+<footer id="foot"></footer>
+
+<div class="dock" id="dock" hidden>
+  <div class="dock-in">
+    <span class="dock-medal" id="dockMedal" aria-hidden="true"></span>
+    <div class="dock-t"><b id="dockMid"></b><span id="dockRange"></span></div>
+    <button type="button" class="dock-btn" id="dockBtn"></button>
+  </div>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<script src="js/gpa.js"></script>
+</body>
+</html>

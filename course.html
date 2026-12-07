@@ -45,7 +45,7 @@
     var nTopics = bank.sections.length, nCh = Object.keys(bank.chapters).length;
     hero.appendChild(el('ul', { class: 'chips' }, [
       el('li', { text: N.t('hoursAcad')(M.h) }),
-      el('li', { text: fmt((M.h / C.total * 100).toFixed(2)) + (ar ? '٪ ' : '% ') + N.t('ofGpa') }),
+      el('li', { text: N.pct2(M.h / C.total * 100) + ' ' + N.t('ofGpa') }),
       el('li', { text: ar ? fmt(nCh) + ' فصول · ' + fmt(nTopics) + ' موضوعاً' : nCh + ' chapters · ' + nTopics + ' topics' }),
       el('li', { text: ar ? M.book.ar : M.book.en })
     ]));

@@ -13,7 +13,9 @@
       backCourse: 'العودة إلى صفحة المقرر', loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل البيانات. أعد تحميل الصفحة.',
       of: 'من', q: 'سؤال', qs: 'سؤالاً', topics: 'مواضيع', topic: 'موضوع', chapter: 'الفصل',
       hoursAcad: function (h) { return h === 1 ? 'ساعة أكاديمية واحدة' : h === 2 ? 'ساعتان أكاديميتان' : (h <= 10 ? fmt(h) + ' ساعات أكاديمية' : fmt(h) + ' ساعة أكاديمية'); },
-      ofGpa: 'من المعدل العام'
+      hours: function (h) { return h === 1 ? 'ساعة واحدة' : h === 2 ? 'ساعتان' : (h <= 10 ? fmt(h) + ' ساعات' : fmt(h) + ' ساعة'); },
+      courses: function (n) { return n === 1 ? 'مقرر واحد' : n === 2 ? 'مقرران' : (n <= 10 ? fmt(n) + ' مقررات' : fmt(n) + ' مقرراً'); },
+      ofGpa: 'من\u00a0المعدل\u00a0العام' // no-break spaces keep the phrase on one line, as in the calculator
     },
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
@@ -25,7 +27,9 @@
       backCourse: 'Back to the course page', loading: 'Loading…', loadErr: 'Could not load the data. Reload the page.',
       of: 'of', q: 'question', qs: 'questions', topics: 'topics', topic: 'topic', chapter: 'Chapter',
       hoursAcad: function (h) { return h + (h === 1 ? ' academic hour' : ' academic hours'); },
-      ofGpa: 'of the overall GPA'
+      hours: function (h) { return h + (h === 1 ? ' hour' : ' hours'); },
+      courses: function (n) { return n + (n === 1 ? ' course' : ' courses'); },
+      ofGpa: 'of the overall\u00a0GPA'
     }
   };
 
@@ -39,6 +43,12 @@
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function fmt(x) { var s = String(x); return LANG === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }).replace(/\./g, '٫') : s; }
   function pct(x) { return fmt(Math.round(x)) + (LANG === 'ar' ? '٪' : '%'); }
+  /* Course weights use two decimals and the same rounding everywhere (home, course page, GPA calculator).
+     +1e-7 corrects binary rounding, e.g. 87.995 is stored as 87.99499… */
+  function r2(x) { return Math.round(x * 100 + 1e-7) / 100; }
+  function pct2(x) { return fmt(r2(x).toFixed(2)) + (LANG === 'ar' ? '٪' : '%'); }
+  function courseMeta(h, total) { return STR[LANG].hoursAcad(h) + ' · ' + pct2(h / total * 100) + ' ' + STR[LANG].ofGpa; }
+  function semMeta(n, h, total) { return STR[LANG].courses(n) + ' · ' + STR[LANG].hoursAcad(h) + ' · ' + pct2(h / total * 100) + ' ' + STR[LANG].ofGpa; }
   function pick(o, base) { return LANG === 'en' ? (o[base + 'en'] || o.en || o[base + 'ar'] || o.ar) : (o[base + 'ar'] || o.ar); }
 
   /* ── tiny DOM helper: text only, never HTML from data ── */
@@ -211,7 +221,7 @@
   }
 
   window.NDU = {
-    LANG: LANG, t: t, fmt: fmt, pct: pct, pick: pick, el: el, ICON: ICON, qs: qs,
+    LANG: LANG, t: t, fmt: fmt, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, stats: stats,
     header: header, footer: footer, localNote: localNote

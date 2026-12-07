@@ -29,7 +29,7 @@
     {"id": "c11", "ar": "مكافحة التمرد المشتركة", "en": "Joint Counterinsurgency", "h": 1, "s": 3},
     {"id": "c12", "ar": "التخطيط للعمليات المشتركة", "en": "Joint Operations Planning", "h": 13, "s": 4},
     {"id": "c13", "ar": "التمرين النهائي", "en": "Final Exercise", "h": 3, "s": 4},
-    {"id": "c04", "ar": "بحث التخرج", "en": "Graduation Research", "h": 6, "s": 0},
-    {"id": "c05", "ar": "العقيدة والفقه والسلوك", "en": "Creed, Jurisprudence and Conduct", "h": 4, "s": 0}
+    {"id": "c04", "ar": "بحث التخرج", "en": "Graduation Research", "h": 6, "s": 0, "note": {"ar": "يبدأ في الفصل الأول، ومناقشته في الفصل الرابع", "en": "Starts in Semester 1; defended in Semester 4"}},
+    {"id": "c05", "ar": "العقيدة والفقه والسلوك", "en": "Creed, Jurisprudence and Conduct", "h": 4, "s": 0, "note": {"ar": "على امتداد فصول البرنامج", "en": "Runs across all semesters"}}
   ]
 }

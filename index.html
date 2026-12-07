@@ -47,7 +47,7 @@
         var kids = [
           el('span', { class: 'cn', text: ar ? c.ar : c.en }),
           ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
-          el('span', { class: 'cm', text: N.t('hoursAcad')(c.h) + ' · ' + N.pct(c.h / d.totalHours * 100) + ' ' + N.t('ofGpa') }),
+          el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
           el('span', { class: 'cs' }, [el('span', { class: 'badge ' + (live ? 'live' : 'soon'), text: live ? (ar ? 'المواد متاحة' : 'Materials available') : (ar ? 'قريباً' : 'Coming soon') })])
         ];
         grid.appendChild(live
@@ -55,7 +55,7 @@
           : el('div', { class: 'card ccard off' }, kids));
       });
       main.appendChild(el('section', { class: 'sem' }, [
-        el('h2', { class: 'h-font' }, [ar ? S.ar : S.en, el('small', { text: N.t('hoursAcad')(hrs) })]),
+        el('h2', { class: 'h-font' }, [ar ? S.ar : S.en, el('small', { text: N.semMeta(list.length, hrs, d.totalHours) })]),
         grid
       ]));
     });
@@ -64,7 +64,7 @@
         el('h2', { class: 'h-font', text: ar ? 'حاسبة المعدل' : 'GPA calculator' }),
         el('p', { class: 'muted', style: 'margin:0', text: ar ? 'احسب معدلك التقديري بأوزان الخطة الأكاديمية للدورة (٥٣).' : 'Estimate your GPA with the Course 53 academic plan weights.' })
       ]),
-      el('a', { class: 'btn pri big', href: 'tools/gpa-calculator.html', text: ar ? 'افتح الحاسبة' : 'Open the calculator' })
+      el('a', { class: 'btn pri big', href: 'gpa.html', text: ar ? 'افتح الحاسبة' : 'Open the calculator' })
     ]));
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 })();
