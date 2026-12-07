@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>صفحة المقرر — مكتبة المقررات</title>
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="hero"></div>
+</section>
+<main class="page lift wrap" id="main"><div class="card raised loading" id="loading"></div></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct;
+  var slug = N.qs('c') || 'od';
+  N.header('course');
+  document.getElementById('loading').textContent = N.t('loading');
+
+  Promise.all([N.courseBySlug(slug), N.courseBySlug(slug).then(function (c) { return N.getJSON(c.meta.bank); })]).then(function (r) {
+    var C = r[0], M = C.meta, bank = r[1].questions ? r[1] : r[1][0];
+    var sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
+    document.title = (ar ? M.ar : M.en) + (ar ? ' — مكتبة المقررات' : ' — Course Library');
+    var chName = function (k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || bank.chapters[k]); };
+
+    /* hero */
+    var hero = document.getElementById('hero');
+    hero.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+      el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+      el('span', { text: ar ? sem.ar : sem.en }), el('span', { 'aria-hidden': 'true', text: '›' }),
+      el('span', { 'aria-current': 'page', style: 'color:#fff', text: ar ? M.ar : M.en })
+    ]));
+    hero.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: ar ? sem.ar : sem.en }), el('span', { class: 'code', dir: 'ltr', text: M.code })]));
+    hero.appendChild(el('h1', { class: 'h-font', text: ar ? M.ar : M.en }));
+    hero.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: M.en }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: M.ar }));
+    var nTopics = bank.sections.length, nCh = Object.keys(bank.chapters).length;
+    hero.appendChild(el('ul', { class: 'chips' }, [
+      el('li', { text: N.t('hoursAcad')(M.h) }),
+      el('li', { text: fmt((M.h / C.total * 100).toFixed(2)) + (ar ? '٪ ' : '% ') + N.t('ofGpa') }),
+      el('li', { text: ar ? fmt(nCh) + ' فصول · ' + fmt(nTopics) + ' موضوعاً' : nCh + ' chapters · ' + nTopics + ' topics' }),
+      el('li', { text: ar ? M.book.ar : M.book.en })
+    ]));
+
+    return N.answers(slug).then(function (map) {
+      var st = N.stats(bank, map);
+      document.getElementById('loading').remove();
+      var main = document.getElementById('main');
+
+      /* progress strip */
+      var lastSec = st.lastSec ? st.bySec[st.lastSec] : null;
+      var strip = el('section', { class: 'card raised pstrip', 'aria-labelledby': 'h-progress' }, [
+        el('div', { class: 'main' }, [
+          el('h2', { id: 'h-progress', text: ar ? 'تقدّمك في المقرر' : 'Your progress in this course' }),
+          el('p', { class: 'bignum' }, [el('b', { text: fmt(st.done) }), el('span', { class: 'muted', text: (ar ? 'من ' + fmt(st.total) + ' سؤال · ' : 'of ' + st.total + ' questions · ') + pct(st.done / st.total * 100) })]),
+          el('div', { class: 'bar', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (st.done / st.total * 100) + '%' })])
+        ]),
+        el('div', { class: 'tiles' }, [
+          el('div', { class: 'tile' }, [el('div', { class: 'l', text: ar ? 'دقة الإجابات' : 'Accuracy' }), el('div', { class: 'v', text: st.done ? pct(st.right / st.done * 100) : '—' }), el('div', { class: 's', text: ar ? fmt(st.right) + ' إجابة صحيحة' : st.right + ' correct answers' })]),
+          el('div', { class: 'tile' }, [el('div', { class: 'l', text: ar ? 'المواضيع المكتملة' : 'Topics completed' }), el('div', { class: 'v' }, [fmt(st.topicsDone) + ' ', el('small', { text: (ar ? 'من ' : 'of ') + fmt(nTopics) })]), el('div', { class: 's', text: st.inProg ? (ar ? fmt(st.inProg) + ' قيد التقدّم' : st.inProg + ' in progress') : (ar ? 'لا شيء قيد التقدّم' : 'none in progress') })]),
+          el('div', { class: 'tile cream' }, lastSec ? [
+            el('div', { class: 'l', text: ar ? 'آخر موضوع' : 'Last topic' }),
+            el('div', { class: 'v', lang: 'ar', text: lastSec.sec.title }),
+            el('div', { class: 's', text: (ar ? 'الفصل ' + fmt(lastSec.sec.ch) + ' · ' + fmt(lastSec.done) + ' من ' + fmt(lastSec.total) : 'Chapter ' + lastSec.sec.ch + ' · ' + lastSec.done + ' of ' + lastSec.total) })
+          ] : [
+            el('div', { class: 'l', text: ar ? 'ابدأ من هنا' : 'Start here' }),
+            el('div', { class: 'v', lang: 'ar', text: bank.sections[0].title }),
+            el('div', { class: 's', text: ar ? 'الفصل ١' : 'Chapter 1' })
+          ])
+        ]),
+        el('a', { class: 'btn pri big', href: 'quiz.html?c=' + slug + '&mode=continue', html: '' }, [st.done ? (ar ? 'أكمل من حيث توقفت' : 'Continue where you left off') : (ar ? 'ابدأ التدريب' : 'Start practising')])
+      ]);
+      strip.lastChild.insertAdjacentHTML('beforeend', N.ICON.fwd.replace('class="flip"', 'class="flip" width="18" height="18"'));
+      main.appendChild(strip);
+      N.localNote(strip.querySelector('.main'));
+
+      /* materials */
+      var sec = el('section', { class: 'sec', 'aria-labelledby': 'h-mat' }, [
+        el('h2', { class: 'h-font', id: 'h-mat', text: ar ? 'مواد المقرر' : 'Course materials' }),
+        el('p', { class: 'sub', text: ar ? 'الملفات للتنزيل، والأسئلة تُحل هنا ويُحفظ تقدّمك.' : 'Files are for download; questions are answered here and your progress is saved. The materials are in Arabic.' })
+      ]);
+      var cols = el('div', { class: 'cols' });
+
+      /* bank */
+      var tf = bank.questions.filter(function (q) { return q.t === 'tf'; }).length, mc = bank.questions.length - tf;
+      var chl = el('ul', { class: 'chlist' });
+      Object.keys(bank.chapters).forEach(function (k) {
+        var c = st.byCh[k];
+        var state = c.done === c.total ? 'done' : (c.done ? 'prog' : '');
+        var stText = state === 'done' ? (ar ? 'اكتمل · دقة ' : 'Complete · ') + pct(c.right / c.done * 100) + (ar ? '' : ' accuracy')
+          : state === 'prog' ? (ar ? 'قيد التقدّم · دقة ' : 'In progress · ') + pct(c.right / c.done * 100) + (ar ? '' : ' accuracy')
+          : (ar ? 'لم تبدأ بعد' : 'Not started');
+        var topics = el('ul', { class: 'topics' });
+        bank.sections.filter(function (s) { return s.ch === +k; }).forEach(function (s) {
+          var x = st.bySec[s.id];
+          topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id }, [
+            el('span', { class: 'tn', lang: 'ar', text: s.title }),
+            el('span', { class: 'tc' + (x.done === x.total ? ' done' : ''), text: fmt(x.done) + ' / ' + fmt(x.total) })
+          ])]));
+        });
+        topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + k, style: 'background:#F2FAF8;font-weight:700;color:#005E55' }, [
+          el('span', { text: ar ? 'اختبار الفصل كاملاً' : 'Full chapter test' }), el('span', { class: 'tc', text: fmt(c.total) + ' ' + (ar ? 'سؤالاً' : 'questions') })
+        ])]));
+        chl.appendChild(el('li', null, [el('details', null, [
+          el('summary', null, [
+            el('div', { class: 'chrow' }, [el('span', { class: 'n', text: chName(k) }), el('span', { class: 'st ' + state, text: stText })]),
+            el('div', { class: 'chmeta', html: N.ICON.caret }, [ar ? fmt(c.topics) + ' مواضيع · ' + fmt(c.done) + ' من ' + fmt(c.total) + ' سؤالاً' : c.topics + ' topics · ' + c.done + ' of ' + c.total + ' questions']),
+            el('div', { class: 'bar thin', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (c.done / c.total * 100) + '%' })])
+          ]),
+          topics
+        ])]));
+      });
+      var mode = function (href, label, soft) { return el('a', { class: 'btn' + (soft ? ' soft' : ''), href: href, text: label }); };
+      var bankCard = el('article', { class: 'card bank', 'aria-labelledby': 'h-bank' }, [
+        el('div', { class: 'bank-h' }, [
+          el('span', { class: 'ic', html: N.ICON.bank }),
+          el('div', { class: 'grow' }, [
+            el('h3', { class: 'h-font', id: 'h-bank', text: ar ? 'بنك الأسئلة التفاعلي' : 'Interactive question bank' }),
+            el('p', { text: ar ? fmt(bank.questions.length) + ' سؤال · ' + fmt(mc) + ' اختيار من متعدد · ' + fmt(tf) + ' صح وخطأ' : bank.questions.length + ' questions · ' + mc + ' multiple choice · ' + tf + ' true or false' })
+          ]),
+          el('a', { class: 'btn white', href: 'quiz.html?c=' + slug + '&mode=continue', text: ar ? 'ابدأ التدريب' : 'Start practising' })
+        ]),
+        el('p', { class: 'intro', text: ar ? 'افتح الفصل لترى مواضيعه. بعد كل إجابة يظهر الصواب وتعليله وموضعه في الكراس.' : 'Open a chapter to see its topics. After each answer you see the right choice, the reason, and where it is in the booklet.' }),
+        chl,
+        el('div', { class: 'modes' }, [
+          el('div', { class: 'lbl', text: ar ? 'طرق أخرى للتدريب' : 'Other ways to practise' }),
+          el('div', { class: 'row' }, [
+            mode('quiz.html?c=' + slug + '&mode=sample', ar ? 'عيّنة متوازنة (٢٠ سؤالاً)' : 'Balanced sample (20)', true),
+            mode('quiz.html?c=' + slug + '&mode=random', ar ? 'ترتيب عشوائي' : 'Random order'),
+            mode('quiz.html?c=' + slug + '&mode=mistakes', ar ? 'أخطائي السابقة' : 'My past mistakes')
+          ])
+        ])
+      ]);
+
+      /* files */
+      var files = el('div', { class: 'files' });
+      M.files.forEach(function (f) {
+        files.appendChild(el('article', { class: 'card file', 'aria-labelledby': 'h-' + f.key }, [
+          el('img', { class: f.shape, src: f.thumb, alt: '', loading: 'lazy' }),
+          el('div', { class: 'body' }, [
+            el('h3', { class: 'h-font', id: 'h-' + f.key, text: ar ? f.ar : f.en }),
+            el('p', { text: ar ? f.dar : f.den }),
+            el('p', { class: 'meta', text: (ar ? fmt(f.pages) + (f.pages <= 10 ? ' صفحات' : ' صفحة') : f.pages + ' pages') + ' · PDF · ' + fmt(f.mb) + (ar ? ' ميجابايت' : ' MB') }),
+            el('div', { class: 'acts' }, [
+              el('a', { class: 'btn pri', href: f.href, download: '', html: N.ICON.down }, [ar ? 'تنزيل' : 'Download']),
+              el('a', { class: 'btn', href: f.href, target: '_blank', rel: 'noopener', text: ar ? 'عرض' : 'View' })
+            ])
+          ])
+        ]));
+      });
+      cols.appendChild(bankCard); cols.appendChild(files); sec.appendChild(cols);
+
+      /* mind map */
+      if (M.mindmap) {
+        sec.appendChild(el('article', { class: 'card map', 'aria-labelledby': 'h-map' }, [
+          el('div', { class: 'txt' }, [
+            el('h3', { class: 'h-font', id: 'h-map', text: ar ? 'الخريطة الذهنية' : 'Mind map' }),
+            el('p', { text: ar ? 'صفحة واحدة تربط مفاهيم الفصول الخمسة، من دليل المراجعة (ص ٣).' : 'One page linking the concepts of all five chapters, from the review guide (p. 3).' }),
+            el('div', { class: 'acts' }, [
+              el('a', { class: 'btn pri', href: M.mindmap.view, target: '_blank', rel: 'noopener', html: N.ICON.expand }, [ar ? 'عرض بالحجم الكامل' : 'View full size']),
+              el('a', { class: 'btn', href: M.mindmap.download, download: '', text: ar ? 'تنزيل صورة' : 'Download image' })
+            ])
+          ]),
+          el('a', { class: 'pic', href: M.mindmap.view, target: '_blank', rel: 'noopener', 'aria-label': ar ? 'عرض الخريطة الذهنية بالحجم الكامل' : 'View the mind map full size' }, [
+            el('img', { src: M.mindmap.thumb, alt: ar ? 'الخريطة الذهنية لمقرر ' + M.ar : 'Mind map of ' + M.en, loading: 'lazy' })
+          ])
+        ]));
+      }
+      main.appendChild(sec);
+    });
+  }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+})();
+</script>
+</body>
+</html>

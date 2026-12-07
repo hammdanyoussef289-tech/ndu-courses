@@ -1,0 +1,35 @@
+{
+  "totalHours": 47,
+  "semesters": [
+    {"s": 1, "ar": "الفصل الأول", "en": "Semester 1"},
+    {"s": 2, "ar": "الفصل الثاني", "en": "Semester 2"},
+    {"s": 3, "ar": "الفصل الثالث", "en": "Semester 3"},
+    {"s": 4, "ar": "الفصل الرابع", "en": "Semester 4"},
+    {"s": 0, "ar": "مقررات ممتدة عبر البرنامج", "en": "Program-long courses"}
+  ],
+  "courses": [
+    {"id": "c01", "ar": "البحث العلمي", "en": "Scientific Research", "h": 1, "s": 1},
+    {"id": "c02", "ar": "القيادة العسكرية", "en": "Military Leadership", "h": 3, "s": 1},
+    {"id": "c03", "ar": "الدراسات العامة", "en": "General Studies", "h": 3, "s": 1},
+    {"id": "c06", "ar": "نظريات الحرب", "en": "Theories of War", "h": 1, "s": 2},
+    {"id": "c07", "ar": "الاستراتيجية والعقيدة العسكرية", "en": "Strategy and Military Doctrine", "h": 2, "s": 2},
+    {"id": "c08", "ar": "الإدارة الدفاعية", "en": "Defense Management", "h": 2, "s": 2},
+    {"id": "c09", "ar": "الفن والتصميم العملياتي", "en": "Operational Art and Design", "h": 2, "s": 2, "slug": "od", "code": "MMS-AD-755",
+     "book": {"ar": "كراس «الفن والتصميم العملياتي» — الطبعة الثانية، جمادى الأولى ١٤٤٨هـ", "en": "Booklet: Operational Art and Design, 2nd edition, Jumada al-Ula 1448 AH"},
+     "bank": "data/od-bank.json",
+     "chaptersEn": {"1": "Evolution of the concept of operational art", "2": "Introduction to operational art and design", "3": "The operational environment and defining the problem", "4": "Elements of operational design", "5": "Operational design methodology"},
+     "files": [
+       {"key": "guide", "ar": "دليل المراجعة", "en": "Review guide", "dar": "الكراس كاملاً، فصلاً فصلاً، مع الخريطة الذهنية.", "den": "The whole booklet, chapter by chapter, with the mind map.", "href": "files/od/review-guide.pdf", "thumb": "assets/img/thumb-guide.webp", "pages": 54, "mb": 1.5, "shape": "portrait"},
+       {"key": "osara", "ar": "العصارة", "en": "Distilled notes", "dar": "خلاصة مركّزة للفصول الخمسة للمراجعة السريعة.", "den": "A condensed summary of all five chapters for quick review.", "href": "files/od/osara.pdf", "thumb": "assets/img/thumb-osara.webp", "pages": 19, "mb": 0.97, "shape": "landscape"},
+       {"key": "disc", "ar": "متطلبات حلقات النقاش", "en": "Discussion seminar requirements", "dar": "ما تتطلبه حلقات النقاش في هذا المقرر.", "den": "What the discussion seminars in this course require.", "href": "files/od/discussion-requirements.pdf", "thumb": "assets/img/thumb-discussion.webp", "pages": 3, "mb": 1.5, "shape": "portrait"}
+     ],
+     "mindmap": {"view": "files/od/mind-map.webp", "download": "files/od/mind-map.png", "thumb": "assets/img/thumb-mindmap.webp"}
+    },
+    {"id": "c10", "ar": "القدرات العسكرية في العمليات المشتركة", "en": "Military Capabilities in Joint Operations", "h": 6, "s": 3},
+    {"id": "c11", "ar": "مكافحة التمرد المشتركة", "en": "Joint Counterinsurgency", "h": 1, "s": 3},
+    {"id": "c12", "ar": "التخطيط للعمليات المشتركة", "en": "Joint Operations Planning", "h": 13, "s": 4},
+    {"id": "c13", "ar": "التمرين النهائي", "en": "Final Exercise", "h": 3, "s": 4},
+    {"id": "c04", "ar": "بحث التخرج", "en": "Graduation Research", "h": 6, "s": 0},
+    {"id": "c05", "ar": "العقيدة والفقه والسلوك", "en": "Creed, Jurisprudence and Conduct", "h": 4, "s": 0}
+  ]
+}

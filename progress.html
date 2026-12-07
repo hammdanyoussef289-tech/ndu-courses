@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>تقدّمي — مكتبة المقررات</title>
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<main class="page wrap" id="main" style="max-width:1040px;padding-top:18px;padding-bottom:56px">
+  <a class="back" id="back" href="course.html?c=od"></a>
+  <h1 class="h-font" id="h1" style="margin:4px 0 0;font-size:38px;line-height:1.35;color:#0A4644"></h1>
+  <p class="muted" id="sub" style="margin:0"></p>
+  <div id="body"><p class="loading" id="loading"></p></div>
+</main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct;
+  var slug = N.qs('c') || 'od';
+  N.header('progress');
+  var back = document.getElementById('back');
+  back.href = 'course.html?c=' + slug; back.innerHTML = N.ICON.back; back.appendChild(document.createTextNode(N.t('backCourse')));
+  document.getElementById('h1').textContent = N.t('progress');
+  document.getElementById('loading').textContent = N.t('loading');
+  var body = document.getElementById('body');
+
+  N.courseBySlug(slug).then(function (C) { return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug)]); }).then(function (r) {
+    var M = r[0].meta, bank = r[1], map = r[2], st = N.stats(bank, map);
+    document.title = N.t('progress') + ' — ' + (ar ? M.ar : M.en);
+    document.getElementById('sub').textContent = (ar ? M.ar : M.en) + (ar ? ' · بنك الأسئلة' : ' · Question bank');
+    body.innerHTML = '';
+    N.localNote(body);
+    var chName = function (k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || ''); };
+
+    if (!st.done) {
+      body.appendChild(el('div', { class: 'card empty', style: 'margin-top:18px' }, [
+        el('p', { style: 'margin:0 0 12px', text: ar ? 'لم تُجب عن أي سؤال بعد. ابدأ وسيظهر تقدّمك هنا.' : 'You have not answered any questions yet. Start and your progress will show here.' }),
+        el('a', { class: 'btn pri big', href: 'quiz.html?c=' + slug + '&mode=continue', text: ar ? 'ابدأ التدريب' : 'Start practising' })
+      ]));
+      return;
+    }
+
+    var remaining = st.total - st.done;
+    var tile = function (cls, l, v, small, s, bar) {
+      return el('div', { class: 'card ptile' + (cls ? ' ' + cls : '') }, [
+        el('div', { class: 'l', text: l }),
+        el('div', { class: 'v' }, [v + (small ? ' ' : ''), small ? el('small', { text: small }) : null]),
+        bar != null ? el('div', { class: 'bar thin', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + bar + '%' })]) : el('div', { class: 's', text: s })
+      ]);
+    };
+    body.appendChild(el('div', { class: 'ptiles' }, [
+      tile('', ar ? 'أجبت عن' : 'Answered', fmt(st.done), (ar ? 'من ' : 'of ') + fmt(st.total), '', st.done / st.total * 100),
+      tile('', ar ? 'دقة الإجابات' : 'Accuracy', pct(st.right / st.done * 100), '', ar ? fmt(st.right) + ' صحيحة · ' + fmt(st.done - st.right) + ' خاطئة' : st.right + ' right · ' + (st.done - st.right) + ' wrong'),
+      tile('', ar ? 'المواضيع المكتملة' : 'Topics completed', fmt(st.topicsDone), (ar ? 'من ' : 'of ') + fmt(bank.sections.length), st.inProg ? (ar ? fmt(st.inProg) + ' قيد التقدّم' : st.inProg + ' in progress') : ''),
+      tile('cream', ar ? 'متبقٍّ' : 'Remaining', fmt(remaining), ar ? 'سؤالاً' : 'questions', ar ? 'من ' + fmt(st.total) + ' في البنك' : 'of ' + st.total + ' in the bank')
+    ]));
+
+    /* chapters */
+    var ul = el('ul', { class: 'card plist' });
+    Object.keys(bank.chapters).forEach(function (k) {
+      var c = st.byCh[k];
+      var right = c.done ? [(ar ? fmt(c.done) + ' من ' + fmt(c.total) + ' · ' : c.done + ' of ' + c.total + ' · '), el('b', { style: 'color:#0D1F2D', text: (ar ? 'دقة ' : '') + pct(c.right / c.done * 100) + (ar ? '' : ' accuracy') })]
+        : [(ar ? '٠ من ' + fmt(c.total) + ' · لم تبدأ بعد' : '0 of ' + c.total + ' · not started')];
+      ul.appendChild(el('li', null, [
+        el('div', { class: 'chrow' }, [el('span', { class: 'n', text: chName(k) }), el('span', { class: 'muted', style: 'font-size:14px' }, right)]),
+        el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (c.done / c.total * 100) + '%' })])
+      ]));
+    });
+    body.appendChild(el('section', { class: 'sec', style: 'margin-top:28px' }, [el('h2', { class: 'h-font', style: 'margin-bottom:10px;font-size:26px', text: ar ? 'حسب الفصل' : 'By chapter' }), ul]));
+
+    /* weak topics: lowest accuracy among topics with at least 3 answers and under 80% */
+    var weak = bank.sections.map(function (s) { return st.bySec[s.id]; })
+      .filter(function (x) { return x.done >= 3 && x.right / x.done < 0.8; })
+      .sort(function (a, b) { return a.right / a.done - b.right / b.done || b.done - a.done; }).slice(0, 3);
+    var wsec = el('section', { class: 'sec', style: 'margin-top:28px' }, [
+      el('h2', { class: 'h-font', style: 'font-size:26px', text: ar ? 'مواضيع تحتاج مراجعة' : 'Topics to review' }),
+      el('p', { class: 'sub', style: 'margin:0 0 12px', text: weak.length ? (ar ? 'أقل المواضيع دقةً في إجاباتك، مع موضعها في الكراس.' : 'Your least accurate topics, with where they are in the booklet.') : (ar ? 'لا مواضيع ضعيفة حتى الآن: دقتك ٨٠٪ أو أكثر في كل موضوع أجبت فيه عن ثلاثة أسئلة على الأقل.' : 'No weak topics so far: you are at 80% or more in every topic where you answered at least three questions.') })
+    ]);
+    if (weak.length) {
+      var row = el('div', { class: 'weak' });
+      weak.forEach(function (x) {
+        var s = x.sec, part = x.done < x.total;
+        row.appendChild(el('article', { class: 'card wcard' }, [
+          el('p', { class: 'muted', style: 'font-size:13px', text: chName(String(s.ch)).split(' — ')[0] + (part ? (ar ? ' · قيد التقدّم ' + fmt(x.done) + ' من ' + fmt(x.total) : ' · in progress ' + x.done + ' of ' + x.total) : '') }),
+          el('h3', { lang: 'ar', text: s.title }),
+          el('p', { class: 'sc' }, [el('b', { text: ar ? fmt(x.right) + ' من ' + fmt(x.done) + ' صحيحة' : x.right + ' of ' + x.done + ' right' }), el('span', { class: 'muted', text: ' · ' + pct(x.right / x.done * 100) })]),
+          el('p', { class: 'muted', style: 'font-size:13.5px', text: (ar ? 'الكراس: الفقرة ' : 'Booklet: para. ') + s.para + (s.sub ? ' ' + s.sub : '') + (ar ? ' · ص ' : ' · pp. ') + s.pages }),
+          el('a', { class: 'btn' + (part ? ' pri' : ''), href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, text: part ? (ar ? 'أكمل الموضوع' : 'Finish the topic') : (ar ? 'أعد أسئلة الموضوع' : 'Redo this topic') })
+        ]));
+      });
+      wsec.appendChild(row);
+    }
+    body.appendChild(wsec);
+
+    /* next step */
+    var nextCh = Object.keys(bank.chapters).filter(function (k) { return st.byCh[k].done === 0; })[0];
+    if (nextCh) {
+      var c = st.byCh[nextCh];
+      body.appendChild(el('section', { class: 'next' }, [
+        el('div', { style: 'flex:1 1 280px;min-width:0' }, [
+          el('h2', { class: 'h-font', text: ar ? 'لم تبدأ ' + bank.chapters[nextCh].split(' — ')[0] + ' بعد' : 'You have not started chapter ' + nextCh }),
+          el('p', { text: (ar ? (bank.chapters[nextCh].split(' — ')[1] || '') + ' · ' + fmt(c.total) + ' سؤالاً في ' + fmt(c.topics) + ' مواضيع' : (M.chaptersEn[nextCh] || '') + ' · ' + c.total + ' questions in ' + c.topics + ' topics') })
+        ]),
+        el('a', { class: 'btn white big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + bank.sections.filter(function (s) { return s.ch === +nextCh; })[0].id, text: ar ? 'ابدأه الآن' : 'Start it now' })
+      ]));
+    }
+  }).catch(function () { body.textContent = N.t('loadErr'); });
+})();
+</script>
+</body>
+</html>

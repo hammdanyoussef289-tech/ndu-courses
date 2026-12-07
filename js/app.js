@@ -1,0 +1,220 @@
+/* Shared code: language, header/footer, sign-in, and progress storage. */
+(function () {
+  'use strict';
+
+  var STR = {
+    ar: {
+      site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
+      langBtn: 'English', progress: 'تقدّمي', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
+      preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
+      disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
+      localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
+      localMode: 'الموقع في وضع التجربة: الحسابات تُفعَّل بعد ربط قاعدة البيانات، وتقدّمك محفوظ على هذا الجهاز.',
+      backCourse: 'العودة إلى صفحة المقرر', loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل البيانات. أعد تحميل الصفحة.',
+      of: 'من', q: 'سؤال', qs: 'سؤالاً', topics: 'مواضيع', topic: 'موضوع', chapter: 'الفصل',
+      hoursAcad: function (h) { return h === 1 ? 'ساعة أكاديمية واحدة' : h === 2 ? 'ساعتان أكاديميتان' : (h <= 10 ? fmt(h) + ' ساعات أكاديمية' : fmt(h) + ' ساعة أكاديمية'); },
+      ofGpa: 'من المعدل العام'
+    },
+    en: {
+      site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
+      langBtn: 'عربي', progress: 'My progress', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
+      preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
+      disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
+      localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
+      localMode: 'Trial mode: accounts switch on once the database is connected. Your progress is saved on this device.',
+      backCourse: 'Back to the course page', loading: 'Loading…', loadErr: 'Could not load the data. Reload the page.',
+      of: 'of', q: 'question', qs: 'questions', topics: 'topics', topic: 'topic', chapter: 'Chapter',
+      hoursAcad: function (h) { return h + (h === 1 ? ' academic hour' : ' academic hours'); },
+      ofGpa: 'of the overall GPA'
+    }
+  };
+
+  /* ── language ── */
+  var LANG = 'ar';
+  try { LANG = localStorage.getItem('ndu.lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  function t(k) { return STR[LANG][k]; }
+  function setLang(l) { try { localStorage.setItem('ndu.lang', l); } catch (e) {} location.reload(); }
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function fmt(x) { var s = String(x); return LANG === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }).replace(/\./g, '٫') : s; }
+  function pct(x) { return fmt(Math.round(x)) + (LANG === 'ar' ? '٪' : '%'); }
+  function pick(o, base) { return LANG === 'en' ? (o[base + 'en'] || o.en || o[base + 'ar'] || o.ar) : (o[base + 'ar'] || o.ar); }
+
+  /* ── tiny DOM helper: text only, never HTML from data ── */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'html') n.innerHTML = v; /* static icon markup only */
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var ICON = {
+    user: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    fwd: '<svg aria-hidden="true" class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    back: '<svg aria-hidden="true" class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+    down: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    expand: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    bank: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg>',
+    book: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
+    caret: '<svg aria-hidden="true" class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+  };
+  // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
+
+  /* ── data ── */
+  var cache = {};
+  function getJSON(url) {
+    if (!cache[url]) cache[url] = fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return cache[url];
+  }
+  function courses() { return getJSON('data/courses.json'); }
+  function courseBySlug(slug) {
+    return courses().then(function (d) {
+      var c = d.courses.filter(function (x) { return x.slug === slug; })[0];
+      if (!c) throw new Error('no course');
+      return { meta: c, total: d.totalHours, semesters: d.semesters };
+    });
+  }
+  function qs(name) { return new URLSearchParams(location.search).get(name); }
+
+  /* ── auth (Supabase) ── */
+  var cfg = window.SITE_CONFIG || {};
+  var sb = null;
+  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) {
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  }
+  var sessionP = sb ? sb.auth.getSession().then(function (r) { return r.data.session; }).catch(function () { return null; }) : Promise.resolve(null);
+  function user() { return sessionP.then(function (s) { return s ? s.user : null; }); }
+
+  /* ── progress store ── */
+  function localKey(course) { return 'ndu.answers.' + course; }
+  function readLocal(course) { try { return JSON.parse(localStorage.getItem(localKey(course)) || '{}') || {}; } catch (e) { return {}; } }
+  function writeLocal(course, map) { try { localStorage.setItem(localKey(course), JSON.stringify(map)); } catch (e) {} }
+
+  // answers map: { [questionId]: { c: correct(bool), ch: choice(string), n: attempts, at: iso } }
+  var mem = {};
+  function answers(course) {
+    if (mem[course]) return mem[course];
+    mem[course] = user().then(function (u) {
+      var local = readLocal(course);
+      if (!u || !sb) return local;
+      return sb.from('answers').select('question_id,choice,correct,attempts,updated_at').eq('course', course).then(function (r) {
+        if (r.error) throw r.error;
+        var map = {};
+        r.data.forEach(function (row) { map[row.question_id] = { c: row.correct, ch: row.choice, n: row.attempts, at: row.updated_at }; });
+        // Answers given before signing in on this device are moved into the account once.
+        var up = [];
+        Object.keys(local).forEach(function (id) {
+          if (!map[id]) { map[id] = local[id]; up.push(row(u, course, id, local[id])); }
+        });
+        if (up.length) sb.from('answers').upsert(up, { onConflict: 'user_id,course,question_id' }).then(function (res) { if (!res.error) writeLocal(course, {}); });
+        return map;
+      }).catch(function () { return local; });
+    });
+    return mem[course];
+  }
+  function row(u, course, id, a) {
+    return { user_id: u.id, course: course, question_id: +id, choice: String(a.ch), correct: !!a.c, attempts: a.n || 1, updated_at: a.at || new Date().toISOString() };
+  }
+  function saveAnswer(course, id, choice, correct) {
+    return answers(course).then(function (map) {
+      var prev = map[id];
+      var a = { c: !!correct, ch: String(choice), n: (prev && prev.n ? prev.n : 0) + 1, at: new Date().toISOString() };
+      map[id] = a;
+      return user().then(function (u) {
+        if (!u || !sb) { writeLocal(course, map); return 'local'; }
+        return sb.from('answers').upsert([row(u, course, id, a)], { onConflict: 'user_id,course,question_id' }).then(function (r) {
+          if (r.error) { var l = readLocal(course); l[id] = a; writeLocal(course, l); return 'local'; }
+          return 'cloud';
+        });
+      });
+    });
+  }
+
+  /* ── stats from a bank + answers ── */
+  function stats(bank, map) {
+    var c = bank.questions.length ? bank : null;
+    var bySec = {}, byCh = {};
+    bank.sections.forEach(function (s) { bySec[s.id] = { sec: s, total: 0, done: 0, right: 0, last: null }; });
+    Object.keys(bank.chapters).forEach(function (k) { byCh[k] = { ch: +k, total: 0, done: 0, right: 0, topics: 0, topicsDone: 0 }; });
+    var done = 0, right = 0, lastAt = '', lastSec = null;
+    bank.questions.forEach(function (q) {
+      var S = bySec[q.s], C = byCh[S.sec.ch];
+      S.total++; C.total++;
+      var a = map[q.id];
+      if (a) {
+        S.done++; C.done++; done++;
+        if (a.c) { S.right++; C.right++; right++; }
+        if (a.at > lastAt) { lastAt = a.at; lastSec = q.s; }
+      }
+    });
+    bank.sections.forEach(function (s) {
+      var C = byCh[s.ch]; C.topics++;
+      if (bySec[s.id].done === bySec[s.id].total) C.topicsDone++;
+    });
+    var topicsDone = bank.sections.filter(function (s) { return bySec[s.id].done === bySec[s.id].total; }).length;
+    var inProg = bank.sections.filter(function (s) { var x = bySec[s.id]; return x.done > 0 && x.done < x.total; }).length;
+    return { total: bank.questions.length, done: done, right: right, bySec: bySec, byCh: byCh, topicsDone: topicsDone, inProg: inProg, lastSec: lastSec, hasBank: !!c };
+  }
+
+  /* ── header & footer ── */
+  function header(active) {
+    var top = document.getElementById('top');
+    if (!top) return;
+    var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
+      el('button', { type: 'button', class: 'nbtn ghost', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
+      el('a', { href: 'progress.html?c=od', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
+    ]);
+    var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
+    var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost' + (active === 'login' ? ' on' : ''), text: t('signIn') });
+    nav.appendChild(acct);
+    user().then(function (u) {
+      if (u) {
+        var b = el('button', { type: 'button', class: 'nbtn ghost', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });
+        nav.replaceChild(b, acct);
+      }
+    });
+    top.className = 'top';
+    top.appendChild(el('div', { class: 'wrap' }, [
+      el('a', { href: 'index.html', class: 'brand' }, [
+        el('img', { src: 'assets/img/lockup-white.webp', alt: t('uni'), width: '145', height: '42' }),
+        el('span', { class: 'sep', 'aria-hidden': 'true' }),
+        el('span', { class: 'names' }, [el('span', { class: 't1', text: t('site') }), el('span', { class: 't2', text: t('program') })])
+      ]),
+      nav
+    ]));
+  }
+  function footer() {
+    var f = document.getElementById('foot');
+    if (!f) return;
+    f.className = 'foot';
+    f.appendChild(el('div', { class: 'wrap' }, [
+      el('div', { class: 'by' }, [
+        el('img', { src: 'assets/img/crest-color.webp', alt: '', 'aria-hidden': 'true', width: '36', height: '38' }),
+        el('div', null, [el('div', { class: 'l', text: t('preparedBy') }), el('div', { class: 'n', text: t('author') })])
+      ]),
+      el('p', { text: t('disclaimer') })
+    ]));
+  }
+  function localNote(container) {
+    user().then(function (u) {
+      if (u) return;
+      container.appendChild(el('p', { class: 'note-local', text: sb ? t('localNote') : t('localMode') }));
+    });
+  }
+
+  window.NDU = {
+    LANG: LANG, t: t, fmt: fmt, pct: pct, pick: pick, el: el, ICON: ICON, qs: qs,
+    getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
+    sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, stats: stats,
+    header: header, footer: footer, localNote: localNote
+  };
+  document.addEventListener('DOMContentLoaded', function () { footer(); });
+})();
