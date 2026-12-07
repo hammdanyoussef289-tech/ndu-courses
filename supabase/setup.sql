@@ -14,6 +14,10 @@ create table if not exists public.answers (
 
 alter table public.answers enable row level security;
 
+-- Let signed-in students reach the table through the API (RLS still limits each one to their own rows)
+revoke all on public.answers from anon;
+grant select, insert, update, delete on public.answers to authenticated;
+
 drop policy if exists "read own answers"   on public.answers;
 drop policy if exists "add own answers"    on public.answers;
 drop policy if exists "change own answers" on public.answers;

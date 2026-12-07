@@ -29,7 +29,7 @@
     why: 'الحساب يحفظ تقدّمك في بنوك الأسئلة، فتجده على الجوال والحاسب. يكفي أي بريد إلكتروني.',
     off: 'الحسابات تُفعَّل بعد ربط قاعدة البيانات. إلى ذلك الحين تعمل الأسئلة ويُحفظ تقدّمك على هذا الجهاز.',
     checkMail: 'أُرسل رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.', signedIn: 'أنت مسجّل الدخول بالبريد:',
-    errCred: 'البريد أو كلمة المرور غير صحيحة.', errExists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول به.', errShort: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', errGen: 'تعذّر إكمال العملية. حاول مرة أخرى.', errRate: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', back: 'إلى الرئيسية'
+    errCred: 'البريد أو كلمة المرور غير صحيحة.', errExists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول به.', errShort: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', errGen: 'تعذّر إكمال العملية. حاول مرة أخرى.', errRate: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', noReset: 'استعادة كلمة المرور بالبريد غير متاحة حالياً. تواصل مع مسؤول الموقع ليعيد تعيينها لك.', back: 'إلى الرئيسية'
   } : {
     title: 'Your account', inTab: 'Sign in', upTab: 'New account', email: 'Email', pass: 'Password', name: 'Name (optional)',
     passHint: 'At least 8 characters', go: 'Sign in', create: 'Create account', forgot: 'Forgot your password?', sendReset: 'Send a reset link',
@@ -37,7 +37,7 @@
     why: 'An account keeps your question-bank progress so you find it on your phone and computer. Any email works.',
     off: 'Accounts switch on once the database is connected. Until then the questions work and your progress is saved on this device.',
     checkMail: 'A confirmation link was sent to your email. Open it, then sign in.', signedIn: 'You are signed in as:',
-    errCred: 'The email or password is wrong.', errExists: 'This email is already registered; sign in with it.', errShort: 'The password is too short: at least 8 characters.', errGen: 'That did not work. Please try again.', errRate: 'Too many attempts. Wait a little and try again.', back: 'Go to the home page'
+    errCred: 'The email or password is wrong.', errExists: 'This email is already registered; sign in with it.', errShort: 'The password is too short: at least 8 characters.', errGen: 'That did not work. Please try again.', errRate: 'Too many attempts. Wait a little and try again.', noReset: 'Password reset by email is not available yet. Contact the site admin to have it reset for you.', back: 'Go to the home page'
   };
   document.title = L.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
   var ret = N.qs('next') || 'index.html';
@@ -97,7 +97,12 @@
     if (tab === 'in') box.appendChild(el('button', { type: 'button', class: 'linkbtn', text: L.forgot, onclick: function () {
       var email = form.email.value.trim();
       if (!email) { form.email.focus(); return; }
-      sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(function () { msg(L.resetSent, true); });
+      sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(function (r) {
+        if (!r.error) return msg(L.resetSent, true);
+        // Without a mail service of its own, the project can only email its owner, so students get this message instead.
+        var m = (r.error.message || '').toLowerCase();
+        msg(m.indexOf('not authorized') > -1 || m.indexOf('smtp') > -1 || m.indexOf('sending') > -1 ? L.noReset : errText(r.error));
+      }).catch(function () { msg(L.noReset); });
     } }));
   }
   function recovery() {
