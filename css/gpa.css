@@ -45,6 +45,11 @@ html[lang=en] .pick-face .ltr{font-family:var(--body);font-weight:800;font-size:
 .pick.set.warn .pick-face{background:var(--warn);color:var(--warn-ink)}
 .pick.set.crit .pick-face{background:var(--crit);color:#fff}
 .pick:focus-within .pick-face{outline:3px solid var(--mint);outline-offset:2px}
+/* the grade sits on top; the optional exact mark appears under it once a grade is chosen */
+.picks{flex:none;display:flex;flex-direction:column;gap:6px;width:88px}
+.mpick{height:38px}
+.mpick .pick-face{font-size:13px;border-color:#B5CFCA;color:var(--mut)}
+.mpick.set .pick-face{border:1.5px solid var(--teal);background:var(--mint-soft);color:var(--teal-ink);font-size:17px;font-weight:800}
 
 /* results */
 .gresults{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;scroll-margin-top:12px}

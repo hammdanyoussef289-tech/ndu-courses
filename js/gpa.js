@@ -1,5 +1,6 @@
 /* GPA calculator. Courses, hours and semesters come from data/courses.json, so the weights here
-   always equal the ones on the home and course pages. Grades stay on this device (localStorage). */
+   always equal the ones on the home and course pages. Grades, and exact marks where a student knows them,
+   stay on this device (localStorage). */
 (function () {
   'use strict';
   var N = window.NDU, el0 = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct2, r2 = N.r2;
@@ -22,15 +23,22 @@
   var G = {};
   GRADES.forEach(function (g) { G[g.k] = g; });
   var KEY = 'ndu53-gpa-v1'; // same key as the first version, so grades entered before are kept
+  var MKEY = 'ndu53-gpa-marks-v1'; // exact marks, kept apart so the grades key keeps its first shape
+  function inGrade(g, m) { return typeof m === 'number' && isFinite(m) && (g.ex ? m > g.lo : m >= g.lo) && m <= g.hi; }
+  // whole marks that fall inside a grade, highest first: A+ → 100, 99, 98, 97
+  function markOptions(g) { var out = []; for (var n = Math.floor(g.hi); n >= Math.ceil(g.lo); n--) if (inGrade(g, n)) out.push(n); return out; }
 
   /* ── Words ── */
   var T = ar ? {
     title: 'حاسبة المعدل الأكاديمي', alt: 'GPA Calculator', crumb: 'حاسبة المعدل', pill: 'الدورة (٥٣)',
-    lede: function (total) { return ['اختر تقديرك في كل مقرر صدرت نتيجته، فتظهر نتيجتك ورسومها فوراً. يُرجَّح كل مقرر ', ['b', 'بساعاته الأكاديمية من أصل ' + fmt(total) + ' ساعة'], '، ولأن النتيجة تُعلن بالتقدير لا بالدرجة، يُعرض المعدل ', ['b', 'مدىً'], ' بين أدنى الدرجات التي يحتملها كل تقدير وأعلاها، ومعه قيمته عند المنتصف.']; },
+    lede: function (total) { return ['اختر تقديرك في كل مقرر صدرت نتيجته، فتظهر نتيجتك ورسومها فوراً. يُرجَّح كل مقرر ', ['b', 'بساعاته الأكاديمية من أصل ' + fmt(total) + ' ساعة'], '، ولأن النتيجة تُعلن بالتقدير لا بالدرجة، يُعرض المعدل ', ['b', 'مدىً'], ' بين أدنى الدرجات التي يحتملها كل تقدير وأعلاها، ومعه قيمته عند المنتصف. وإذا كنت تعرف ', ['b', 'درجتك'], ' في مقرر، اخترها تحت التقدير فتُحسب بدل المدى.']; },
     perHour: function (p) { return 'الساعة الواحدة ' + p + ' من المعدل العام'; },
     courses: 'مقررات البرنامج', results: 'نتيجتك', reset: 'مسح التقديرات', armed: 'اضغط مرة أخرى للمسح',
     emptyK: 'لم تُدخل تقديراً بعد', emptyT: 'اختر تقديرك في أول مقرر صدرت نتيجته، ويظهر معدلك هنا.',
-    now: 'معدلك التقديري الحالي', final: 'نتيجتك النهائية في البرنامج', all: 'جميع المقررات',
+    now: 'معدلك التقديري الحالي', nowExact: 'معدلك الحالي', final: 'نتيجتك النهائية في البرنامج', all: 'جميع المقررات',
+    exactAll: 'محسوب من درجاتك الفعلية في المقررات', markFace: 'الدرجة', markNone: '— الدرجة —',
+    markFor: function (n) { return 'درجتك في مقرر ' + n + '، اختيارية'; }, yourMark: function (m) { return 'درجتك ' + m; },
+    liveExact: function (m, g) { return 'معدلك ' + m + '، التقدير ' + g; },
     nOf: function (n, m) { return fmt(n) + ' من ' + N.t('courses')(m); },
     rangeL: 'المدى المحتمل', over: 'أكثر من ', from: 'من ', to: ' إلى ',
     span: function (a, b, c) { return 'يقع تقديرك بين «' + a + '» و«' + b + '» بحسب درجاتك الفعلية، والمنتصف في «' + c + '».'; },
@@ -39,7 +47,7 @@
     k2s: function (p) { return 'من ' + p + ' ممكنة حتى الآن'; }, allDone: 'اكتملت المقررات',
     mapT: 'خريطة الساعات الأكاديمية', mapP: function (p) { return 'كل مربع ساعة أكاديمية واحدة، أي ' + p + ' من النتيجة النهائية.'; },
     lgSet: 'رُصد تقديره', lgNot: 'لم يُرصد بعد', lgWarn: 'د · إنذار', lgCrit: 'هـ · راسب',
-    rangeT: 'تقديراتك في المقررات', rangeP: 'الخط نطاق الدرجات الذي يحتمله التقدير، والنقطة منتصفه.',
+    rangeT: 'تقديراتك في المقررات', rangeP: 'الخط نطاق الدرجات الذي يحتمله التقدير، والنقطة منتصفه، أو درجتك إذا اخترتها.',
     avg: 'المعدل المرجّح', avgTip: 'المعدل المرجّح بالساعات الأكاديمية', rangeW: 'المدى ',
     warn: 'إنذار', crit: 'راسب', warnNote: ' · يُعطى إنذار',
     weight: function (p) { return 'وزنه ' + p; }, adds: function (v) { return ' · يسهم بنحو ' + v + ' من ١٠٠'; },
@@ -49,6 +57,7 @@
     method: function (o) { return [
       [['b', 'وزن المقرر'], ' = ساعاته الأكاديمية ÷ ' + fmt(o.total) + ' × ١٠٠. فالساعة الواحدة تساوي ' + o.perHour + ' من النتيجة النهائية، ومقرر ' + o.heavy + ' وحده (' + N.t('hours')(o.heavyH) + ') يساوي ' + o.heavyP + '.'],
       [['b', 'المعدل'], ' = مجموع (درجة المقرر × ساعاته) ÷ مجموع ساعات المقررات المرصودة. ولأن كل تقدير يقابله نطاق من الدرجات، يُحسب المعدل بأدنى درجة في نطاق كل تقدير ثم بأعلاها، ويُعرض بينهما المعدل بمنتصف كل نطاق.'],
+      [['b', 'درجتك الفعلية'], ': إذا اخترت درجتك في مقرر تُحسب كما هي بدل نطاق التقدير، فيضيق المدى، ويصير المعدل رقماً واحداً إذا اخترت الدرجة في كل المقررات المرصودة.'],
       [['b', 'نقاطك من ١٠٠'], ' = مجموع (درجة المقرر × ساعاته) ÷ ' + fmt(o.total) + '، أي ما حصّلته فعلاً من النتيجة النهائية حتى الآن.'],
       ['سلّم التقديرات كما ورد في الخطة الأكاديمية:']
     ]; },
@@ -59,11 +68,14 @@
     zones: ['هـ', 'د', 'ج', 'ب', 'أ']
   } : {
     title: 'GPA Calculator', alt: 'حاسبة المعدل الأكاديمي', crumb: 'GPA calculator', pill: 'Course 53',
-    lede: function (total) { return ['Pick your grade in each course whose result is out, and your result and charts appear at once. Each course is ', ['b', 'weighted by its academic hours out of ' + total], '. Results are announced as letter grades, not marks, so the GPA is shown as a ', ['b', 'range'], ' between the lowest and highest marks each grade allows, with its midpoint.']; },
+    lede: function (total) { return ['Pick your grade in each course whose result is out, and your result and charts appear at once. Each course is ', ['b', 'weighted by its academic hours out of ' + total], '. Results are announced as letter grades, not marks, so the GPA is shown as a ', ['b', 'range'], ' between the lowest and highest marks each grade allows, with its midpoint. If you know your ', ['b', 'exact mark'], ' in a course, pick it under the grade and it is used instead of the range.']; },
     perHour: function (p) { return 'One hour = ' + p + ' of the overall GPA'; },
     courses: 'Program courses', results: 'Your result', reset: 'Clear grades', armed: 'Tap again to clear',
     emptyK: 'No grades entered yet', emptyT: 'Pick your grade in the first course whose result is out, and your GPA appears here.',
-    now: 'Your current estimated GPA', final: 'Your final program result', all: 'All courses',
+    now: 'Your current estimated GPA', nowExact: 'Your current GPA', final: 'Your final program result', all: 'All courses',
+    exactAll: 'Worked out from your actual marks', markFace: 'Mark', markNone: '— Mark —',
+    markFor: function (n) { return 'Your mark in ' + n + ', optional'; }, yourMark: function (m) { return 'your mark ' + m; },
+    liveExact: function (m, g) { return 'Your GPA is ' + m + ', grade ' + g; },
     nOf: function (n, m) { return n + ' of ' + m + ' courses'; },
     rangeL: 'Possible range', over: 'over ', from: '', to: ' to ',
     span: function (a, b, c) { return 'Depending on your actual marks, your grade falls between ' + a + ' and ' + b + '; the midpoint is ' + c + '.'; },
@@ -72,7 +84,7 @@
     k2s: function (p) { return 'of ' + p + ' possible so far'; }, allDone: 'All courses done',
     mapT: 'Academic hours map', mapP: function (p) { return 'Each square is one academic hour, i.e. ' + p + ' of the final result.'; },
     lgSet: 'Graded', lgNot: 'Not graded yet', lgWarn: 'D · warning', lgCrit: 'F · fail',
-    rangeT: 'Your course grades', rangeP: 'Each line is the range of marks a grade allows; the dot is its midpoint.',
+    rangeT: 'Your course grades', rangeP: 'Each line is the range of marks a grade allows; the dot is its midpoint, or your mark if you picked it.',
     avg: 'Weighted GPA', avgTip: 'GPA weighted by academic hours', rangeW: 'Range ',
     warn: 'warning', crit: 'fail', warnNote: ' · a warning is issued',
     weight: function (p) { return 'weight ' + p; }, adds: function (v) { return ' · adds about ' + v + ' of 100'; },
@@ -82,6 +94,7 @@
     method: function (o) { return [
       [['b', 'Course weight'], ' = its academic hours ÷ ' + o.total + ' × 100. One hour is ' + o.perHour + ' of the final result, and ' + o.heavy + ' alone (' + N.t('hours')(o.heavyH) + ') is ' + o.heavyP + '.'],
       [['b', 'GPA'], ' = sum of (course mark × its hours) ÷ total hours of the graded courses. Each grade covers a range of marks, so the GPA is worked out with the lowest mark of every grade, then the highest, and the GPA at the midpoints is shown between them.'],
+      [['b', 'Your exact mark'], ': if you pick your mark in a course, it is used as it is instead of the grade\'s range. The range narrows, and becomes a single figure once every graded course has a mark.'],
       [['b', 'Your points out of 100'], ' = sum of (course mark × its hours) ÷ ' + o.total + ': what you have actually earned of the final result so far.'],
       ['The grade scale as set out in the academic plan:']
     ]; },
@@ -182,6 +195,16 @@
     }
     function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
     var sel = load();
+    function loadMarks() {
+      var o = {};
+      try {
+        var p = JSON.parse(localStorage.getItem(MKEY) || 'null');
+        if (p && typeof p === 'object') COURSES.forEach(function (c) { var g = G[sel[c.id]]; if (g && inGrade(g, p[c.id])) o[c.id] = p[c.id]; });
+      } catch (e) { /* storage unavailable */ }
+      return o;
+    }
+    function saveMarks(o) { try { localStorage.setItem(MKEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
+    var marks = loadMarks();
 
     /* ── calculation (unchanged from the first version) ── */
     function classify(v) {
@@ -191,20 +214,24 @@
       if (v >= 65) return G['D'];
       return G['F'];
     }
-    function compute(sel) {
+    function compute(sel, mk) {
+      mk = mk || {};
       var H = 0, sLo = 0, sHi = 0, sMid = 0, ex = false, items = [];
       COURSES.forEach(function (c) {
         var g = G[sel[c.id]];
         if (!g) return;
-        var mid = (g.lo + g.hi) / 2;
-        H += c.h; sLo += c.h * g.lo; sHi += c.h * g.hi; sMid += c.h * mid;
-        if (g.ex) ex = true;
-        items.push({ c: c, g: g, mid: mid });
+        // a known mark replaces the grade's range for that course
+        var exact = inGrade(g, mk[c.id]), m = mk[c.id];
+        var lo = exact ? m : g.lo, hi = exact ? m : g.hi, mid = exact ? m : (g.lo + g.hi) / 2;
+        H += c.h; sLo += c.h * lo; sHi += c.h * hi; sMid += c.h * mid;
+        if (g.ex && !exact) ex = true;
+        items.push({ c: c, g: g, lo: lo, hi: hi, mid: mid, exact: exact });
       });
       if (!H) return null;
       var lo = sLo / H, hi = sHi / H, mid = sMid / H;
       return {
         H: H, n: items.length, items: items, ex: ex, lo: lo, hi: hi, mid: mid,
+        exactAll: items.every(function (it) { return it.exact; }),
         // if any lower bound is excluded, the GPA is strictly above the computed minimum
         gLo: classify(r2(lo) + (ex ? 0.001 : 0)), gHi: classify(r2(hi)), gMid: classify(r2(mid)),
         pLo: sLo / TOTAL, pHi: sHi / TOTAL, pMid: sMid / TOTAL,
@@ -268,11 +295,25 @@
       s.value = sel[c.id] || '';
       s.addEventListener('change', function () {
         if (s.value && G[s.value]) sel[c.id] = s.value; else delete sel[c.id];
+        var g = G[sel[c.id]];
+        if (!g || !inGrade(g, marks[c.id])) delete marks[c.id]; // a mark from another grade no longer fits
         update(true);
       });
       pick.appendChild(face); pick.appendChild(s);
-      row.appendChild(main); row.appendChild(pick);
-      c.$ = { row: row, gd: gd, pick: pick, face: face, s: s };
+      // second picker: the exact mark, shown once a grade is chosen
+      var mpick = el('div', 'pick mpick'); mpick.hidden = true;
+      var mface = el0('span', { class: 'pick-face', 'aria-hidden': 'true' });
+      var ms = el0('select', { id: 'm-' + c.id, name: 'm-' + c.id, 'aria-label': T.markFor(c.n) });
+      ms.addEventListener('change', function () {
+        var v = ms.value === '' ? null : +ms.value, g = G[sel[c.id]];
+        if (g && inGrade(g, v)) marks[c.id] = v; else delete marks[c.id];
+        update(true);
+      });
+      mpick.appendChild(mface); mpick.appendChild(ms);
+      var picks = el('div', 'picks');
+      picks.appendChild(pick); picks.appendChild(mpick);
+      row.appendChild(main); row.appendChild(picks);
+      c.$ = { row: row, gd: gd, pick: pick, face: face, s: s, mpick: mpick, mface: mface, ms: ms, mFor: '' };
       return row;
     }
     function paintRow(c) {
@@ -282,9 +323,24 @@
       q.face.appendChild(g ? letterNode(g, 'lm') : el('span', null, T.pick));
       q.face.appendChild(chev());
       q.row.classList.toggle('is-set', !!g);
+      var m = g && inGrade(g, marks[c.id]) ? marks[c.id] : null;
       q.gd.hidden = !g;
-      if (g) q.gd.textContent = D(g) + ' · ' + rangeWords(g) + (g.st ? T.warnNote : '');
+      if (g) q.gd.textContent = D(g) + ' · ' + (m != null ? T.yourMark(num(m)) : rangeWords(g)) + (g.st ? T.warnNote : '');
       if (q.s.value !== (sel[c.id] || '')) q.s.value = sel[c.id] || '';
+      // mark picker: rebuilt only when the grade changes
+      q.mpick.hidden = !g;
+      if (g && q.mFor !== g.k) {
+        clear(q.ms);
+        q.ms.appendChild(el0('option', { value: '', text: T.markNone }));
+        markOptions(g).forEach(function (n) { q.ms.appendChild(el0('option', { value: String(n), text: fmt(n) })); });
+        q.mFor = g.k;
+      }
+      if (!g) q.mFor = '';
+      q.ms.value = m != null ? String(m) : '';
+      q.mpick.className = 'pick mpick' + (m != null ? ' set' : '');
+      clear(q.mface);
+      q.mface.appendChild(el('span', null, m != null ? fmt(m) : T.markFace));
+      q.mface.appendChild(chev());
     }
 
     /* ── hour map ── */
@@ -306,7 +362,10 @@
       S.list.forEach(function (c) {
         var b = el0('span', { class: 'hblk', tabindex: '0', role: 'img' });
         for (var i = 0; i < c.h; i++) b.appendChild(el('i'));
-        bindTip(b, function () { var g = G[sel[c.id]]; return [g ? L(g) + ' · ' + D(g) : T.lgNot, c.n, N.courseMeta(c.h, TOTAL)]; });
+        bindTip(b, function () {
+          var g = G[sel[c.id]], m = g && inGrade(g, marks[c.id]) ? marks[c.id] : null;
+          return [g ? L(g) + ' · ' + D(g) + (m != null ? ' · ' + num(m) : '') : T.lgNot, c.n, N.courseMeta(c.h, TOTAL)];
+        });
         c.$blk = b; cells.appendChild(b);
       });
       row.appendChild(cells);
@@ -371,10 +430,13 @@
       row.appendChild(top);
       var tr = el0('div', { class: 'rtrack', 'aria-hidden': 'true' });
       var a = pos(o.lo), b = pos(o.hi);
-      var bar = el('span', 'rbar' + (o.lo < D0 ? ' clip' : ''));
-      bar.style.insetInlineStart = a + '%'; bar.style.width = Math.max(b - a, 1) + '%';
       var dot = el('span', 'rdot'); dot.style.insetInlineStart = 'calc(' + pos(o.mid) + '% - 6px)';
-      tr.appendChild(bar); tr.appendChild(dot);
+      if (o.hi > o.lo) { // an exact mark is a single point: dot only
+        var bar = el('span', 'rbar' + (o.lo < D0 ? ' clip' : ''));
+        bar.style.insetInlineStart = a + '%'; bar.style.width = Math.max(b - a, 1) + '%';
+        tr.appendChild(bar);
+      }
+      tr.appendChild(dot);
       row.appendChild(tr);
       bindTip(row, function () { return o.tip; });
       return row;
@@ -383,19 +445,19 @@
       $('rangeCard').hidden = !R;
       clear(rchart);
       if (!R) return;
-      setDomain(Math.min.apply(null, R.items.map(function (it) { return it.g.lo; })));
+      setDomain(Math.min.apply(null, R.items.map(function (it) { return it.lo; })));
       rchart.appendChild(scaleRow('zones', zoneLabels()));
       R.items.forEach(function (it) {
-        var c = it.c, g = it.g;
+        var c = it.c, g = it.g, what = it.exact ? T.yourMark(num(it.mid)) : rangeWords(g);
         rchart.appendChild(rangeRow({
-          name: c.n, letter: L(g), value: rangeShort(g) + (g.st ? ' · ' + (g.st === 'warn' ? T.warn : T.crit) : ''),
-          lo: g.lo, hi: g.hi, mid: it.mid, cls: g.st || '',
-          aria: c.n + T.sep + T.grade + L(g) + ' ' + D(g) + T.sep + rangeWords(g) + T.sep + T.weight(pct(weight(c))),
-          tip: [rangeWords(g), c.n + ' · ' + L(g) + ' ' + D(g), T.weight(pct(weight(c))) + T.adds(f2(c.h * it.mid / TOTAL))]
+          name: c.n, letter: L(g), value: (it.exact ? num(it.mid) : rangeShort(g)) + (g.st ? ' · ' + (g.st === 'warn' ? T.warn : T.crit) : ''),
+          lo: it.lo, hi: it.hi, mid: it.mid, cls: g.st || '',
+          aria: c.n + T.sep + T.grade + L(g) + ' ' + D(g) + T.sep + what + T.sep + T.weight(pct(weight(c))),
+          tip: [what, c.n + ' · ' + L(g) + ' ' + D(g), T.weight(pct(weight(c))) + T.adds(f2(c.h * it.mid / TOTAL))]
         }));
       });
       rchart.appendChild(rangeRow({
-        name: T.avg, letter: '', value: f2(R.lo) + '–' + f2(R.hi), lo: R.lo, hi: R.hi, mid: R.mid, cls: 'avg',
+        name: T.avg, letter: '', value: R.hi > R.lo ? f2(R.lo) + '–' + f2(R.hi) : f2(R.mid), lo: R.lo, hi: R.hi, mid: R.mid, cls: 'avg',
         aria: T.avg + T.sep + rangeText(R) + T.sep + '≈ ' + f2(R.mid),
         tip: ['≈ ' + f2(R.mid), T.avgTip, T.rangeW + f2(R.lo) + '–' + f2(R.hi)]
       }));
@@ -409,10 +471,12 @@
       $('heroEmpty').hidden = !!R; $('heroFull').hidden = !R; $('kpis').hidden = !R;
       if (!R) { lastMedal = ''; return; }
       var done = R.H === TOTAL;
-      $('heroLabel').textContent = done ? T.final : T.now;
+      $('heroLabel').textContent = done ? T.final : (R.exactAll ? T.nowExact : T.now);
       $('heroChip').textContent = done ? T.all : T.nOf(R.n, COURSES.length);
       $('heroMid').textContent = f2(R.mid);
-      $('heroRange').textContent = rangeText(R);
+      // every graded course has its mark: there is no range left to show
+      $('heroRangeL').textContent = R.exactAll ? T.exactAll : T.rangeL;
+      $('heroRange').textContent = R.exactAll ? '' : rangeText(R);
       var span = $('heroSpan');
       span.hidden = R.gLo.k === R.gHi.k;
       if (!span.hidden) span.textContent = T.span(L(R.gLo), L(R.gHi), L(R.gMid));
@@ -439,7 +503,7 @@
         clear(m); m.className = 'dock-medal' + (R.gMid.st ? ' ' + R.gMid.st : '');
         m.appendChild(letterNode(R.gMid));
         $('dockMid').textContent = f2(R.mid);
-        $('dockRange').textContent = T.rangeW + f2(R.lo) + '–' + f2(R.hi) + ' · ' + D(R.gMid);
+        $('dockRange').textContent = (R.exactAll ? '' : T.rangeW + f2(R.lo) + '–' + f2(R.hi) + ' · ') + D(R.gMid);
       }
       dock.hidden = !R || heroSeen;
       document.body.classList.toggle('has-dock', !dock.hidden);
@@ -454,7 +518,7 @@
     function disarm() { clearTimeout(armTimer); resetBtn.classList.remove('armed'); resetBtn.textContent = T.reset; }
     disarm();
     resetBtn.addEventListener('click', function () {
-      if (resetBtn.classList.contains('armed')) { sel = {}; disarm(); update(true); return; }
+      if (resetBtn.classList.contains('armed')) { sel = {}; marks = {}; disarm(); update(true); return; }
       resetBtn.classList.add('armed'); resetBtn.textContent = T.armed;
       armTimer = setTimeout(disarm, 3500);
     });
@@ -479,12 +543,12 @@
         S.chip.className = 'chip' + (n === S.list.length ? ' done' : '');
         S.chip.textContent = n === S.list.length ? T.done : (ar ? fmt(n) + ' من ' + fmt(S.list.length) : n + ' of ' + S.list.length);
       });
-      var R = compute(sel);
+      var R = compute(sel, marks);
       lastR = R;
       paintHero(R); paintMap(); paintRange(R); paintDock(R);
       resetBtn.hidden = !R; if (!R) disarm();
-      $('live').textContent = R ? T.live(f2(R.mid), rangeText(R), L(R.gMid) + ' ' + D(R.gMid)) : '';
-      if (persist) save(sel);
+      $('live').textContent = !R ? '' : R.exactAll ? T.liveExact(f2(R.mid), L(R.gMid) + ' ' + D(R.gMid)) : T.live(f2(R.mid), rangeText(R), L(R.gMid) + ' ' + D(R.gMid));
+      if (persist) { save(sel); saveMarks(marks); }
     }
 
     $('loading').remove();
