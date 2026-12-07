@@ -174,7 +174,7 @@
     ]);
     var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
     var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost' + (active === 'login' ? ' on' : ''), text: t('signIn') });
-    nav.appendChild(acct);
+    if (sb) nav.appendChild(acct); // the sign-in button only shows once accounts are switched on
     user().then(function (u) {
       if (u) {
         var b = el('button', { type: 'button', class: 'nbtn ghost', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });

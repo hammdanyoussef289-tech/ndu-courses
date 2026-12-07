@@ -61,7 +61,6 @@
   function msg(text, ok) { var m = box.querySelector('.msg'); if (m) m.remove(); if (text) box.insertBefore(el('p', { class: 'msg ' + (ok ? 'ok' : 'err'), role: ok ? 'status' : 'alert', text: text }), box.querySelector('form')); }
 
   box.appendChild(el('h1', { class: 'h-font', text: L.title }));
-  box.parentNode.appendChild(el('p', { class: 'muted', style: 'max-width:460px;margin:14px auto 0;font-size:13.5px;text-align:center', text: N.t('disclaimer') }));
   if (!sb) { box.appendChild(el('p', { class: 'msg ok', text: L.off })); box.appendChild(el('a', { class: 'btn pri big', href: 'index.html', text: L.back })); return; }
 
   var tab = 'in';
