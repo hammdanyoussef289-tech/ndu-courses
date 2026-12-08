@@ -28,6 +28,7 @@
     } catch (e) { return ''; }
   }
   function hm(m) { var h = Math.floor(m / 60), x = m % 60, s = (h < 10 ? '0' : '') + h + ':' + (x < 10 ? '0' : '') + x; return ar ? fmt(s) : s; }
+  function hms(sec) { var h = Math.floor(sec / 3600) % 24, m = Math.floor(sec % 3600 / 60), x = sec % 60, t = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; return ar ? fmt(t) : t; }
   function span2(a, b) { return ar ? hm(a) + ' \u200F–\u200F ' + hm(b) : hm(a) + '–' + hm(b); }
   function clock(sec) {
     sec = Math.max(0, Math.round(sec));
@@ -90,9 +91,9 @@
         if (key !== last) { last = key; draw(T, st); }
         live(T, st);
       }
-      var R = 2 * Math.PI * 44, ring, cd, sub;
+      var R = 2 * Math.PI * 44, ring, cd, sub, clk;
       function draw(T, st) {
-        card.innerHTML = ''; ring = cd = sub = null;
+        card.innerHTML = ''; ring = cd = sub = clk = null;
         var wk = plan ? Math.floor((T.d - idx(plan.week1)) / 7) + 1 : S.week;
         var exam = (st.cur && st.cur.kind === 'exam') || (st.ph === 'before' && st.next.kind === 'exam') || (st.ph === 'break' && st.next.kind === 'exam');
         card.className = 'card raised nowc' + (exam ? ' exam' : '') + ' ph-' + st.ph;
@@ -101,7 +102,7 @@
             el('h2', { id: 'h-now', class: 'h-font', text: st.ph === 'now' ? (ar ? 'الآن' : 'Now') : st.ph === 'break' ? (ar ? 'استراحة' : 'Break') : (ar ? 'جدول اليوم' : 'Today') }),
             el('p', { class: 'nd' }, [el('b', { text: gdate(T.d) }), el('span', { text: hijri(T.d) })])
           ]),
-          el('span', { class: 'nwk', text: ar ? 'الأسبوع ' + fmt(wk) : 'Week ' + wk })
+          el('div', { class: 'nclk' }, [clk = el('b', { dir: 'ltr', 'aria-live': 'off', text: hms(T.s) }), el('span', { class: 'nwk', text: ar ? 'الأسبوع ' + fmt(wk) : 'Week ' + wk })])
         ]));
         var body = el('div', { class: 'nbody' });
         card.appendChild(body);
@@ -143,6 +144,7 @@
         card.appendChild(el('a', { class: 'nmore', href: 'schedule.html' }, [ar ? 'جدول الأسبوع كاملاً' : 'The whole week', el('span', { html: N.ICON.fwd })]));
       }
       function live(T, st) {
+        if (clk) clk.textContent = hms(T.s);
         if (!cd) return;
         var m = T.s;
         if (st.ph === 'now') {
@@ -174,7 +176,8 @@
           el('b', { text: DAY[wday(D.i)] }), el('span', { text: gdate(D.i, true).replace(/ [^ ]+$/, '') }), D.i === T.d ? el('i', { text: ar ? 'اليوم' : 'Today' }) : null
         ]));
       });
-      main.appendChild(el('div', { class: 'wtop' }, [tabs]));
+      var wclk = el('b', { dir: 'ltr', text: hms(T.s) });
+      main.appendChild(el('div', { class: 'wtop' }, [el('p', { class: 'wclk' }, [el('span', { text: (ar ? 'الآن بتوقيت الرياض: ' : 'Riyadh time now: ') + gdate(T.d) + ' · ' }), wclk]), tabs]));
       main.appendChild(panel);
       main.appendChild(legend);
       main.appendChild(el('p', { class: 'wsrc muted', text: (ar ? 'المصدر: ' : 'Source: ') + S.source + (ar ? '. الأوقات بتوقيت الرياض.' : '. Times are Riyadh time.') }));
@@ -221,7 +224,7 @@
         });
       }
       show(cur);
-      setInterval(mark, 1000);
+      setInterval(function () { wclk.textContent = hms(now().s); mark(); }, 1000);
       // phones: swipe between days (in Arabic the next day sits to the left)
       var x0 = null, y0 = null;
       panel.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });

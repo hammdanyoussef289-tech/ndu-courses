@@ -884,3 +884,8 @@ html[dir=rtl] .wtime{align-items:flex-start}
 .wsrc{font-size:13px}
 @media (max-width:560px){.wline::before{inset-inline-start:52px}.wtime{width:40px}.wit::before{inset-inline-start:47px}.wcd{margin-inline-start:14px}.wbreak,.wit.on .wnow,.wbreak.on .wnow{padding-inline-start:68px}.wtab{flex-basis:84px}}
 .wpanel{max-width:860px}
+.nclk{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.nclk b{font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1}
+html[dir=rtl] .nclk{align-items:flex-start}
+.wclk{margin:0 0 8px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.wclk b{font-size:18px;color:var(--deep);font-variant-numeric:tabular-nums}
