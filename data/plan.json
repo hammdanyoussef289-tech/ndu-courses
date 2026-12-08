@@ -3,66 +3,551 @@
     "ar": "المسار الأكاديمي لبرنامج ماجستير العلوم العسكرية رقم (٥٣) — قادة العمل المشترك",
     "en": "Academic path of the Master of Military Sciences program No. 53 — Joint Operations Commanders"
   },
-  "track": {"ar": "قادة العمل المشترك", "en": "Joint Operations Commanders"},
+  "track": {
+    "ar": "قادة العمل المشترك",
+    "en": "Joint Operations Commanders"
+  },
   "week1": "2026-08-23",
   "weeks": 43,
   "semesters": [
-    {"s": 1, "w": [1, 8], "start": "2026-08-23", "startH": "10/03/1448", "end": "2026-10-15", "endH": "04/05/1448",
-     "extra": {"ar": ["الجغرافيا العسكرية", "التاريخ العسكري", "المقررات الاختيارية"], "en": ["Military geography", "Military history", "Elective courses"]}},
-    {"s": 2, "w": [9, 15], "start": "2026-10-18", "startH": "07/05/1448", "end": "2026-12-03", "endH": "23/06/1448",
-     "extra": {"ar": ["الجغرافيا العسكرية", "التاريخ العسكري", "بحوث العمليات"], "en": ["Military geography", "Military history", "Operations research"]}},
-    {"s": 3, "w": [16, 22], "start": "2026-12-06", "startH": "26/06/1448", "end": "2027-01-21", "endH": "13/08/1448",
-     "extra": {"ar": ["الرموز العسكرية وفن الشفافات"], "en": ["Military symbols and overlays"]}},
-    {"s": 4, "w": [23, 43], "start": "2027-01-24", "startH": "16/08/1448", "end": "2027-06-17", "endH": "12/01/1449",
-     "extra": {"ar": ["الجغرافيا العسكرية", "التاريخ العسكري"], "en": ["Military geography", "Military history"]}}
+    {
+      "s": 1,
+      "w": [
+        1,
+        8
+      ],
+      "start": "2026-08-23",
+      "startH": "10/03/1448",
+      "end": "2026-10-15",
+      "endH": "04/05/1448",
+      "extra": {
+        "ar": [
+          "الجغرافيا العسكرية",
+          "التاريخ العسكري",
+          "المقررات الاختيارية"
+        ],
+        "en": [
+          "Military geography",
+          "Military history",
+          "Elective courses"
+        ]
+      }
+    },
+    {
+      "s": 2,
+      "w": [
+        9,
+        15
+      ],
+      "start": "2026-10-18",
+      "startH": "07/05/1448",
+      "end": "2026-12-03",
+      "endH": "23/06/1448",
+      "extra": {
+        "ar": [
+          "الجغرافيا العسكرية",
+          "التاريخ العسكري",
+          "بحوث العمليات"
+        ],
+        "en": [
+          "Military geography",
+          "Military history",
+          "Operations research"
+        ]
+      }
+    },
+    {
+      "s": 3,
+      "w": [
+        16,
+        22
+      ],
+      "start": "2026-12-06",
+      "startH": "26/06/1448",
+      "end": "2027-01-21",
+      "endH": "13/08/1448",
+      "extra": {
+        "ar": [
+          "الرموز العسكرية وفن الشفافات"
+        ],
+        "en": [
+          "Military symbols and overlays"
+        ]
+      }
+    },
+    {
+      "s": 4,
+      "w": [
+        23,
+        43
+      ],
+      "start": "2027-01-24",
+      "startH": "16/08/1448",
+      "end": "2027-06-17",
+      "endH": "12/01/1449",
+      "extra": {
+        "ar": [
+          "الجغرافيا العسكرية",
+          "التاريخ العسكري"
+        ],
+        "en": [
+          "Military geography",
+          "Military history"
+        ]
+      }
+    }
   ],
   "courses": [
-    {"id": "c01", "s": 1, "w": [2, 2], "date": "2026-08-30", "dateH": "17/03/1448"},
-    {"id": "c02", "s": 1, "w": [3, 4], "date": "2026-09-06", "dateH": "24/03/1448"},
-    {"id": "c03", "s": 1, "w": [5, 7], "date": "2026-09-20", "dateH": "09/04/1448"},
-    {"id": "c05", "s": 1, "w": [8, 22], "date": "2026-10-11", "dateH": "30/04/1448", "span": true,
-     "note": {"ar": "يبدأ في الأسبوع ٨ بواقع ساعتين أسبوعياً إلى نهاية الفصل الثالث", "en": "From week 8, two hours a week until the end of Semester 3"}},
-    {"id": "c04", "s": 1, "span": true,
-     "note": {"ar": "يبدأ في الفصل الأول، والمناقشة في الفصل الرابع", "en": "Starts in Semester 1; defended in Semester 4"}},
-    {"id": "c06", "s": 2, "w": [9, 9], "date": "2026-10-18", "dateH": "07/05/1448"},
-    {"id": "c07", "s": 2, "w": [10, 11], "date": "2026-10-25", "dateH": "14/05/1448"},
-    {"id": "c08", "s": 2, "w": [12, 13], "date": "2026-11-08", "dateH": "28/05/1448"},
-    {"id": "c09", "s": 2, "w": [13, 15], "date": "2026-11-15", "dateH": "05/06/1448"},
-    {"id": "c10", "s": 3, "w": [16, 20], "date": "2026-12-06", "dateH": "26/06/1448"},
-    {"id": "c11", "s": 3, "w": [22, 22], "date": "2027-01-17", "dateH": "09/08/1448"},
-    {"id": "c12", "s": 4, "w": [23, 33], "date": "2027-01-24", "dateH": "16/08/1448",
-     "units": [
-       {"ar": "العمليات المشتركة", "en": "Joint operations", "w": [23, 24]},
-       {"ar": "الإعداد الاستخباري المشترك لبيئة العمليات", "en": "Joint intelligence preparation of the operational environment", "w": [25, 27]},
-       {"ar": "التخطيط المشترك", "en": "Joint planning", "w": [30, 33]}
-     ]},
-    {"id": "c13", "s": 4, "w": [36, 37], "date": "2027-04-25", "dateH": "18/11/1448"}
+    {
+      "id": "c01",
+      "s": 1,
+      "w": [
+        2,
+        2
+      ],
+      "date": "2026-08-30",
+      "dateH": "17/03/1448"
+    },
+    {
+      "id": "c02",
+      "s": 1,
+      "w": [
+        3,
+        4
+      ],
+      "date": "2026-09-06",
+      "dateH": "24/03/1448"
+    },
+    {
+      "id": "c03",
+      "s": 1,
+      "w": [
+        5,
+        7
+      ],
+      "date": "2026-09-20",
+      "dateH": "09/04/1448"
+    },
+    {
+      "id": "c05",
+      "s": 1,
+      "w": [
+        8,
+        22
+      ],
+      "date": "2026-10-11",
+      "dateH": "30/04/1448",
+      "span": true,
+      "note": {
+        "ar": "يبدأ في الأسبوع ٨ بواقع ساعتين أسبوعياً إلى نهاية الفصل الثالث",
+        "en": "From week 8, two hours a week until the end of Semester 3"
+      }
+    },
+    {
+      "id": "c04",
+      "s": 1,
+      "span": true,
+      "note": {
+        "ar": "يبدأ في الفصل الأول، والمناقشة في الفصل الرابع",
+        "en": "Starts in Semester 1; defended in Semester 4"
+      }
+    },
+    {
+      "id": "c06",
+      "s": 2,
+      "w": [
+        9,
+        9
+      ],
+      "date": "2026-10-18",
+      "dateH": "07/05/1448"
+    },
+    {
+      "id": "c07",
+      "s": 2,
+      "w": [
+        10,
+        11
+      ],
+      "date": "2026-10-25",
+      "dateH": "14/05/1448"
+    },
+    {
+      "id": "c08",
+      "s": 2,
+      "w": [
+        12,
+        13
+      ],
+      "date": "2026-11-08",
+      "dateH": "28/05/1448"
+    },
+    {
+      "id": "c09",
+      "s": 2,
+      "w": [
+        13,
+        15
+      ],
+      "date": "2026-11-15",
+      "dateH": "05/06/1448"
+    },
+    {
+      "id": "c10",
+      "s": 3,
+      "w": [
+        16,
+        20
+      ],
+      "date": "2026-12-06",
+      "dateH": "26/06/1448"
+    },
+    {
+      "id": "c11",
+      "s": 3,
+      "w": [
+        22,
+        22
+      ],
+      "date": "2027-01-17",
+      "dateH": "09/08/1448"
+    },
+    {
+      "id": "c12",
+      "s": 4,
+      "w": [
+        23,
+        33
+      ],
+      "date": "2027-01-24",
+      "dateH": "16/08/1448",
+      "units": [
+        {
+          "ar": "العمليات المشتركة",
+          "en": "Joint operations",
+          "w": [
+            23,
+            24
+          ]
+        },
+        {
+          "ar": "الإعداد الاستخباري المشترك لبيئة العمليات",
+          "en": "Joint intelligence preparation of the operational environment",
+          "w": [
+            25,
+            27
+          ]
+        },
+        {
+          "ar": "التخطيط المشترك",
+          "en": "Joint planning",
+          "w": [
+            30,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "s": 4,
+      "w": [
+        36,
+        37
+      ],
+      "date": "2027-04-25",
+      "dateH": "18/11/1448"
+    }
   ],
   "events": [
-    {"w": 1, "date": "2026-08-23", "dateH": "10/03/1448", "type": "event", "ar": "أسبوع الاستقبال ومقابلات تحديد المستوى", "en": "Welcome week and placement interviews"},
-    {"w": 2, "date": "2026-08-30", "dateH": "17/03/1448", "type": "event", "ar": "انطلاق العام الأكاديمي", "en": "Academic year begins"},
-    {"w": 5, "date": "2026-09-23", "to": "2026-09-24", "dateH": "12-13/04/1448", "type": "holiday", "ar": "إجازة اليوم الوطني", "en": "National Day holiday", "dur": {"ar": "يومان", "en": "2 days"}},
-    {"w": 6, "date": "2026-09-27", "dateH": "16/04/1448", "type": "study", "ar": "يوم دارس", "en": "Study day"},
-    {"w": 9, "date": "2026-10-22", "dateH": "11/05/1448", "type": "research", "ar": "يوم باحث", "en": "Research day"},
-    {"w": 11, "date": "2026-11-05", "dateH": "25/05/1448", "type": "study", "ar": "يوم دارس", "en": "Study day"},
-    {"w": 14, "date": "2026-11-22", "to": "2026-11-26", "dateH": "12/06/1448", "type": "holiday", "ar": "إجازة الخريف", "en": "Autumn holiday"},
-    {"w": 16, "date": "2026-12-10", "dateH": "01/07/1448", "type": "study", "ar": "يوم دارس", "en": "Study day"},
-    {"w": 19, "date": "2026-12-27", "dateH": "18/07/1448", "type": "research", "ar": "يوم باحث", "en": "Research day"},
-    {"w": 20, "date": "2027-01-07", "dateH": "29/07/1448", "type": "study", "ar": "يوم دارس", "en": "Study day"},
-    {"w": 21, "date": "2027-01-10", "to": "2027-01-14", "dateH": "02/08/1448", "type": "holiday", "ar": "إجازة منتصف العام", "en": "Mid-year holiday"},
-    {"w": 25, "date": "2027-02-11", "dateH": "04/09/1448", "type": "study", "ar": "يوم دارس", "en": "Study day"},
-    {"w": 27, "date": "2027-02-21", "to": "2027-02-22", "dateH": "14-15/09/1448", "type": "holiday", "ar": "إجازة يوم التأسيس", "en": "Founding Day holiday", "dur": {"ar": "يومان", "en": "2 days"}},
-    {"w": 28, "date": "2027-02-28", "to": "2027-03-11", "dateH": "21/09/1448", "type": "holiday", "ar": "إجازة عيد الفطر", "en": "Eid al-Fitr holiday", "dur": {"ar": "أسبوعان", "en": "2 weeks"}},
-    {"w": 30, "date": "2027-03-14", "dateH": "06/10/1448", "type": "deadline", "ar": "تسليم بحث التخرج", "en": "Graduation research due"},
-    {"w": 34, "date": "2027-04-11", "to": "2027-04-22", "dateH": "04/11/1448", "type": "milestone", "ar": "مناقشة بحث التخرج", "en": "Graduation research defence", "dur": {"ar": "أسبوعان", "en": "2 weeks"}},
-    {"w": 36, "date": "2027-04-25", "dateH": "18/11/1448", "type": "milestone", "ar": "التمرين النهائي", "en": "Final exercise"},
-    {"w": 38, "date": "2027-05-09", "to": "2027-05-20", "dateH": "03/12/1448", "type": "holiday", "ar": "إجازة عيد الأضحى", "en": "Eid al-Adha holiday", "dur": {"ar": "أسبوعان", "en": "2 weeks"}},
-    {"w": 41, "date": "2027-05-30", "dateH": "24/12/1448", "type": "milestone", "ar": "المقابلات النهائية", "en": "Final interviews"},
-    {"w": 42, "date": "2027-06-06", "dateH": "01/01/1449", "type": "milestone", "ar": "التطوير القيادي", "en": "Leadership development"},
-    {"w": 43, "date": "2027-06-13", "dateH": "08/01/1449", "type": "milestone", "ar": "أسبوع التخرج", "en": "Graduation week"}
+    {
+      "w": 1,
+      "date": "2026-08-23",
+      "dateH": "10/03/1448",
+      "type": "event",
+      "ar": "أسبوع الاستقبال ومقابلات تحديد المستوى",
+      "en": "Welcome week and placement interviews"
+    },
+    {
+      "w": 2,
+      "date": "2026-08-30",
+      "dateH": "17/03/1448",
+      "type": "event",
+      "ar": "انطلاق العام الأكاديمي",
+      "en": "Academic year begins"
+    },
+    {
+      "w": 5,
+      "date": "2026-09-23",
+      "to": "2026-09-24",
+      "dateH": "12-13/04/1448",
+      "type": "holiday",
+      "ar": "إجازة اليوم الوطني",
+      "en": "National Day holiday",
+      "dur": {
+        "ar": "يومان",
+        "en": "2 days"
+      }
+    },
+    {
+      "w": 6,
+      "date": "2026-09-27",
+      "dateH": "16/04/1448",
+      "type": "study",
+      "ar": "يوم دارس",
+      "en": "Study day"
+    },
+    {
+      "w": 8,
+      "date": "2026-10-13",
+      "dateH": "02/05/1448",
+      "type": "due",
+      "n": 1,
+      "ar": "تسليم خطة البحث",
+      "en": "Research plan due"
+    },
+    {
+      "w": 9,
+      "date": "2026-10-22",
+      "dateH": "11/05/1448",
+      "type": "research",
+      "ar": "يوم باحث",
+      "en": "Research day"
+    },
+    {
+      "w": 11,
+      "date": "2026-11-05",
+      "dateH": "25/05/1448",
+      "type": "study",
+      "ar": "يوم دارس",
+      "en": "Study day"
+    },
+    {
+      "w": 12,
+      "date": "2026-11-10",
+      "dateH": "30/05/1448",
+      "type": "due",
+      "n": 2,
+      "ar": "تسليم الفصل الأول من البحث",
+      "en": "Research chapter 1 due"
+    },
+    {
+      "w": 14,
+      "date": "2026-11-22",
+      "to": "2026-11-26",
+      "dateH": "12/06/1448",
+      "type": "holiday",
+      "ar": "إجازة الخريف",
+      "en": "Autumn holiday"
+    },
+    {
+      "w": 16,
+      "date": "2026-12-08",
+      "dateH": "28/06/1448",
+      "type": "due",
+      "n": 3,
+      "ar": "تسليم الفصل الثاني من البحث",
+      "en": "Research chapter 2 due"
+    },
+    {
+      "w": 16,
+      "date": "2026-12-10",
+      "dateH": "01/07/1448",
+      "type": "study",
+      "ar": "يوم دارس",
+      "en": "Study day"
+    },
+    {
+      "w": 19,
+      "date": "2026-12-27",
+      "dateH": "18/07/1448",
+      "type": "research",
+      "ar": "يوم باحث",
+      "en": "Research day"
+    },
+    {
+      "w": 20,
+      "date": "2027-01-05",
+      "dateH": "27/07/1448",
+      "type": "due",
+      "n": 4,
+      "ar": "تسليم الفصل الثالث من البحث",
+      "en": "Research chapter 3 due"
+    },
+    {
+      "w": 20,
+      "date": "2027-01-07",
+      "dateH": "29/07/1448",
+      "type": "study",
+      "ar": "يوم دارس",
+      "en": "Study day"
+    },
+    {
+      "w": 21,
+      "date": "2027-01-10",
+      "to": "2027-01-14",
+      "dateH": "02/08/1448",
+      "type": "holiday",
+      "ar": "إجازة منتصف العام",
+      "en": "Mid-year holiday"
+    },
+    {
+      "w": 24,
+      "date": "2027-01-31",
+      "dateH": "23/08/1448",
+      "type": "due",
+      "n": 5,
+      "ar": "تسليم مقدمة البحث وخاتمته",
+      "en": "Research introduction and conclusion due",
+      "note": {
+        "ar": "الجدول يذكر يوم الثلاثاء، لكن تاريخ ٢٣ / ٠٨ / ١٤٤٨هـ يوافق الأحد ٣١ يناير، والثلاثاء يوافق ٢٥ / ٠٨. اعتُمد الأحد احتياطاً حتى يتأكد الموعد.",
+        "en": "The table says Tuesday, but 23/08/1448 is Sunday 31 January (Tuesday is 25/08). Sunday is shown to be safe until the date is confirmed."
+      }
+    },
+    {
+      "w": 25,
+      "date": "2027-02-11",
+      "dateH": "04/09/1448",
+      "type": "study",
+      "ar": "يوم دارس",
+      "en": "Study day"
+    },
+    {
+      "w": 26,
+      "date": "2027-02-16",
+      "dateH": "09/09/1448",
+      "type": "due",
+      "n": 6,
+      "ar": "تسليم مسودة بحث التخرج",
+      "en": "Full research draft due"
+    },
+    {
+      "w": 27,
+      "date": "2027-02-21",
+      "to": "2027-02-22",
+      "dateH": "14-15/09/1448",
+      "type": "holiday",
+      "ar": "إجازة يوم التأسيس",
+      "en": "Founding Day holiday",
+      "dur": {
+        "ar": "يومان",
+        "en": "2 days"
+      }
+    },
+    {
+      "w": 28,
+      "date": "2027-02-28",
+      "to": "2027-03-11",
+      "dateH": "21/09/1448",
+      "type": "holiday",
+      "ar": "إجازة عيد الفطر",
+      "en": "Eid al-Fitr holiday",
+      "dur": {
+        "ar": "أسبوعان",
+        "en": "2 weeks"
+      }
+    },
+    {
+      "w": 30,
+      "date": "2027-03-16",
+      "dateH": "08/10/1448",
+      "type": "due",
+      "n": 7,
+      "ar": "التسليم النهائي لبحث التخرج",
+      "en": "Final research submission",
+      "note": {
+        "ar": "الخطة الأكاديمية تذكر الأسبوع ٣٠ بتاريخ بدايته الأحد ١٤ مارس، والتوجيهات تحدد الثلاثاء.",
+        "en": "The academic path gives week 30 by its first day, Sunday 14 March; the guidelines set Tuesday."
+      }
+    },
+    {
+      "w": 34,
+      "date": "2027-04-11",
+      "to": "2027-04-22",
+      "dateH": "04/11/1448",
+      "type": "due",
+      "n": 8,
+      "ar": "مناقشة بحث التخرج",
+      "en": "Graduation research defense",
+      "dur": {
+        "ar": "أسبوعان",
+        "en": "2 weeks"
+      }
+    },
+    {
+      "w": 36,
+      "date": "2027-04-25",
+      "dateH": "18/11/1448",
+      "type": "milestone",
+      "ar": "التمرين النهائي",
+      "en": "Final exercise"
+    },
+    {
+      "w": 38,
+      "date": "2027-05-09",
+      "to": "2027-05-20",
+      "dateH": "03/12/1448",
+      "type": "holiday",
+      "ar": "إجازة عيد الأضحى",
+      "en": "Eid al-Adha holiday",
+      "dur": {
+        "ar": "أسبوعان",
+        "en": "2 weeks"
+      }
+    },
+    {
+      "w": 41,
+      "date": "2027-05-30",
+      "dateH": "24/12/1448",
+      "type": "milestone",
+      "ar": "المقابلات النهائية",
+      "en": "Final interviews"
+    },
+    {
+      "w": 42,
+      "date": "2027-06-06",
+      "dateH": "01/01/1449",
+      "type": "milestone",
+      "ar": "التطوير القيادي",
+      "en": "Leadership development"
+    },
+    {
+      "w": 43,
+      "date": "2027-06-13",
+      "dateH": "08/01/1449",
+      "type": "milestone",
+      "ar": "أسبوع التخرج",
+      "en": "Graduation week"
+    }
   ],
   "activities": {
-    "ar": ["جائزة التميز القيادي", "الندوات والمؤتمرات", "المناسبات الوطنية", "اليوم العالمي للتنوع الثقافي", "الدراسات التحليلية العسكرية", "تنفيذ التمارين الخارجية", "المقررات الاختيارية", "الإثراء المعرفي", "مبادرة (كل قائد قارئ)", "المناسبات الوطنية للدول الشقيقة والصديقة"],
-    "en": ["Leadership Excellence Award", "Seminars and conferences", "National occasions", "World Day for Cultural Diversity", "Military analytical studies", "External exercises", "Elective courses", "Knowledge enrichment", "“Every leader a reader” initiative", "National days of sister and friendly countries"]
+    "ar": [
+      "جائزة التميز القيادي",
+      "الندوات والمؤتمرات",
+      "المناسبات الوطنية",
+      "اليوم العالمي للتنوع الثقافي",
+      "الدراسات التحليلية العسكرية",
+      "تنفيذ التمارين الخارجية",
+      "المقررات الاختيارية",
+      "الإثراء المعرفي",
+      "مبادرة (كل قائد قارئ)",
+      "المناسبات الوطنية للدول الشقيقة والصديقة"
+    ],
+    "en": [
+      "Leadership Excellence Award",
+      "Seminars and conferences",
+      "National occasions",
+      "World Day for Cultural Diversity",
+      "Military analytical studies",
+      "External exercises",
+      "Elective courses",
+      "Knowledge enrichment",
+      "“Every leader a reader” initiative",
+      "National days of sister and friendly countries"
+    ]
+  },
+  "research": {
+    "ar": "خطة تسليم متطلبات بحث التخرج، من توجيهات مقرر بحث التخرج للعام الأكاديمي ١٤٤٨هـ",
+    "en": "Graduation research submission plan, from the Graduation Research course guidelines for academic year 1448 AH"
   }
 }

@@ -31,7 +31,7 @@
     lead: 'المسار الأكاديمي لبرنامج ماجستير العلوم العسكرية رقم (٥٣)، قادة العمل المشترك: الفصول ومقرراتها وأسابيعها، والإجازات والأحداث المهمة. العدّادات تتحدث وحدها كل يوم.',
     sems: function (n) { return fmt(n) + ' فصول'; }, wks: function (n) { return fmt(n) + ' أسبوعاً'; },
     courses: 'المقررات الصفية والمسار الزمني', events: 'أحداث هامة', extra: 'مقررات لا صفية / مصاحبة',
-    acts: 'الأنشطة المصاحبة للبرنامج', from: 'من ', to: ' إلى ',
+    acts: 'الأنشطة المصاحبة للبرنامج', rs: 'مواعيد تسليم بحث التخرج', from: 'من ', to: ' إلى ',
     src: 'المصدر: المسار الأكاديمي المعتمد لبرنامج ماجستير العلوم العسكرية رقم (٥٣). التواريخ الهجرية كما وردت فيه.',
     open: 'المواد متاحة', allLong: 'على امتداد البرنامج'
   } : {
@@ -39,7 +39,7 @@
     lead: 'The academic path of the Master of Military Sciences program No. 53, Joint Operations Commanders: the semesters, their courses and weeks, holidays and key dates. The countdowns update by themselves every day.',
     sems: function (n) { return n + ' semesters'; }, wks: function (n) { return n + ' weeks'; },
     courses: 'Classroom courses and timing', events: 'Key dates', extra: 'Non-classroom / accompanying courses',
-    acts: 'Program activities', from: '', to: ' to ',
+    acts: 'Program activities', rs: 'Graduation research deadlines', from: '', to: ' to ',
     src: 'Source: the approved academic path of the Master of Military Sciences program No. 53. Hijri dates are as printed there.',
     open: 'Materials available', allLong: 'Across the program'
   };
@@ -68,6 +68,31 @@
     chips.appendChild(el('li', { text: T.from + Pl.fdate(first, 'mid') + T.to + Pl.fdate(st.end, 'mid') }));
 
     main.appendChild(el('section', { class: 'cal' }, [Pl.nowCard(st), Pl.countdowns(st)]));
+
+    function evWeeks(e) { var wb = Math.floor((e.b - st.w1) / 7) + 1; return Pl.weeks(e.e.w, Math.max(e.e.w, wb)); }
+    function evItem(e, lead) {
+      var s = status(e.a, e.b);
+      return el('li', { class: 'pit t-' + e.e.type + ' ' + s.c }, [
+        lead,
+        el('div', { class: 'tx' }, [
+          el('span', { class: 'n', text: (ar ? e.e.ar : e.e.en) + (e.e.dur ? ' · ' + (ar ? e.e.dur.ar : e.e.dur.en) : '') }),
+          el('div', { class: 'm', text: evWeeks(e) + ' · ' + Pl.fdate(e.a, 'long') }),
+          el('div', { class: 'm h', text: Pl.fhijri(e.e.dateH) }),
+          e.e.note ? el('div', { class: 'm note', text: ar ? e.e.note.ar : e.e.note.en }) : null
+        ]),
+        el('span', { class: 'st', text: s.t })
+      ]);
+    }
+    // the graduation research submission plan across all semesters (Graduation Research guidelines)
+    var rl = el('ul', { class: 'pitems' });
+    st.ev.filter(function (e) { return e.e.type === 'due'; }).forEach(function (e) {
+      rl.appendChild(evItem(e, el('span', { class: 'num', 'aria-hidden': 'true', text: fmt(e.e.n) })));
+    });
+    main.appendChild(el('section', { class: 'card prs', id: 'research' }, [
+      el('h2', { class: 'h-font', text: T.rs }),
+      el('p', { text: ar ? P.research.ar : P.research.en }),
+      rl
+    ]));
 
     function status(a, b, course) { // a chip for something that runs from day a to day b
       if (t > b) return { c: 'past', t: '✓ ' + W.done };
@@ -114,16 +139,7 @@
 
       var evl = el('ul', { class: 'pitems' });
       st.ev.filter(function (e) { return e.e.w >= S.w[0] && e.e.w <= S.w[1]; }).forEach(function (e) {
-        var s = status(e.a, e.b);
-        evl.appendChild(el('li', { class: 'pit t-' + e.e.type + ' ' + s.c }, [
-          el('span', { class: 'dot', 'aria-hidden': 'true' }),
-          el('div', { class: 'tx' }, [
-            el('span', { class: 'n', text: (ar ? e.e.ar : e.e.en) + (e.e.dur ? ' · ' + (ar ? e.e.dur.ar : e.e.dur.en) : '') }),
-            el('div', { class: 'm', text: Pl.weeks(e.e.w, e.e.w) + ' · ' + Pl.fdate(e.a, 'long') }),
-            el('div', { class: 'm h', text: Pl.fhijri(e.e.dateH) })
-          ]),
-          el('span', { class: 'st', text: s.t })
-        ]));
+        evl.appendChild(evItem(e, el('span', { class: 'dot', 'aria-hidden': 'true' })));
       });
 
       main.appendChild(el('section', { class: 'card psem' + (x.st === 'cur' ? ' is-cur' : ''), id: 'sem-' + S.s }, [

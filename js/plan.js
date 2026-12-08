@@ -14,7 +14,8 @@
     before: function (d) { return 'يبدأ البرنامج ' + d; }, after: 'اكتمل البرنامج. مبارك التخرج.',
     thisWeek: 'هذا الأسبوع', next: 'القادم', inWeek: function (k, n) { return 'الأسبوع ' + fmt(k) + ' من ' + fmt(n); },
     hol: 'أقرب إجازة', holNow: 'إجازة جارية', back: function (d) { return 'العودة ' + d; },
-    due: 'أقرب موعد مهم', semStart: function (S) { return 'بداية ' + S; }, progEnd: 'نهاية البرنامج',
+    due: 'أقرب تسليم للبحث', tomorrow: 'غداً', key: 'أقرب موعد مهم', day: 'أقرب يوم دارس أو باحث', todayK: 'اليوم:',
+    semStart: function (S) { return 'بداية ' + S; }, progEnd: 'نهاية البرنامج',
     left: 'باقي', done: 'انتهى', cur: 'الحالي', running: 'جارٍ', nowOn: 'الآن', today: 'اليوم',
     starts: function (d) { return 'يبدأ ' + d; }, week: 'الأسبوع ', weeks: 'الأسبوع ',
     semLen: function (n) { return n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعان' : (n <= 10 ? fmt(n) + ' أسابيع' : fmt(n) + ' أسبوعاً'); },
@@ -26,7 +27,8 @@
     before: function (d) { return 'The program starts ' + d; }, after: 'The program is complete. Congratulations on graduating.',
     thisWeek: 'This week', next: 'Next', inWeek: function (k, n) { return 'week ' + k + ' of ' + n; },
     hol: 'Next holiday', holNow: 'Holiday now', back: function (d) { return 'Back on ' + d; },
-    due: 'Next key date', semStart: function (S) { return S + ' starts'; }, progEnd: 'Program ends',
+    due: 'Next research deadline', tomorrow: 'Tomorrow', key: 'Next key date', day: 'Next study or research day', todayK: 'Today:',
+    semStart: function (S) { return S + ' starts'; }, progEnd: 'Program ends',
     left: '', done: 'Done', cur: 'Current', running: 'Running', nowOn: 'Under way', today: 'Today',
     starts: function (d) { return 'starts ' + d; }, week: 'Week ', weeks: 'Weeks ',
     semLen: function (n) { return n + (n === 1 ? ' week' : ' weeks'); },
@@ -78,7 +80,11 @@
     var ev = P.events.map(function (e) { return { e: e, a: idx(e.date), b: idx(e.to || e.date) }; });
     function firstFrom(list) { return list.filter(function (x) { return x.b >= t; })[0] || null; }
     var hol = firstFrom(ev.filter(function (x) { return x.e.type === 'holiday'; }));
-    var key = firstFrom(ev.filter(function (x) { return x.e.type === 'deadline'; })) || firstFrom(ev.filter(function (x) { return x.e.type === 'milestone'; }));
+    // research deadlines first (from the Graduation Research guidelines); after the defence, the next milestone
+    var due = firstFrom(ev.filter(function (x) { return x.e.type === 'due'; }));
+    var key = due || firstFrom(ev.filter(function (x) { return x.e.type === 'milestone'; }));
+    var day = ev.filter(function (x) { return (x.e.type === 'study' || x.e.type === 'research') && x.a >= t; })[0] || null;
+    var todays = ev.filter(function (x) { return !x.e.to && x.a === t; });
     var nextSem = sems.filter(function (x) { return x.a > t; })[0] || null;
     var now = [];
     if (phase === 'during') P.courses.forEach(function (c) {
@@ -90,7 +96,7 @@
     var weekEv = ev.filter(function (x) { return x.e.to && x.a <= t && t <= x.b; })[0]
       || ev.filter(function (x) { return x.e.w === week && x.e.type === 'holiday'; })[0] || null;
     var upcoming = ev.filter(function (x) { return x.a > t; });
-    return { t: t, w1: w1, end: end, week: phase === 'during' ? week : null, phase: phase, sems: sems, sem: sem, ev: ev, hol: hol, key: key,
+    return { t: t, w1: w1, end: end, week: phase === 'during' ? week : null, phase: phase, sems: sems, sem: sem, ev: ev, hol: hol, key: key, keyIsDue: !!due, day: day, todays: todays,
       nextSem: nextSem, now: now, weekEv: weekEv, upcoming: upcoming, cname: cname, cslug: cslug, total: P.weeks };
   }
 
@@ -127,6 +133,7 @@
     card.appendChild(top);
     timeline(st).forEach(function (n) { card.appendChild(n); });
     var ul = el('ul', { class: 'cal-lines' });
+    st.todays.forEach(function (x) { ul.appendChild(line(W.todayK, [el('b', { text: ar ? x.e.ar : x.e.en })])); });
     if (st.phase === 'during') {
       if (st.now.length) st.now.forEach(function (x) {
         var kids = [el('b', { text: x.name })];
@@ -138,7 +145,7 @@
       });
       else if (st.weekEv) ul.appendChild(line(W.thisWeek + ':', [el('b', { text: ar ? st.weekEv.e.ar : st.weekEv.e.en })]));
     }
-    var nx = st.upcoming[0];
+    var nx = st.upcoming[0]; // strictly after today
     if (nx) ul.appendChild(line(W.next + ':', [el('b', { text: ar ? nx.e.ar : nx.e.en }), el('span', { class: 'd', text: fdate(nx.a, 'long') + ' · ' + inDays(nx.a - st.t) })]));
     if (ul.firstChild) card.appendChild(ul);
     return card;
@@ -147,7 +154,11 @@
     var c = count(n);
     return el('div', { class: 'card cd ' + cls }, [
       el('div', { class: 'cd-k', text: label }),
-      n == null ? null : el('div', { class: 'cd-n' }, n === 0 ? [el('b', { text: W.today })] : [W.left ? el('span', { class: 'l', text: W.left }) : null, el('b', { text: c.n }), el('span', { text: c.u })]),
+      n == null ? null : el('div', { class: 'cd-n' },
+        n === 0 ? [el('b', { text: W.today })]
+        : n === 1 ? [el('b', { text: W.tomorrow })]
+        : (ar && n === 2) ? [el('span', { class: 'l', text: W.left }), el('b', { text: 'يومان' })] // «٢ يومان» is not Arabic
+        : [W.left ? el('span', { class: 'l', text: W.left }) : null, el('b', { text: c.n }), el('span', { text: c.u })]),
       title ? el('div', { class: 'cd-t', text: title }) : null,
       el('div', { class: 'cd-d', text: when[0] }),
       el('div', { class: 'cd-d cd-h', text: when[1] }),
@@ -166,9 +177,11 @@
     var k = st.key;
     if (k) {
       var kon = k.a < st.t; // a two-week defence that has already started
-      g.appendChild(cd('cd-due', W.due, kon ? null : k.a - st.t, (ar ? k.e.ar : k.e.en) + (k.e.dur ? ' · ' + (ar ? k.e.dur.ar : k.e.dur.en) : ''),
+      g.appendChild(cd('cd-due', st.keyIsDue ? W.due : W.key, kon ? null : k.a - st.t, (ar ? k.e.ar : k.e.en) + (k.e.dur ? ' · ' + (ar ? k.e.dur.ar : k.e.dur.en) : ''),
         [fdate(k.a, 'long'), fhijri(k.e.dateH)], kon ? W.nowOn : null));
     }
+    var dy = st.day;
+    if (dy) g.appendChild(cd('cd-day', W.day, dy.a - st.t, ar ? dy.e.ar : dy.e.en, [fdate(dy.a, 'long'), fhijri(dy.e.dateH)]));
     if (st.nextSem) g.appendChild(cd('cd-sem', W.semStart(st.nextSem.name), st.nextSem.a - st.t, null, [fdate(st.nextSem.a, 'long'), fhijri(st.nextSem.S.startH)]));
     else {
       var last = st.sems[st.sems.length - 1];
