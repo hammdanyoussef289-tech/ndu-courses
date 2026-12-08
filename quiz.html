@@ -45,7 +45,7 @@
     var title = '', sub = '', queue = [], nextSec = null;
     var rv = null; // mistakes review session: { streak: {id: 0..2}, total, mastered, openAll }
 
-    function chTitle(k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || ''); }
+    function chTitle(k) { return ar ? bank.chapters[k] : N.chNo(M, bank, k) + ' — ' + (M.chaptersEn[k] || ''); }
     function sectionAfter(id) { var i = bank.sections.findIndex(function (s) { return s.id === id; }); return bank.sections[i + 1] || null; }
     function rightIndex(q) { return q.t === 'tf' ? (q.a ? 0 : 1) : q.ans; }
     // questions spread over every topic in proportion to its size

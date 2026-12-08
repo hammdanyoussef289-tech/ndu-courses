@@ -110,7 +110,99 @@
    "ar": "القيادة العسكرية",
    "en": "Military Leadership",
    "h": 3,
-   "s": 1
+   "s": 1,
+   "slug": "ml",
+   "code": "MMS-ML-710",
+   "book": {
+    "ar": "كتاب «القيادة العسكرية» — الطبعة الأولى، محرم ١٤٤٨هـ",
+    "en": "Book: Military Leadership, 1st edition, Muharram 1448 AH"
+   },
+   "bookWord": {
+    "ar": "الكتاب",
+    "en": "book"
+   },
+   "bank": "data/ml-bank.json",
+   "info": "data/ml-info.json",
+   "searchEx": {
+    "ar": "مثل: السيطرة العملياتية",
+    "en": "e.g. السيطرة العملياتية (operational control)"
+   },
+   "bankNote": {
+    "ar": "الأسئلة من الوحدتين الثالثة والرابعة فقط، لأنهما نطاق الاختبار التحريري.",
+    "en": "The questions cover Units 3 and 4 only, because they are the scope of the written exam."
+   },
+   "chaptersEn": {
+    "1": "Communication skills",
+    "2": "Briefing skills",
+    "3": "Written communication",
+    "4": "Institutional communication",
+    "5": "Orders and reports",
+    "6": "General concepts and commander–staff relations",
+    "7": "Staff organisation and types",
+    "8": "Joint-force command",
+    "9": "Joint task force command"
+   },
+   "chLabelEn": {
+    "1": "Unit 3, Ch. 1",
+    "2": "Unit 3, Ch. 2",
+    "3": "Unit 3, Ch. 3",
+    "4": "Unit 3, Ch. 4",
+    "5": "Unit 3, Ch. 5",
+    "6": "Unit 4, Ch. 1",
+    "7": "Unit 4, Ch. 2",
+    "8": "Unit 4, Ch. 3",
+    "9": "Unit 4, Ch. 4"
+   },
+   "files": [
+    {
+     "key": "guide",
+     "ar": "دليل المراجعة الشامل",
+     "en": "Full review guide",
+     "dar": "الوحدتان الثالثة والرابعة فصلاً وفقرة على بنية الكتاب المعتمد، مع الخريطة الذهنية للوحدتين.",
+     "den": "Units 3 and 4, chapter by chapter and paragraph by paragraph, following the course book, with a mind map of both units.",
+     "href": "files/ml/review-guide.pdf",
+     "thumb": "assets/img/ml-thumb-review-guide.webp",
+     "pages": 35,
+     "mb": 2.8,
+     "shape": "portrait"
+    },
+    {
+     "key": "essence",
+     "ar": "عصارة كل فصل",
+     "en": "Each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ المقرر، لفصول الوحدتين الثالثة والرابعة.",
+     "den": "Terms that are easily confused and what sets each apart, in the book’s own words, for every chapter of Units 3 and 4.",
+     "href": "files/ml/chapter-essence.pdf",
+     "thumb": "assets/img/ml-thumb-chapter-essence.webp",
+     "pages": 8,
+     "mb": 0.46,
+     "shape": "landscape"
+    },
+    {
+     "key": "map",
+     "ar": "خريطة ربط الأركان",
+     "en": "Staff links map",
+     "dar": "صفحة واحدة تربط الأركان والسلطات والإدارات عبر فصول الوحدة الرابعة.",
+     "den": "One page linking staff, authorities and directorates across the chapters of Unit 4.",
+     "href": "files/ml/staff-links-map.pdf",
+     "thumb": "assets/img/ml-thumb-staff-links-map.webp",
+     "pages": 1,
+     "mb": 0.21,
+     "shape": "landscape"
+    },
+    {
+     "key": "guidelines",
+     "ar": "توجيهات المقرر",
+     "en": "Course guidelines",
+     "dar": "أهداف المقرر وتنظيمه وتوجيهات دروسه ومحاور النقاش وتعليمات ورقة العمل.",
+     "den": "The course objectives, organisation, lesson guidance, discussion points and work paper instructions.",
+     "href": "files/ml/course-guidelines.pdf",
+     "thumb": "assets/img/ml-thumb-course-guidelines.webp",
+     "pages": 41,
+     "mb": 1.2,
+     "shape": "portrait"
+    }
+   ]
   },
   {
    "id": "c03",

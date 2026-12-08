@@ -55,7 +55,7 @@
     document.getElementById('sub').textContent = (ar ? M.ar : M.en) + (ar ? ' · بنك الأسئلة' : ' · Question bank');
     body.innerHTML = '';
     N.localNote(body);
-    var chName = function (k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || ''); };
+    var chName = function (k) { return ar ? bank.chapters[k] : N.chNo(M, bank, k) + ' — ' + (M.chaptersEn[k] || ''); };
 
     if (!st.done) {
       body.appendChild(el('div', { class: 'card empty', style: 'margin-top:18px' }, [
@@ -123,7 +123,7 @@
       var c = st.byCh[nextCh];
       body.appendChild(el('section', { class: 'next' }, [
         el('div', { style: 'flex:1 1 280px;min-width:0' }, [
-          el('h2', { class: 'h-font', text: ar ? 'لم تبدأ ' + bank.chapters[nextCh].split(' — ')[0] + ' بعد' : 'You have not started chapter ' + nextCh }),
+          el('h2', { class: 'h-font', text: ar ? 'لم تبدأ ' + bank.chapters[nextCh].split(' — ')[0] + ' بعد' : 'You have not started ' + (M.chLabelEn ? M.chLabelEn[nextCh] : 'chapter ' + nextCh) }),
           el('p', { text: (ar ? (bank.chapters[nextCh].split(' — ')[1] || '') + ' · ' + fmt(c.total) + ' سؤالاً في ' + fmt(c.topics) + ' مواضيع' : (M.chaptersEn[nextCh] || '') + ' · ' + c.total + ' questions in ' + c.topics + ' topics') })
         ]),
         el('a', { class: 'btn white big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + bank.sections.filter(function (s) { return s.ch === +nextCh; })[0].id, text: ar ? 'ابدأه الآن' : 'Start it now' })

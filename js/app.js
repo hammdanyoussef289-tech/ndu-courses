@@ -54,6 +54,8 @@
     return fmt(n) + ' ' + (r >= 3 && r <= 10 ? f.few : r >= 11 ? f.many : f.k);
   }
   function fmt(x) { var s = String(x); return LANG === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }).replace(/\./g, '٫') : s; }
+  // a chapter's short label: the Arabic name before its dash, or the English label a course gives it (a course can span two units)
+  function chNo(M, bank, k) { return LANG === 'ar' ? bank.chapters[k].split(' — ')[0] : (M.chLabelEn && M.chLabelEn[k]) || 'Chapter ' + k; }
   function pct(x) { return fmt(Math.round(x)) + (LANG === 'ar' ? '٪' : '%'); }
   /* Course weights use two decimals and the same rounding everywhere (home, course page, GPA calculator).
      +1e-7 corrects binary rounding, e.g. 87.995 is stored as 87.99499… */
@@ -263,7 +265,7 @@
   }
 
   window.NDU = {
-    LANG: LANG, t: t, fmt: fmt, countAr: countAr, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
+    LANG: LANG, t: t, fmt: fmt, countAr: countAr, chNo: chNo, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     header: header, footer: footer, localNote: localNote

@@ -1,0 +1,253 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر القيادة العسكرية للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وكتاب المقرر MMS-ML-710 (الطبعة الأولى، محرم ١٤٤٨هـ).",
+  "en": "Military Leadership course guidelines for the academic year 1448 AH (2026–2027), and course book MMS-ML-710 (1st edition, Muharram 1448 AH)."
+ },
+ "about": {
+  "ar": "القيادة العسكرية أحد مقررات تطبيقات القيادة والأركان في برنامج ماجستير العلوم العسكرية، وغرضه تأهيل الدارسين للقيادة في بيئة العمل على المستوى العملياتي في القوات المشتركة ووزارة الدفاع، بإكسابهم المعارف والمهارات في التفكير والتحليل والتواصل العسكري الفعال. ويُقدَّم في أربع وحدات: مهارات التفكير (الاستراتيجي والتصميمي والناقد والإبداعي والشمولي والأخلاقي والوعي الموقفي)، والاتجاهات الحديثة في القيادة (القيادة التحويلية وبالقيم وبالأهداف والرقمية، وإدارة التغيير، وحل المشكلات، وإدارة الأزمات والمخاطر، والتفاوض والتعامل مع الإعلام)، والتواصل العسكري (مهارات التواصل والإيجاز، والتواصل الكتابي والمؤسسي، والأوامر والتقارير)، وتنظيم قيادة القوات المشتركة (علاقات القادة والأركان، وتنظيم الأركان وأنواعها، وقيادة القوات المشتركة وقوة الواجب المشتركة).",
+  "en": "Military Leadership is one of the leader-and-staff application courses of the Master of Military Sciences programme. It prepares you to lead at the operational level in the joint force and the Ministry of Defence, through knowledge and skills in thinking, analysis and effective military communication. It is taught in four units: thinking skills (strategic, design, critical, creative, holistic and ethical thinking, and situational awareness); modern trends in leadership (transformational, values-based, objectives-based and digital leadership, change management, problem solving, crisis and risk management, negotiation and dealing with the media); military communication (communication and briefing skills, written and institutional communication, orders and reports); and organising joint-force command (commander and staff relations, staff organisation and types, joint-force command and the joint task force). The materials are in Arabic."
+ },
+ "assessment": [
+  {
+   "k": "exam",
+   "pct": 60,
+   "ar": "الاختبار التحريري",
+   "en": "Written exam",
+   "note": {
+    "ar": "يقيس المعرفة والفهم في الوحدتين الثالثة والرابعة فقط: التواصل العسكري، وتنظيم قيادة القوات المشتركة. بنك الأسئلة في هذه الصفحة يغطي فصولهما التسعة.",
+    "en": "It measures knowledge and understanding of Units 3 and 4 only: military communication, and organising joint-force command. The question bank on this page covers their nine chapters."
+   }
+  },
+  {
+   "k": "disc",
+   "pct": 25,
+   "ar": "استراتيجية المناقشة",
+   "en": "Discussion",
+   "note": {
+    "ar": "يُقيَّم الدارس خلال ١٣ ساعة نقاش فعلية بمستوى مساهمته: القدرة على ربط محاور النقاش بالقراءات المطلوبة، وجودة الطرح، ودقة الاستنتاج، وتوظيف مخزونه المعرفي، وتقبّل الرأي الآخر.",
+    "en": "Assessed over 13 actual discussion hours by the level of your contribution: linking the discussion points to the set readings, the quality of your points, the accuracy of your conclusions, drawing on what you know, and openness to other views."
+   }
+  },
+  {
+   "k": "case",
+   "pct": 15,
+   "ar": "تطبيقات المقرر",
+   "en": "Course applications",
+   "note": {
+    "ar": "ورقة عمل ٥٪ (٤ إلى ٥ صفحات بالعربية بخط المهند، ١٨ للفقرات الرئيسة و١٦ للمتن) تتناول أحد المواضيع الـ٢٢ في الجدول رقم (٢) دراسةَ حالة على منظمة عسكرية أو مدنية، وإيجاز فردي ١٠٪ مدته ١٢ إلى ١٥ دقيقة في فريقك الأكاديمي، يركز على مهارات الإيجاز والاتصال من الوحدة الثالثة.",
+    "en": "A work paper, 5% (4 to 5 pages in Arabic, Al-Mohanad font, 18 pt headings and 16 pt text), treating one of the 22 topics in Table 2 as a case study of a military or civilian organisation, and an individual briefing, 10%, of 12 to 15 minutes to your academic team, focused on the briefing and communication skills of Unit 3."
+   },
+   "items": {
+    "ar": [
+     "التواصل المؤثر",
+     "إدارة التغيير",
+     "إدارة الأزمات",
+     "فن التفاوض",
+     "الإبداع والابتكار",
+     "التعاون وبناء العلاقات",
+     "القيادة الرقمية",
+     "التفكير الإبداعي",
+     "بناء فرق العمل",
+     "إدارة وتطوير المواهب",
+     "التعاقب القيادي",
+     "التحول الرقمي",
+     "القيادة التحويلية",
+     "مؤشرات قياس الأداء",
+     "الثقافة التنظيمية",
+     "التفكير الناقد",
+     "الذكاء العاطفي",
+     "القيادة بالأهداف",
+     "إدارة المخاطر",
+     "القيادة بالقيم",
+     "التفكير الاستراتيجي",
+     "القيادة الإدارية"
+    ],
+    "en": [
+     "Effective communication",
+     "Change management",
+     "Crisis management",
+     "Negotiation",
+     "Creativity and innovation",
+     "Cooperation and building relationships",
+     "Digital leadership",
+     "Creative thinking",
+     "Team building",
+     "Talent management and development",
+     "Leadership succession",
+     "Digital transformation",
+     "Transformational leadership",
+     "Performance indicators",
+     "Organisational culture",
+     "Critical thinking",
+     "Emotional intelligence",
+     "Management by objectives",
+     "Risk management",
+     "Values-based leadership",
+     "Strategic thinking",
+     "Administrative leadership"
+    ]
+   },
+   "itemsNote": {
+    "ar": "مواضيع ورقة العمل (الجدول رقم ٢)",
+    "en": "Work paper topics (Table 2)"
+   },
+   "due": {
+    "date": "2026-09-13",
+    "dateH": "02/04/1448",
+    "ar": "تُسلَّم ورقة العمل والإيجاز الفردي لمشرفي الفرق الأكاديمية ليس بعد يوم الأحد",
+    "en": "The paper and the briefing go to the academic team supervisors no later than Sunday"
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "٢٥ ساعة فعلية من ساعات المقرر الخمس والأربعين، وهي كلها تعادل ٣ ساعات أكاديمية. دروسها وساعاتها في الجدول أدناه.",
+    "en": "25 of the course’s 45 actual hours, which together count as 3 academic hours. The table below lists the lessons and their hours."
+   }
+  },
+  {
+   "ar": "حلقات النقاش",
+   "en": "Discussion sessions",
+   "d": {
+    "ar": "١٣ ساعة فعلية في الوحدتين الأولى والثانية، على محاور وقراءات محددة لكل درس في توجيهات المقرر.",
+    "en": "13 actual hours in Units 1 and 2, on the discussion points and readings set for each lesson in the course guidelines."
+   }
+  },
+  {
+   "ar": "التعلّم القائم على حل المعضلات",
+   "en": "Problem-based learning",
+   "d": {
+    "ar": "٧ ساعات فعلية لتطبيقات المقرر: ورقة العمل والإيجاز الفردي في الفريق الأكاديمي.",
+    "en": "7 actual hours for the course applications: the work paper and the individual briefing to your academic team."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الدروس",
+  "en": "Lessons"
+ },
+ "unitsTitle": {
+  "ar": "دروس المقرر وساعاتها",
+  "en": "Course lessons and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من توجيهات الدروس في المقرر، ومجموعها ٤٥ ساعة فعلية: ٢٥ محاضرة و١٣ نقاشاً و٧ تطبيقات.",
+  "en": "Hours from the lesson guidance in the course guidelines; 45 actual hours in total: 25 lecture, 13 discussion and 7 application."
+ },
+ "units": [
+  {
+   "n": "1–3",
+   "ar": "الوحدة الأولى: مقدمة في التفكير، والتفكير الاستراتيجي، والتفكير التصميمي",
+   "en": "Unit 1: introduction to thinking, strategic thinking, design thinking",
+   "h": {
+    "lec": 3,
+    "disc": 2
+   }
+  },
+  {
+   "n": "4–7",
+   "ar": "الوحدة الأولى: التفكير الناقد والإبداعي والشمولي والأخلاقي",
+   "en": "Unit 1: critical, creative, holistic and ethical thinking",
+   "h": {
+    "lec": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": "8",
+   "ar": "الوحدة الأولى: الوعي الموقفي",
+   "en": "Unit 1: situational awareness",
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  },
+  {
+   "n": "9–10",
+   "ar": "الوحدة الثانية: مفهوم القيادة وعناصرها، ومبادئها ومستوياتها",
+   "en": "Unit 2: the concept and elements of leadership; its principles and levels",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": "11–13",
+   "ar": "الوحدة الثانية: القيادة التحويلية، والقيادة بالأهداف، والقيادة بالقيم",
+   "en": "Unit 2: transformational, objectives-based and values-based leadership",
+   "h": {
+    "lec": 3,
+    "disc": 2
+   }
+  },
+  {
+   "n": "14–16",
+   "ar": "الوحدة الثانية: القيادة الرقمية، وإدارة التغيير والابتكار، ومهارات حل المشكلات",
+   "en": "Unit 2: digital leadership, managing change and innovation, problem-solving skills",
+   "h": {
+    "lec": 3,
+    "disc": 2
+   }
+  },
+  {
+   "n": "17",
+   "ar": "الوحدة الثانية: إدارة الأزمات والمخاطر",
+   "en": "Unit 2: crisis and risk management",
+   "h": {
+    "lec": 1,
+    "disc": 1
+   }
+  },
+  {
+   "n": "18–19",
+   "ar": "الوحدة الثانية: فن التفاوض، ومهارات التعامل مع وسائل الإعلام",
+   "en": "Unit 2: negotiation; dealing with the media",
+   "h": {
+    "lec": 2,
+    "disc": 1
+   }
+  },
+  {
+   "n": "20–21",
+   "ar": "الوحدة الثالثة: مهارات التواصل، ومهارات الإيجاز",
+   "en": "Unit 3: communication skills; briefing skills",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "22–24",
+   "ar": "الوحدة الثالثة: التواصل الكتابي، والتواصل المؤسسي، والأوامر والتقارير",
+   "en": "Unit 3: written communication, institutional communication, orders and reports",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "25–27",
+   "ar": "الوحدة الرابعة: مفاهيم عامة ودور علاقات القادة والأركان، وتنظيم وأنواع الأركان",
+   "en": "Unit 4: general concepts and commander–staff relations; staff organisation and types",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "28–29",
+   "ar": "الوحدة الرابعة: قيادة القوات المشتركة، وقيادة قوة الواجب المشتركة",
+   "en": "Unit 4: joint-force command; joint task force command",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "—",
+   "ar": "تطبيقات المقرر: ورقة عمل وإيجاز فردي",
+   "en": "Course applications: work paper and individual briefing",
+   "h": {
+    "app": 7
+   }
+  }
+ ]
+}
