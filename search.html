@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A4644">
-<title>البحث في الأسئلة — مكتبة المقررات</title>
-<meta name="description" content="ابحث عن مصطلح في أسئلة مقررات ماجستير العلوم العسكرية وتعليلها.">
+<title>البحث في المقررات — مكتبة المقررات</title>
+<meta name="description" content="ابحث عن أي كلمة في أسئلة مقررات ماجستير العلوم العسكرية وملخصاتها.">
 <link rel="icon" href="assets/img/crest-color.png">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/config.js"></script>
@@ -24,64 +24,92 @@
 (function () {
   var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt;
   N.header('search');
-  function iso(t) { return '\u2068' + t + '\u2069'; } // keeps a typed term in its own direction inside the sentence
+  function iso(t) { return '⁨' + t + '⁩'; } // keeps a typed term in its own direction inside the sentence
+  function nAr(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : fmt(n) + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many); }
   var T = ar ? {
-    title: 'البحث في الأسئلة', alt: 'Search the questions', crumb: 'البحث',
-    lead: 'ابحث عن مصطلح أو فكرة في أسئلة المقررات وخياراتها وتعليلها.',
-    ph: 'مثل: مركز الثقل', go: 'ابحث', all: 'كل المقررات', label: 'كلمة البحث', inCourse: 'المقرر',
-    try: 'جرّب:', none: function (q) { return 'لا توجد أسئلة تذكر «' + iso(q) + '». جرّب كلمة أقصر أو مرادفاً.'; },
-    found: function (n, q) { return N.countAr(n, 'q') + ' تذكر «' + iso(q) + '»'; },
-    more: 'عرض المزيد', practise: 'تدرّب على هذا الموضوع', right: 'الإجابة الصحيحة',
-    tf: 'صح أم خطأ', mc: 'اختيار من متعدد', t: 'صح', f: 'خطأ', short: 'اكتب حرفين على الأقل.'
+    title: 'البحث في المقررات', alt: 'Search all courses', crumb: 'البحث',
+    lead: 'ابحث عن أي كلمة أو مصطلح في كل المقررات: الأسئلة وتعليلها، ونصوص الملخصات والأدلة صفحةً صفحة.',
+    ph: 'اكتب أي كلمة', go: 'ابحث', all: 'كل المقررات', label: 'كلمة البحث', inCourse: 'المقرر',
+    try: 'جرّب:', none: function (q) { return 'لا نتائج لـ«' + iso(q) + '». جرّب كلمة أقصر أو مرادفاً.'; },
+    found: function (n, q) { return nAr(n, 'نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة') + ' لـ«' + iso(q) + '»'; },
+    tq: 'الأسئلة', tf_: 'الملفات', tc: 'المقررات', more: 'عرض المزيد', practise: 'تدرّب على هذا الموضوع', right: 'الإجابة الصحيحة',
+    tf: 'صح أم خطأ', mc: 'اختيار من متعدد', t: 'صح', f: 'خطأ', short: 'اكتب حرفين على الأقل.',
+    page: function (p) { return 'صفحة ' + fmt(p); }, open: 'افتح الصفحة', dl: 'تنزيل الملف', byCourse: 'حسب المقرر:',
+    filesLoading: 'جارٍ البحث في نصوص الملفات…', noneHere: 'لا نتائج في هذا القسم.', goCourse: 'صفحة المقرر',
+    times: function (n) { return n === 1 ? 'مرة واحدة' : n === 2 ? 'مرتان' : fmt(n) + (n <= 10 ? ' مرات' : ' مرة'); }
   } : {
-    title: 'Search the questions', alt: 'البحث في الأسئلة', crumb: 'Search',
-    lead: 'Find a term or idea in the course questions, their options and their explanations. The questions are in Arabic.',
-    ph: 'e.g. مركز الثقل', go: 'Search', all: 'All courses', label: 'Search term', inCourse: 'Course',
-    try: 'Try:', none: function (q) { return 'No questions mention “' + iso(q) + '”. Try a shorter word or another term.'; },
-    found: function (n, q) { return n + (n === 1 ? ' question mentions' : ' questions mention') + ' “' + iso(q) + '”'; },
-    more: 'Show more', practise: 'Practise this topic', right: 'Right answer',
-    tf: 'True or false', mc: 'Multiple choice', t: 'صح', f: 'خطأ', short: 'Type at least two letters.'
+    title: 'Search all courses', alt: 'البحث في المقررات', crumb: 'Search',
+    lead: 'Find any word or term across every course: the questions and their explanations, and the text of the summaries and guides, page by page. The content is in Arabic.',
+    ph: 'Type a word, e.g. الردع', go: 'Search', all: 'All courses', label: 'Search term', inCourse: 'Course',
+    try: 'Try:', none: function (q) { return 'Nothing found for “' + iso(q) + '”. Try a shorter word or another term.'; },
+    found: function (n, q) { return n + (n === 1 ? ' result' : ' results') + ' for “' + iso(q) + '”'; },
+    tq: 'Questions', tf_: 'Files', tc: 'Courses', more: 'Show more', practise: 'Practise this topic', right: 'Right answer',
+    tf: 'True or false', mc: 'Multiple choice', t: 'صح', f: 'خطأ', short: 'Type at least two letters.',
+    page: function (p) { return 'Page ' + p; }, open: 'Open the page', dl: 'Download', byCourse: 'By course:',
+    filesLoading: 'Searching the file texts…', noneHere: 'No results in this section.', goCourse: 'Course page',
+    times: function (n) { return n === 1 ? 'once' : n + ' times'; }
   };
   document.title = T.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
   var LET = ['أ', 'ب', 'ج', 'د', 'هـ'];
-  // example searches per course; with no course chosen, a few from each
-  var EXAMPLES = { od: ['مركز الثقل', 'الحالة النهائية', 'خطوط العمليات', 'النهج العملياتي', 'الذروة', 'المعضلة'], sr: ['الفروض', 'العينة', 'الاقتباس', 'المنهج الوصفي', 'خطة البحث', 'الهوامش'] };
+  var EXAMPLES = {
+    od: ['مركز الثقل', 'الحالة النهائية', 'خطوط العمليات', 'الذروة'],
+    sr: ['الفروض', 'العينة', 'الاقتباس', 'المنهج الوصفي'],
+    ml: ['الإيجاز', 'هيئة الأركان', 'السيطرة العملياتية', 'الأوامر'],
+    gs: ['التضخم', 'الإعلام العسكري', 'مبدأ التمييز', 'الموازنة العامة'],
+    tw: ['كلاوزفيتز', 'الاحتكاك', 'صن تزو', 'الحرب الهجينة'],
+    sd: ['الردع', 'العقيدة العسكرية', 'الغايات والوسائل', 'الاستراتيجية الكبرى'],
+    dm: ['التخطيط الاستراتيجي', 'إدارة المخاطر', 'الميزانية', 'الحوكمة']
+  };
 
   /* ── Arabic-aware matching: ignores diacritics and tatweel, and treats أ إ آ ا, ى ي, ة ه, ؤ و alike ── */
-  var MARKS = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]';
+  var MARKS = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\u200c-\\u200f]';
+  var ALEF = '[اأإآٱ]';
   function norm(s) {
     s = String(s); if (s.normalize) s = s.normalize('NFKC'); // folds presentation forms such as ﻹ into ordinary letters
-    return s.replace(new RegExp(MARKS, 'g'), '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').toLowerCase();
+    return s.replace(new RegExp(MARKS, 'g'), '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/لا/g, 'ال') // text taken from PDFs sometimes stores lam-alef the wrong way round; folding both ways absorbs it
+      .toLowerCase();
   }
   function rx(word) {
-    var w = norm(word), out = '';
+    var w = norm(word), out = '', gap = MARKS + '*';
     for (var i = 0; i < w.length; i++) {
       var c = w.charAt(i), cls;
-      if (c === 'ا') cls = '[اأإآٱ]';
+      if (c === 'ا' && w.charAt(i + 1) === 'ل') { cls = '(?:' + ALEF + gap + 'ل|ل' + gap + ALEF + ')'; i++; }
+      else if (c === 'ا') cls = ALEF;
       else if (c === 'ي') cls = '[يىئ]';
       else if (c === 'ه') cls = '[هة]';
       else if (c === 'و') cls = '[وؤ]';
       else cls = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      out += cls + (i < w.length - 1 ? MARKS + '*' : '');
+      out += cls + (i < w.length - 1 ? gap : '');
     }
     return new RegExp(out, 'gi');
   }
   function words(q) { return norm(q).split(/\s+/).filter(function (w) { return w.length >= 2; }).slice(0, 6); }
+  function ranges(text, res) {
+    var rs = [];
+    res.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(text))) { if (!m[0].length) { re.lastIndex++; continue; } rs.push([m.index, m.index + m[0].length]); } });
+    rs.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    rs.forEach(function (r) { var l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); });
+    return merged;
+  }
   // text with every match wrapped in <mark>, built as nodes (no HTML from the data)
   function hl(text, res) {
-    var ranges = [];
-    res.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(text))) { if (!m[0].length) { re.lastIndex++; continue; } ranges.push([m.index, m.index + m[0].length]); } });
-    ranges.sort(function (a, b) { return a[0] - b[0]; });
-    var merged = [];
-    ranges.forEach(function (r) { var l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); });
     var f = document.createDocumentFragment(), at = 0;
-    merged.forEach(function (r) {
+    ranges(text, res).forEach(function (r) {
       if (r[0] > at) f.appendChild(document.createTextNode(text.slice(at, r[0])));
       f.appendChild(el('mark', { text: text.slice(r[0], r[1]) }));
       at = r[1];
     });
     if (at < text.length) f.appendChild(document.createTextNode(text.slice(at)));
     return f;
+  }
+  // about 240 characters around the first match, cut at word boundaries
+  function snippet(text, res) {
+    var r = ranges(text, res), first = r.length ? r[0][0] : 0, a = Math.max(0, first - 110), b = Math.min(text.length, first + 130);
+    if (a > 0) { var sp = text.indexOf(' ', a); if (sp > -1 && sp < first) a = sp + 1; }
+    if (b < text.length) { var sp2 = text.lastIndexOf(' ', b); if (sp2 > first) b = sp2; }
+    return (a > 0 ? '… ' : '') + text.slice(a, b) + (b < text.length ? ' …' : '');
   }
 
   /* ── page ── */
@@ -95,21 +123,29 @@
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
   var qIn = el('input', { type: 'search', name: 'q', id: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': T.label });
   var cSel = el('select', { name: 'c', id: 'c', class: 'sc', 'aria-label': T.inCourse }, [el('option', { value: '', text: T.all })]);
-  var form = el('form', { class: 'sform', role: 'search', action: 'search.html', method: 'get', onsubmit: function (e) { e.preventDefault(); run(true); } }, [
-    qIn, cSel, el('button', { type: 'submit', class: 'btn pri sgo', html: N.ICON.search }, [T.go])
+  var form = el('form', { class: 'sform big', role: 'search', action: 'search.html', method: 'get', onsubmit: function (e) { e.preventDefault(); run(true); } }, [
+    el('span', { class: 'sbox' }, [el('span', { class: 'sic', html: N.ICON.search }), qIn]), cSel, el('button', { type: 'submit', class: 'btn pri sgo' }, [T.go])
   ]);
   ph.appendChild(form);
 
   var main = document.getElementById('main');
   document.getElementById('loading').textContent = N.t('loading');
   var out = el('div', { class: 'sresults', 'aria-live': 'polite' });
-  var DATA = [], shown = 0, hits = [], res = [];
+  var DATA = [], COURSES = [], FILES = {}, filesP = {}, TAB = 'q', SHOWN = 20, token = 0;
+
+  // a course's file texts, fetched only when someone searches
+  function loadFiles(c) {
+    if (!filesP[c.slug]) filesP[c.slug] = N.getJSON('data/search/' + c.slug + '-files.json').then(function (pages) {
+      var meta = {}; (c.files || []).forEach(function (f) { meta[f.key] = f; });
+      FILES[c.slug] = pages.filter(function (p) { return meta[p.f]; }).map(function (p) { return { c: c, f: meta[p.f], p: p.p, t: p.t, blob: norm(p.t) }; });
+    }).catch(function () { FILES[c.slug] = []; });
+    return filesP[c.slug];
+  }
 
   N.courses().then(function (d) {
-    var list = d.courses.filter(function (c) { return c.bank && c.slug; });
-    list.forEach(function (c) { cSel.appendChild(el('option', { value: c.slug, text: ar ? c.ar : c.en })); });
-    if (list.length < 2) cSel.hidden = true; // one course so far: nothing to choose between
-    return Promise.all(list.map(function (c) {
+    COURSES = d.courses.filter(function (c) { return c.slug; });
+    COURSES.forEach(function (c) { cSel.appendChild(el('option', { value: c.slug, text: ar ? c.ar : c.en })); });
+    return Promise.all(COURSES.filter(function (c) { return c.bank; }).map(function (c) {
       return N.getJSON(c.bank).then(function (b) {
         var secs = {}; b.sections.forEach(function (s) { secs[s.id] = s; });
         b.questions.forEach(function (q) {
@@ -124,54 +160,98 @@
     main.appendChild(out);
     qIn.value = N.qs('q') || '';
     cSel.value = N.qs('c') || '';
-    if (!cSel.value) cSel.value = ''; // unknown course in the link: search them all
+    if (!cSel.value) cSel.value = '';
+    if (N.qs('t') === 'f') TAB = 'f';
     cSel.addEventListener('change', function () { run(true); });
     run(false);
     if (!qIn.value) qIn.focus();
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 
   function examples() {
-    var keys = Object.keys(EXAMPLES).filter(function (k) { return [].some.call(cSel.options, function (o) { return o.value === k; }); });
-    var words = cSel.value && EXAMPLES[cSel.value] ? EXAMPLES[cSel.value] : [].concat.apply([], keys.map(function (k) { return EXAMPLES[k].slice(0, keys.length > 1 ? 3 : 6); }));
-    return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(words.map(function (w) {
+    var keys = Object.keys(EXAMPLES).filter(function (k) { return COURSES.some(function (c) { return c.slug === k; }); });
+    var ws = cSel.value && EXAMPLES[cSel.value] ? EXAMPLES[cSel.value] : keys.map(function (k) { return EXAMPLES[k][0]; }).concat(keys.map(function (k) { return EXAMPLES[k][1]; }));
+    return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(ws.map(function (w) {
       return el('button', { type: 'button', class: 'chip-btn', lang: 'ar', text: w, onclick: function () { qIn.value = w; run(true); } });
     })));
   }
+  function url() {
+    var q = qIn.value.trim(), p = [];
+    if (q) p.push('q=' + encodeURIComponent(q));
+    if (cSel.value) p.push('c=' + encodeURIComponent(cSel.value));
+    if (TAB === 'f') p.push('t=f');
+    history.replaceState(null, '', 'search.html' + (p.length ? '?' + p.join('&') : ''));
+  }
+  function count(blob, ws) { var n = 0; ws.forEach(function (w) { var i = -1; while ((i = blob.indexOf(w, i + 1)) > -1) n++; }); return n; }
 
   function run(push) {
-    var q = qIn.value.trim(), course = cSel.value;
-    if (push) {
-      var u = 'search.html' + (q || course ? '?' + [q ? 'q=' + encodeURIComponent(q) : '', course ? 'c=' + encodeURIComponent(course) : ''].filter(Boolean).join('&') : '');
-      history.replaceState(null, '', u);
-    }
+    var my = ++token, q = qIn.value.trim(), course = cSel.value, ws = words(q);
+    if (push) url();
     out.innerHTML = '';
-    var ws = words(q);
     if (!ws.length) {
       if (q) out.appendChild(el('p', { class: 'muted', text: T.short }));
       out.appendChild(examples());
       return;
     }
-    res = ws.map(rx);
-    hits = DATA.filter(function (x) { return (!course || x.c.slug === course) && ws.every(function (w) { return x.blob.indexOf(w) > -1; }); });
-    // matches in the question itself first
-    hits.forEach(function (x) { x.score = ws.filter(function (w) { return norm(x.q.q).indexOf(w) > -1; }).length * 2 + ws.filter(function (w) { return norm((x.q.o || []).join(' ')).indexOf(w) > -1; }).length; });
-    hits.sort(function (a, b) { return b.score - a.score; });
-    if (!hits.length) { out.appendChild(el('p', { class: 'snone', text: T.none(q) })); out.appendChild(examples()); return; }
-    out.appendChild(el('p', { class: 'scount', text: T.found(hits.length, q) }));
-    var ol = el('ol', { class: 'slist' });
-    out.appendChild(ol);
-    shown = 0;
-    more(ol);
+    var res = ws.map(rx);
+    var scope = COURSES.filter(function (c) { return !course || c.slug === course; });
+    // questions: matches in the question itself first
+    var qh = DATA.filter(function (x) { return (!course || x.c.slug === course) && ws.every(function (w) { return x.blob.indexOf(w) > -1; }); });
+    qh.forEach(function (x) { x.score = ws.filter(function (w) { return norm(x.q.q).indexOf(w) > -1; }).length * 2 + ws.filter(function (w) { return norm((x.q.o || []).join(' ')).indexOf(w) > -1; }).length; });
+    qh.sort(function (a, b) { return b.score - a.score; });
+    // courses whose name matches
+    var ch = COURSES.filter(function (c) { var b = norm(c.ar + ' ' + c.en); return ws.every(function (w) { return b.indexOf(w) > -1; }); });
+
+    var head = el('div', { class: 'shead' }), body = el('div');
+    out.appendChild(head); out.appendChild(body);
+    var waiting = el('p', { class: 'muted sload', text: T.filesLoading });
+    function paint(fh) {
+      if (my !== token) return;
+      head.innerHTML = ''; body.innerHTML = '';
+      var total = qh.length + (fh ? fh.length : 0);
+      if (fh && !total && !ch.length) { head.appendChild(el('p', { class: 'snone', text: T.none(q) })); head.appendChild(examples()); return; }
+      head.appendChild(el('p', { class: 'scount', text: T.found(total + ch.length, q) }));
+      if (ch.length) head.appendChild(el('div', { class: 'scourses' }, ch.map(function (c) {
+        return el('a', { class: 'scourse', href: 'course.html?c=' + c.slug }, [el('b', { text: ar ? c.ar : c.en }), el('span', { text: T.goCourse })]);
+      })));
+      // tabs: questions / file pages
+      if (TAB === 'f' && fh && !fh.length && qh.length) TAB = 'q';
+      if (TAB === 'q' && !qh.length && fh && fh.length) TAB = 'f';
+      var tabs = el('div', { class: 'stabs', role: 'tablist' });
+      [['q', T.tq, qh.length], ['f', T.tf_, fh ? fh.length : null]].forEach(function (t) {
+        tabs.appendChild(el('button', { type: 'button', role: 'tab', class: 'stab', 'aria-selected': TAB === t[0] ? 'true' : 'false', onclick: function () { TAB = t[0]; url(); paint(fh); } }, [
+          t[1], el('span', { class: 'n', text: t[2] == null ? '…' : fmt(t[2]) })
+        ]));
+      });
+      head.appendChild(tabs);
+      var list = TAB === 'q' ? qh : (fh || []);
+      if (!course && list.length) {
+        var per = {}; list.forEach(function (x) { per[x.c.slug] = (per[x.c.slug] || 0) + 1; });
+        head.appendChild(el('p', { class: 'sex sper' }, [el('span', { text: T.byCourse })].concat(scope.filter(function (c) { return per[c.slug]; }).map(function (c) {
+          return el('button', { type: 'button', class: 'chip-btn', onclick: function () { cSel.value = c.slug; run(true); } }, [ar ? c.ar : c.en, el('span', { class: 'cnt', text: fmt(per[c.slug]) })]);
+        }))));
+      }
+      if (TAB === 'f' && !fh) { body.appendChild(waiting); return; }
+      if (!list.length) { body.appendChild(el('p', { class: 'muted', text: T.noneHere })); return; }
+      var ol = el('ol', { class: 'slist' }); body.appendChild(ol);
+      var shown = 0;
+      function more() {
+        var old = body.querySelector('.smore'); if (old) old.remove();
+        list.slice(shown, shown + SHOWN).forEach(function (x) { ol.appendChild(TAB === 'q' ? item(x, res) : fitem(x, res, ws)); });
+        shown = Math.min(list.length, shown + SHOWN);
+        if (shown < list.length) body.appendChild(el('button', { type: 'button', class: 'btn big smore', text: T.more + ' (' + fmt(list.length - shown) + ')', onclick: more }));
+      }
+      more();
+    }
+    paint(null);
+    Promise.all(scope.map(loadFiles)).then(function () {
+      var fh = [];
+      scope.forEach(function (c) { (FILES[c.slug] || []).forEach(function (x) { if (ws.every(function (w) { return x.blob.indexOf(w) > -1; })) { x.score = count(x.blob, ws); fh.push(x); } }); });
+      fh.sort(function (a, b) { return b.score - a.score; });
+      paint(fh);
+    });
   }
 
-  function more(ol) {
-    var old = out.querySelector('.smore'); if (old) old.remove();
-    hits.slice(shown, shown + 25).forEach(function (x) { ol.appendChild(item(x)); });
-    shown = Math.min(hits.length, shown + 25);
-    if (shown < hits.length) out.appendChild(el('button', { type: 'button', class: 'btn big smore', text: T.more + ' (' + fmt(hits.length - shown) + ')', onclick: function () { more(ol); } }));
-  }
-
-  function item(x) {
+  function item(x, res) {
     var q = x.q, tf = q.t === 'tf', ri = tf ? (q.a ? 0 : 1) : q.ans, opts = tf ? [T.t, T.f] : q.o;
     var ul = el('ul', { class: 'sopts' });
     opts.forEach(function (o, k) {
@@ -183,13 +263,31 @@
     });
     return el('li', { class: 'card sitem', dir: 'rtl', lang: 'ar' }, [
       el('p', { class: 'smeta' }, [
+        el('span', { class: 'ctag', text: x.c.ar }),
         el('span', { class: 'qtype', lang: N.LANG, text: tf ? T.tf : T.mc }),
-        el('span', { text: (cSel.options.length > 2 ? (x.c.ar + ' · ') : '') + x.ch + ' · ' + x.s.title })
+        el('span', { text: x.ch + ' · ' + x.s.title })
       ]),
       el('p', { class: 'sq-t' }, [hl(q.q, res)]),
       ul,
       el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e.replace(/[⟦⟧]/g, ''), res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
       el('a', { class: 'btn soft spr', href: 'quiz.html?c=' + x.c.slug + '&mode=topic&s=' + x.s.id, dir: ar ? 'rtl' : 'ltr', text: T.practise })
+    ]);
+  }
+
+  function fitem(x, res, ws) {
+    var n = count(x.blob, ws);
+    return el('li', { class: 'card sitem sfile', dir: 'rtl', lang: 'ar' }, [
+      el('p', { class: 'smeta' }, [
+        el('span', { class: 'ctag', text: x.c.ar }),
+        el('span', { class: 'ftag', html: N.ICON.book }, [x.f.ar]),
+        el('span', { class: 'pg', lang: N.LANG, text: T.page(x.p) }),
+        el('span', { lang: N.LANG, text: '· ' + T.times(n) })
+      ]),
+      el('p', { class: 'snip' }, [hl(snippet(x.t, res), res)]),
+      el('p', { class: 'sbtns', dir: ar ? 'rtl' : 'ltr' }, [
+        el('a', { class: 'btn pri', href: x.f.href + '#page=' + x.p, target: '_blank', rel: 'noopener', text: T.open }),
+        el('a', { class: 'btn soft', href: x.f.href, download: '', html: N.ICON.down }, [T.dl])
+      ])
     ]);
   }
 })();

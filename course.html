@@ -24,6 +24,7 @@
 (function () {
   var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct;
   var slug = N.qs('c') || 'od', CUR = null, BW = null;
+  try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) {} // the home page offers it back as "pick up where you left off"
   // nouns after "X of Y": 3–10 take the plural, 11 and up the accusative singular
   var qNoun = function (n) { var r = n % 100; return r >= 3 && r <= 10 ? 'أسئلة' : r >= 11 ? 'سؤالاً' : 'سؤال'; };
   var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };

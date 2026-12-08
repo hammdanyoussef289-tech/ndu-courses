@@ -23,6 +23,7 @@
 (function () {
   var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct;
   var slug = N.qs('c') || 'od', mode = N.qs('mode') || 'continue';
+  try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) {}
   var LET = ['أ', 'ب', 'ج', 'د', 'هـ'];
   N.header('quiz');
   var back = document.getElementById('back');

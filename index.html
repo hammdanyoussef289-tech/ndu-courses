@@ -12,71 +12,151 @@
 <script src="js/app.js"></script>
 <script src="js/plan.js"></script>
 </head>
-<body>
+<body class="home">
 <header id="top"></header>
-<section class="hero short">
+<section class="hero home-hero">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
-  <div class="wrap">
-    <h1 class="h-font" id="h1"></h1>
-    <p class="lead" id="lead"></p>
-    <p class="lead" id="who" style="font-size:14px;color:#B9D9D3"></p>
-  </div>
+  <div class="wrap" id="hh"></div>
 </section>
 <main class="page wrap" id="main"><p class="loading" id="loading"></p></main>
 <footer id="foot"></footer>
 <script>
 (function () {
-  var N = window.NDU, el = N.el, ar = N.LANG === 'ar';
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt;
   N.header('home');
   document.title = ar ? 'مكتبة المقررات — ماجستير العلوم العسكرية' : 'Course Library — Master of Military Sciences';
-  document.getElementById('h1').textContent = ar ? 'مكتبة المقررات' : 'Course Library';
-  document.getElementById('lead').textContent = ar
-    ? 'مواد مقررات ماجستير العلوم العسكرية في مكان واحد: ملخصات للتنزيل، وبنوك أسئلة تفاعلية يُحفظ فيها تقدّمك.'
-    : 'Materials for the Master of Military Sciences courses in one place: summaries to download, and interactive question banks that save your progress.';
-  document.getElementById('who').textContent = N.t('disclaimer');
-  // search every question bank from the home page
-  document.getElementById('lead').insertAdjacentElement('afterend', el('form', { class: 'sform', role: 'search', action: 'search.html', method: 'get' }, [
-    el('input', { type: 'search', name: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: ar ? 'ابحث في الأسئلة، مثل: مركز الثقل' : 'Search the questions, e.g. مركز الثقل', 'aria-label': N.t('search') }),
-    el('button', { type: 'submit', class: 'btn pri sgo', html: N.ICON.search }, [ar ? 'ابحث' : 'Search'])
+  function nAr(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : fmt(n) + ' ' + (n % 100 >= 3 && n % 100 <= 10 ? few : many); }
+  var T = ar ? {
+    eyebrow: 'ماجستير العلوم العسكرية · الدورة (٥٣)', h1: 'مكتبة المقررات',
+    lead: 'كل مقرر في مكان واحد: ملخصات وأدلة للتنزيل، وبنوك أسئلة تفاعلية يُحفظ فيها تقدّمك، وبحث في كل كلمة.',
+    ph: 'ابحث عن أي كلمة', go: 'ابحث', try: 'جرّب:',
+    sCourses: 'مقررات متاحة', sQ: 'سؤال تفاعلي', sF: 'ملف للتنزيل', sP: 'صفحة مفهرسة للبحث',
+    cont: 'تابع من حيث توقفت', contGo: 'افتح المقرر', open: 'ادخل المقرر', soon: 'قريباً',
+    qn: function (n) { return N.countAr(n, 'q'); }, fn: function (n) { return nAr(n, 'ملف واحد', 'ملفان', 'ملفات', 'ملفاً'); },
+    done: function (d, t) { return 'أنجزت ' + fmt(d) + ' من ' + fmt(t); }, none: 'لم تبدأ بعد',
+    coursesH: 'المقررات', coursesSub: 'مرتبة بفصول الخطة الأكاديمية (النسخة ٥)',
+    toolsH: 'أدوات', gpa: ['حاسبة المعدل', 'معدلك التقديري بأوزان الخطة الأكاديمية.'], plan: ['الخطة والتقويم', 'الفصول والمواعيد والعدّ التنازلي.'],
+    srch: ['البحث الشامل', 'كلمة واحدة في كل الأسئلة والملفات.'], prog: ['تقدّمي', 'ما أنجزته في كل مقرر وما بقي.']
+  } : {
+    eyebrow: 'Master of Military Sciences · Course 53', h1: 'Course Library',
+    lead: 'Every course in one place: summaries and guides to download, interactive question banks that save your progress, and search across every word.',
+    ph: 'Search any word', go: 'Search', try: 'Try:',
+    sCourses: 'courses available', sQ: 'interactive questions', sF: 'files to download', sP: 'pages indexed for search',
+    cont: 'Pick up where you left off', contGo: 'Open the course', open: 'Open the course', soon: 'Coming soon',
+    qn: function (n) { return n + (n === 1 ? ' question' : ' questions'); }, fn: function (n) { return n + (n === 1 ? ' file' : ' files'); },
+    done: function (d, t) { return d + ' of ' + t + ' done'; }, none: 'Not started',
+    coursesH: 'Courses', coursesSub: 'Ordered by the semesters of the academic plan (version 5)',
+    toolsH: 'Tools', gpa: ['GPA calculator', 'Estimate your GPA with the plan weights.'], plan: ['Plan and calendar', 'Semesters, dates and countdowns.'],
+    srch: ['Search everything', 'One word across every question and file.'], prog: ['My progress', 'What you have done in each course.']
+  };
+
+  /* ── hero: title, search, live numbers ── */
+  var hh = document.getElementById('hh');
+  hh.appendChild(el('p', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.eyebrow })]));
+  hh.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
+  hh.appendChild(el('p', { class: 'lead', text: T.lead }));
+  var qIn = el('input', { type: 'search', name: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': N.t('search') });
+  hh.appendChild(el('form', { class: 'sform big', role: 'search', action: 'search.html', method: 'get' }, [
+    el('span', { class: 'sbox' }, [el('span', { class: 'sic', html: N.ICON.search }), qIn]),
+    el('button', { type: 'submit', class: 'btn pri sgo' }, [T.go])
   ]));
-  document.getElementById('loading').textContent = N.t('loading');
+  hh.appendChild(el('p', { class: 'sex hex' }, [el('span', { text: T.try })].concat(['الردع', 'مركز الثقل', 'كلاوزفيتز', 'هيئة الأركان', 'التضخم'].map(function (w) {
+    return el('a', { class: 'chip-btn', lang: 'ar', href: 'search.html?q=' + encodeURIComponent(w), text: w });
+  }))));
+  var stats = el('div', { class: 'hstats' });
+  hh.appendChild(stats);
+  function stat(v, l) { return el('div', { class: 'hstat' }, [el('b', { text: v }), el('span', { text: l })]); }
+
   var main = document.getElementById('main');
+  document.getElementById('loading').textContent = N.t('loading');
+  var contHost = el('div');
+  main.appendChild(contHost);
   N.localNote(main);
-  // academic calendar: where the programme stands today, and countdowns from the approved plan
-  var calHost = el('div');
-  main.appendChild(calHost);
-  window.NDUPlan.band(calHost).catch(function () { calHost.remove(); });
-  N.courses().then(function (d) {
+
+  Promise.all([N.courses(), N.getJSON('data/search/summary.json').catch(function () { return {}; })]).then(function (r) {
+    var d = r[0], S = r[1];
     document.getElementById('loading').remove();
-    d.semesters.forEach(function (S) {
-      var list = d.courses.filter(function (c) { return c.s === S.s; });
+    var live = d.courses.filter(function (c) { return c.slug; });
+    var tq = 0, tf = 0, tp = 0;
+    live.forEach(function (c) { var s = S[c.slug] || {}; tq += s.nq || 0; tf += (c.files || []).length; tp += s.np || 0; });
+    stats.appendChild(stat(fmt(live.length) + (ar ? ' من ' : ' / ') + fmt(d.courses.length), T.sCourses));
+    stats.appendChild(stat(fmt(tq.toLocaleString('en').replace(/,/g, ar ? '٬' : ',')), T.sQ));
+    stats.appendChild(stat(fmt(tf), T.sF));
+    stats.appendChild(stat(fmt(tp), T.sP));
+
+    // the last course opened on this device
+    var last = null; try { last = localStorage.getItem('ndu.lastCourse'); } catch (e) {}
+    var lc = live.filter(function (c) { return c.slug === last; })[0];
+    if (lc) {
+      var pb = el('i'), ptx = el('span', { class: 'muted', text: '' });
+      contHost.appendChild(el('a', { class: 'card raised cont', href: 'course.html?c=' + lc.slug }, [
+        el('span', { class: 'ic', html: N.ICON.redo }),
+        el('span', { class: 'grow' }, [el('span', { class: 'l', text: T.cont }), el('b', { text: ar ? lc.ar : lc.en }), el('span', { class: 'bar thin' }, [pb]), ptx]),
+        el('span', { class: 'btn pri', html: N.ICON.fwd }, [T.contGo])
+      ]));
+      progress(lc, S, pb, ptx);
+    }
+
+    /* ── course cards by semester ── */
+    var wrapC = el('section', { class: 'sec' }, [el('h2', { class: 'h-font', text: T.coursesH }), el('p', { class: 'sub', text: T.coursesSub })]);
+    main.appendChild(wrapC);
+    d.semesters.forEach(function (Sm) {
+      var list = d.courses.filter(function (c) { return c.s === Sm.s; });
+      if (!list.length) return;
+      list = list.filter(function (c) { return c.slug; }).concat(list.filter(function (c) { return !c.slug; }));
       var hrs = list.reduce(function (a, c) { return a + c.h; }, 0);
-      var grid = el('div', { class: 'grid' });
-      list.forEach(function (c) {
-        var live = !!c.slug;
-        var kids = [
-          el('span', { class: 'cn', text: ar ? c.ar : c.en }),
-          ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
-          el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
-          el('span', { class: 'cs' }, [el('span', { class: 'badge ' + (live ? 'live' : 'soon'), text: live ? (ar ? 'المواد متاحة' : 'Materials available') : (ar ? 'قريباً' : 'Coming soon') })])
-        ];
-        grid.appendChild(live
-          ? el('a', { class: 'card ccard', href: 'course.html?c=' + c.slug }, kids)
-          : el('div', { class: 'card ccard off' }, kids));
-      });
-      main.appendChild(el('section', { class: 'sem' }, [
-        el('h2', { class: 'h-font' }, [ar ? S.ar : S.en, el('small', { text: N.semMeta(list.length, hrs, d.totalHours) })]),
+      var grid = el('div', { class: 'grid cgrid' });
+      list.forEach(function (c) { grid.appendChild(card(c, d, S)); });
+      wrapC.appendChild(el('div', { class: 'sem' }, [
+        el('h3', { class: 'h-font' }, [el('span', { class: 'sn', text: Sm.s ? fmt(Sm.s) : '∞' }), ar ? Sm.ar : Sm.en, el('small', { text: N.semMeta(list.length, hrs, d.totalHours) })]),
         grid
       ]));
     });
-    main.appendChild(el('section', { class: 'card tools' }, [
-      el('div', null, [
-        el('h2', { class: 'h-font', text: ar ? 'حاسبة المعدل' : 'GPA calculator' }),
-        el('p', { class: 'muted', style: 'margin:0', text: ar ? 'احسب معدلك التقديري بأوزان الخطة الأكاديمية للدورة (٥٣).' : 'Estimate your GPA with the Course 53 academic plan weights.' })
-      ]),
-      el('a', { class: 'btn pri big', href: 'gpa.html', text: ar ? 'افتح الحاسبة' : 'Open the calculator' })
-    ]));
+
+    /* ── calendar band and tools ── */
+    var calHost = el('div', { class: 'sec' });
+    main.appendChild(calHost);
+    window.NDUPlan.band(calHost).catch(function () { calHost.remove(); });
+    var tools = el('div', { class: 'tgrid' });
+    [[T.srch, 'search.html', N.ICON.search], [T.gpa, 'gpa.html', N.ICON.clock], [T.plan, 'plan.html', N.ICON.book], [T.prog, 'progress.html', N.ICON.user]].forEach(function (t) {
+      tools.appendChild(el('a', { class: 'card tcard', href: t[1] }, [el('span', { class: 'ic', html: t[2] }), el('span', null, [el('b', { text: t[0][0] }), el('span', { class: 'muted', text: t[0][1] })])]));
+    });
+    main.appendChild(el('section', { class: 'sec' }, [el('h2', { class: 'h-font', text: T.toolsH }), tools]));
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+
+  function progress(c, S, bar, txt) {
+    var nq = (S[c.slug] || {}).nq;
+    if (!nq || !c.bank) return;
+    N.answers(c.slug).then(function (m) {
+      var n = Object.keys(m || {}).length;
+      bar.style.width = Math.min(100, n / nq * 100) + '%';
+      txt.textContent = n ? T.done(n, nq) : T.none;
+    }).catch(function () {});
+  }
+
+  function card(c, d, S) {
+    var live = !!c.slug, s = S[c.slug] || {};
+    if (!live) return el('div', { class: 'card ccard off' }, [
+      el('span', { class: 'cn', text: ar ? c.ar : c.en }),
+      ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
+      el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
+      el('span', { class: 'cs' }, [el('span', { class: 'badge soon', text: T.soon })])
+    ]);
+    var bar = el('i'), txt = el('span', { class: 'pt' });
+    var k = [
+      el('span', { class: 'ctop' }, [el('span', { class: 'code', text: c.code || '' }), el('span', { class: 'ar-ic', html: N.ICON.fwd })]),
+      el('span', { class: 'cn', text: ar ? c.ar : c.en }),
+      ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
+      el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
+      el('span', { class: 'cchips' }, [
+        s.nq ? el('span', { class: 'cchip q', html: N.ICON.bank }, [T.qn(s.nq)]) : null,
+        (c.files || []).length ? el('span', { class: 'cchip f', html: N.ICON.down }, [T.fn(c.files.length)]) : null
+      ]),
+      el('span', { class: 'cprog' }, [el('span', { class: 'bar thin' }, [bar]), txt])
+    ];
+    progress(c, S, bar, txt);
+    return el('a', { class: 'card ccard on', href: 'course.html?c=' + c.slug }, k);
+  }
 })();
 </script>
 </body>

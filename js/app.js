@@ -5,7 +5,7 @@
   var STR = {
     ar: {
       site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
-      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في الأسئلة', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
+      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
       preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
       disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
@@ -19,7 +19,7 @@
     },
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
-      langBtn: 'عربي', progress: 'My progress', search: 'Search the questions', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
+      langBtn: 'عربي', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
       preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
       disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
