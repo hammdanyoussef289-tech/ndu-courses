@@ -111,7 +111,8 @@
         ]),
         el('div', { class: 'psem-d' }, [
           el('span', { text: T.from + Pl.fdate(x.a, 'long') + T.to + Pl.fdate(x.b, 'long') }),
-          el('span', { class: 'h', text: Pl.fhijri(S.startH) + ' – ' + Pl.fhijri(S.endH) })
+          el('span', { class: 'h', text: Pl.fhijri(S.startH) + ' – ' + Pl.fhijri(S.endH) }),
+          S.note ? el('span', { class: 'psem-n', text: ar ? S.note.ar : S.note.en }) : null // a change announced after the plan was printed
         ]),
         x.st === 'cur' ? el('span', { class: 'pill-now', text: W.cur }) : null
       ]);

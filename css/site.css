@@ -336,6 +336,7 @@ html[lang=en] .psem-h h2{font-size:21px}
 .psem-h p{margin:0;font-size:13.5px;color:#B9D9D3}
 .psem-d{flex:1 1 260px;display:flex;flex-direction:column;font-size:13.5px;line-height:1.6;color:#DDEEEA}
 .psem-d .h{color:#8FF2DA;font-size:13px}
+.psem-d .psem-n{margin-top:4px;padding:4px 10px;border-radius:8px;background:rgba(201,168,91,.18);color:#F1E2B4;font-size:13px;font-weight:700}
 .psem-h .pill-now{background:var(--mint);color:var(--deep)}
 .psem-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .pcol{padding:14px 18px;min-width:0}

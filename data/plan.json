@@ -37,12 +37,12 @@
       "s": 2,
       "w": [
         9,
-        15
+        16
       ],
       "start": "2026-10-18",
       "startH": "07/05/1448",
-      "end": "2026-12-03",
-      "endH": "23/06/1448",
+      "end": "2026-12-10",
+      "endH": "01/07/1448",
       "extra": {
         "ar": [
           "الجغرافيا العسكرية",
@@ -54,16 +54,20 @@
           "Military history",
           "Operations research"
         ]
+      },
+      "note": {
+        "ar": "امتد أسبوعاً عن الخطة المطبوعة، التي كانت تنهيه الخميس ٣ ديسمبر.",
+        "en": "Runs one week longer than the printed plan, which ended it on Thursday 3 December."
       }
     },
     {
       "s": 3,
       "w": [
-        16,
+        17,
         22
       ],
-      "start": "2026-12-06",
-      "startH": "26/06/1448",
+      "start": "2026-12-13",
+      "startH": "04/07/1448",
       "end": "2027-01-21",
       "endH": "13/08/1448",
       "extra": {
@@ -73,6 +77,10 @@
         "en": [
           "Military symbols and overlays"
         ]
+      },
+      "note": {
+        "ar": "يبدأ فعلياً الأحد ١٣ ديسمبر بدل ٦ ديسمبر. بقية مواعيده كما في الخطة المطبوعة حتى يصدر تحديث.",
+        "en": "Actually starts Sunday 13 December instead of 6 December. Its other dates follow the printed plan until an update is issued."
       }
     },
     {
@@ -196,11 +204,11 @@
       "id": "c10",
       "s": 3,
       "w": [
-        16,
+        17,
         20
       ],
-      "date": "2026-12-06",
-      "dateH": "26/06/1448"
+      "date": "2026-12-13",
+      "dateH": "04/07/1448"
     },
     {
       "id": "c11",
@@ -549,5 +557,10 @@
   "research": {
     "ar": "خطة تسليم متطلبات بحث التخرج، من توجيهات مقرر بحث التخرج للعام الأكاديمي ١٤٤٨هـ",
     "en": "Graduation research submission plan, from the Graduation Research course guidelines for academic year 1448 AH"
+  },
+  "updated": {
+    "date": "2026-12-08",
+    "ar": "عُدّلت بداية الفصل الثالث إلى الأحد ١٣ ديسمبر ٢٠٢٦، وامتد الفصل الثاني أسبوعاً.",
+    "en": "Semester 3 now starts Sunday 13 December 2026; Semester 2 runs one week longer."
   }
 }
