@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>الخطة الأكاديمية — مكتبة المقررات</title>
+<meta name="description" content="المسار الأكاديمي لبرنامج ماجستير العلوم العسكرية (٥٣): الفصول ومقرراتها وأسابيعها، والإجازات والأحداث المهمة.">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js"></script>
+<script src="js/plan.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main"><p class="loading" id="loading"></p></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, Pl = window.NDUPlan, W = Pl.W;
+  N.header('plan');
+  document.title = ar ? 'الخطة الأكاديمية — مكتبة المقررات' : 'Academic plan — Course Library';
+  var T = ar ? {
+    crumb: 'الخطة الأكاديمية', pill: 'الدورة (٥٣)', h1: 'الخطة الأكاديمية', alt: 'Academic plan',
+    lead: 'المسار الأكاديمي لبرنامج ماجستير العلوم العسكرية رقم (٥٣)، قادة العمل المشترك: الفصول ومقرراتها وأسابيعها، والإجازات والأحداث المهمة. العدّادات تتحدث وحدها كل يوم.',
+    sems: function (n) { return fmt(n) + ' فصول'; }, wks: function (n) { return fmt(n) + ' أسبوعاً'; },
+    courses: 'المقررات الصفية والمسار الزمني', events: 'أحداث هامة', extra: 'مقررات لا صفية / مصاحبة',
+    acts: 'الأنشطة المصاحبة للبرنامج', from: 'من ', to: ' إلى ',
+    src: 'المصدر: المسار الأكاديمي المعتمد لبرنامج ماجستير العلوم العسكرية رقم (٥٣). التواريخ الهجرية كما وردت فيه.',
+    open: 'المواد متاحة', allLong: 'على امتداد البرنامج'
+  } : {
+    crumb: 'Academic plan', pill: 'Course 53', h1: 'Academic plan', alt: 'الخطة الأكاديمية',
+    lead: 'The academic path of the Master of Military Sciences program No. 53, Joint Operations Commanders: the semesters, their courses and weeks, holidays and key dates. The countdowns update by themselves every day.',
+    sems: function (n) { return n + ' semesters'; }, wks: function (n) { return n + ' weeks'; },
+    courses: 'Classroom courses and timing', events: 'Key dates', extra: 'Non-classroom / accompanying courses',
+    acts: 'Program activities', from: '', to: ' to ',
+    src: 'Source: the approved academic path of the Master of Military Sciences program No. 53. Hijri dates are as printed there.',
+    open: 'Materials available', allLong: 'Across the program'
+  };
+
+  var ph = document.getElementById('phero');
+  ph.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+    el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+    el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
+  ]));
+  ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
+  ph.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
+  ph.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: T.alt }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+  ph.appendChild(el('p', { class: 'lead', text: T.lead }));
+  var chips = el('ul', { class: 'chips' });
+  ph.appendChild(chips);
+
+  var main = document.getElementById('main');
+  document.getElementById('loading').textContent = N.t('loading');
+
+  Promise.all([N.getJSON('data/plan.json'), N.courses()]).then(function (r) {
+    var P = r[0], C = r[1], t = Pl.today(), st = Pl.state(P, C, t);
+    document.getElementById('loading').remove();
+    var first = Pl.idx(P.semesters[0].start);
+    chips.appendChild(el('li', { text: T.sems(P.semesters.length) }));
+    chips.appendChild(el('li', { text: T.wks(P.weeks) }));
+    chips.appendChild(el('li', { text: T.from + Pl.fdate(first, 'mid') + T.to + Pl.fdate(st.end, 'mid') }));
+
+    main.appendChild(el('section', { class: 'cal' }, [Pl.nowCard(st), Pl.countdowns(st)]));
+
+    function status(a, b, course) { // a chip for something that runs from day a to day b
+      if (t > b) return { c: 'past', t: '✓ ' + W.done };
+      if (t >= a) return { c: 'now', t: a === b ? W.today : (course ? W.running : W.nowOn) };
+      return { c: 'soon', t: Pl.inDays(a - t) };
+    }
+    var semName = {};
+    C.semesters.forEach(function (S) { semName[S.s] = ar ? S.ar : S.en; });
+
+    P.semesters.forEach(function (S, i) {
+      var x = st.sems[i];
+      var head = el('div', { class: 'psem-h' }, [
+        el('div', null, [
+          el('h2', { class: 'h-font', text: x.name }),
+          el('p', { text: W.semLen(S.w[1] - S.w[0] + 1) + ' · ' + Pl.weeks(S.w[0], S.w[1]) })
+        ]),
+        el('div', { class: 'psem-d' }, [
+          el('span', { text: T.from + Pl.fdate(x.a, 'long') + T.to + Pl.fdate(x.b, 'long') }),
+          el('span', { class: 'h', text: Pl.fhijri(S.startH) + ' – ' + Pl.fhijri(S.endH) })
+        ]),
+        x.st === 'cur' ? el('span', { class: 'pill-now', text: W.cur }) : null
+      ]);
+
+      var cl = el('ul', { class: 'pitems' });
+      P.courses.filter(function (c) { return c.s === S.s; }).forEach(function (c) {
+        var a = c.w ? Pl.idx(P.week1) + (c.w[0] - 1) * 7 : Pl.idx(P.week1);
+        var b = c.w ? Pl.idx(P.week1) + (c.w[1] - 1) * 7 + 4 : st.end;
+        var s = status(a, b, true);
+        var name = st.cname[c.id], slug = st.cslug[c.id];
+        var meta = [];
+        if (c.w) meta.push(Pl.weeks(c.w[0], c.w[1]));
+        if (c.date) meta.push(W.starts(Pl.fdate(Pl.idx(c.date), 'long')));
+        var tx = el('div', { class: 'tx' }, [
+          slug ? el('a', { class: 'n', href: 'course.html?c=' + slug, text: name }) : el('span', { class: 'n', text: name }),
+          meta.length ? el('div', { class: 'm', text: meta.join(' · ') }) : null,
+          c.dateH ? el('div', { class: 'm h', text: Pl.fhijri(c.dateH) }) : null,
+          c.note ? el('div', { class: 'm', text: ar ? c.note.ar : c.note.en }) : null
+        ]);
+        if (c.units) tx.appendChild(el('ul', { class: 'punits' }, c.units.map(function (u) {
+          return el('li', { text: (ar ? u.ar : u.en) + ' · ' + Pl.weeks(u.w[0], u.w[1]) });
+        })));
+        cl.appendChild(el('li', { class: 'pit t-course ' + s.c }, [el('span', { class: 'dot', 'aria-hidden': 'true' }), tx, el('span', { class: 'st', text: s.t })]));
+      });
+
+      var evl = el('ul', { class: 'pitems' });
+      st.ev.filter(function (e) { return e.e.w >= S.w[0] && e.e.w <= S.w[1]; }).forEach(function (e) {
+        var s = status(e.a, e.b);
+        evl.appendChild(el('li', { class: 'pit t-' + e.e.type + ' ' + s.c }, [
+          el('span', { class: 'dot', 'aria-hidden': 'true' }),
+          el('div', { class: 'tx' }, [
+            el('span', { class: 'n', text: (ar ? e.e.ar : e.e.en) + (e.e.dur ? ' · ' + (ar ? e.e.dur.ar : e.e.dur.en) : '') }),
+            el('div', { class: 'm', text: Pl.weeks(e.e.w, e.e.w) + ' · ' + Pl.fdate(e.a, 'long') }),
+            el('div', { class: 'm h', text: Pl.fhijri(e.e.dateH) })
+          ]),
+          el('span', { class: 'st', text: s.t })
+        ]));
+      });
+
+      main.appendChild(el('section', { class: 'card psem' + (x.st === 'cur' ? ' is-cur' : ''), id: 'sem-' + S.s }, [
+        head,
+        el('div', { class: 'psem-b' }, [
+          el('div', { class: 'pcol' }, [el('h3', { text: T.courses }), cl]),
+          el('div', { class: 'pcol' }, [el('h3', { text: T.events }), evl])
+        ]),
+        el('p', { class: 'pextra' }, [el('b', { text: T.extra + ': ' }), (ar ? S.extra.ar : S.extra.en).join(ar ? '، ' : ', ')])
+      ]));
+    });
+
+    main.appendChild(el('section', { class: 'card pacts' }, [
+      el('h2', { class: 'h-font', text: T.acts }),
+      el('ul', null, (ar ? P.activities.ar : P.activities.en).map(function (a) { return el('li', { text: a }); }))
+    ]));
+    main.appendChild(el('p', { class: 'psrc', text: T.src }));
+
+    // open on the current semester when arriving from a countdown or a link
+    var cur = document.querySelector('.psem.is-cur');
+    if (cur && location.hash === '#now') cur.scrollIntoView();
+  }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+})();
+</script>
+</body>
+</html>
