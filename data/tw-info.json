@@ -1,0 +1,113 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر نظريات الحرب (MMS-TW-735) للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وكراس المقرر (الطبعة الثالثة، ربيع الأول ١٤٤٨هـ).",
+  "en": "Theories of War (MMS-TW-735) course guidelines for the academic year 1448 AH (2026–2027), and the course booklet (3rd edition, Rabi al-Awwal 1448 AH)."
+ },
+ "about": {
+  "ar": "نظريات الحرب أحد مقررات إدارة العقيدة والاستراتيجية في برنامج ماجستير العلوم العسكرية، وغرضه توفير مرجعية علمية متخصصة في نظريات الحرب تسهم في تأهيل ضباط الأركان وتنمية قدرتهم على فهم النظريات وتحليلها ومواكبة تطور الفكر العسكري. ويُقدَّم في خمسة فصول: مدخل إلى الحرب والنظرية العسكرية (علم الحرب وفنها، وطبيعتها وخصائصها ومستوياتها، ومفهوم النظرية)، ثم نظريات الحرب البرية والجوية والبحرية وأبرز منظريها، ثم نظريات الحرب البارزة عبر التاريخ، كالحرب المحدودة وغير النظامية والوقائية والاستنزاف والرد الشامل والرد المرن والحرب الثورية والخاطفة والتصعيد.",
+  "en": "Theories of War is one of the doctrine and strategy courses of the Master of Military Sciences programme. It gives staff officers a specialised grounding in the theories of war, so they can understand and analyse them and keep up with the development of military thought. It is taught in five chapters: an introduction to war and military theory (the science and art of war, its nature, characteristics and levels, and the concept of theory); the theories of land, air and naval warfare and their leading theorists; and prominent theories of war through history, such as limited, irregular, preventive and attrition war, massive retaliation, flexible response, revolutionary war, blitzkrieg and escalation. The materials are in Arabic."
+ },
+ "assessment": [
+  {
+   "k": "exam",
+   "pct": 60,
+   "ar": "الاختبار التحريري",
+   "en": "Written exam",
+   "note": {
+    "ar": "يقيس المعرفة والفهم في محتوى فصول المقرر كلها، من طبيعة الحرب وخصائصها إلى نظريات الحرب البارزة. بنك الأسئلة في هذه الصفحة يغطي الفصول الخمسة.",
+    "en": "It measures knowledge and understanding of all the course chapters, from the nature of war to the prominent theories of war. The question bank on this page covers all five chapters."
+   }
+  },
+  {
+   "k": "disc",
+   "pct": 40,
+   "ar": "النقاش",
+   "en": "Discussion",
+   "note": {
+    "ar": "يُقيَّم في ٧ ساعات نقاش فعلية في الفرق الأكاديمية، بمستوى مساهمتك وقدرتك على ربط محاور النقاش بالقراءات المطلوبة، وجودة الطرح ودقة الاستنتاج، وتقبّل الرأي الآخر.",
+    "en": "Assessed over 7 actual discussion hours in the academic teams, by your contribution, how well you link the discussion points to the set readings, the quality of your points, the accuracy of your conclusions, and openness to other views."
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "٨ ساعات فعلية من ساعات المقرر الخمس عشرة، وهي كلها تعادل ساعة أكاديمية واحدة في الفصل الثاني.",
+    "en": "8 of the course’s 15 actual hours, which together count as 1 academic hour in Semester 2."
+   }
+  },
+  {
+   "ar": "حلقات النقاش",
+   "en": "Discussion sessions",
+   "d": {
+    "ar": "٧ ساعات فعلية في الفصول من الثاني إلى الخامس، على محاور وقراءات محددة لكل درس في توجيهات المقرر.",
+    "en": "7 actual hours in Chapters 2 to 5, on the discussion points and readings set for each lesson in the course guidelines."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الدروس",
+  "en": "Lessons"
+ },
+ "unitsTitle": {
+  "ar": "دروس المقرر وساعاتها",
+  "en": "Course lessons and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر، ومجموعها ١٥ ساعة فعلية: ٨ محاضرة و٧ نقاش. كل درس يقابل فصلاً من الكراس.",
+  "en": "Hours from Table 1 of the course guidelines; 15 actual hours in total: 8 lecture and 7 discussion. Each lesson matches one chapter of the booklet."
+ },
+ "units": [
+  {
+   "n": 1,
+   "ar": "مدخل إلى الحرب والنظرية العسكرية",
+   "en": "Introduction to war and military theory",
+   "ch": 1,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 2,
+   "ar": "نظريات الحرب البرية",
+   "en": "Theories of land warfare",
+   "ch": 2,
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  },
+  {
+   "n": 3,
+   "ar": "نظريات الحرب الجوية",
+   "en": "Theories of air warfare",
+   "ch": 3,
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  },
+  {
+   "n": 4,
+   "ar": "نظريات الحرب البحرية",
+   "en": "Theories of naval warfare",
+   "ch": 4,
+   "h": {
+    "lec": 1,
+    "disc": 1
+   }
+  },
+  {
+   "n": 5,
+   "ar": "نظريات الحرب البارزة عبر التاريخ",
+   "en": "Prominent theories of war through history",
+   "ch": 5,
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  }
+ ]
+}

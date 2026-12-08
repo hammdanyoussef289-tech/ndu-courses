@@ -179,7 +179,7 @@
           el('div', { class: 'body' }, [
             el('h3', { class: 'h-font', id: 'h-' + f.key, text: ar ? f.ar : f.en }),
             el('p', { text: ar ? f.dar : f.den }),
-            el('p', { class: 'meta', text: (ar ? fmt(f.pages) + (f.pages <= 10 ? ' صفحات' : ' صفحة') : f.pages + ' pages') + ' · PDF · ' + fmt(f.mb) + (ar ? ' ميجابايت' : ' MB') }),
+            el('p', { class: 'meta', text: (ar ? (f.pages === 1 ? 'صفحة واحدة' : f.pages === 2 ? 'صفحتان' : fmt(f.pages) + (f.pages <= 10 ? ' صفحات' : ' صفحة')) : f.pages + (f.pages === 1 ? ' page' : ' pages')) + ' · PDF · ' + fmt(f.mb) + (ar ? ' ميجابايت' : ' MB') }),
             el('div', { class: 'acts' }, [
               el('a', { class: 'btn pri', href: f.href, download: '', html: N.ICON.down }, [ar ? 'تنزيل' : 'Download']),
               el('a', { class: 'btn', href: f.href, target: '_blank', rel: 'noopener', text: ar ? 'عرض' : 'View' })

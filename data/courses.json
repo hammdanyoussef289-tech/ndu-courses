@@ -386,7 +386,124 @@
    "ar": "نظريات الحرب",
    "en": "Theories of War",
    "h": 1,
-   "s": 2
+   "s": 2,
+   "slug": "tw",
+   "code": "MMS-TW-735",
+   "book": {
+    "ar": "كراس «نظريات الحرب» — الطبعة الثالثة، ربيع الأول ١٤٤٨هـ",
+    "en": "Booklet: Theories of War, 3rd edition, Rabi al-Awwal 1448 AH"
+   },
+   "bank": "data/tw-bank.json",
+   "info": "data/tw-info.json",
+   "searchEx": {
+    "ar": "مثل: الحرب الخاطفة",
+    "en": "e.g. الحرب الخاطفة (blitzkrieg)"
+   },
+   "chaptersEn": {
+    "1": "Introduction to war and military theory",
+    "2": "Theories of land warfare",
+    "3": "Theories of air warfare",
+    "4": "Theories of naval warfare",
+    "5": "Prominent theories of war through history"
+   },
+   "files": [
+    {
+     "key": "guide",
+     "ar": "دليل المراجعة",
+     "en": "Review guide",
+     "dar": "الكراس كاملاً، الفصول الخمسة فصلاً وفقرة.",
+     "den": "The whole booklet, all five chapters, chapter by chapter and paragraph by paragraph.",
+     "href": "files/tw/review-guide.pdf",
+     "thumb": "assets/img/tw-thumb-review-guide.webp",
+     "pages": 40,
+     "mb": 1.9,
+     "shape": "portrait"
+    },
+    {
+     "key": "essence",
+     "ar": "عصارة نظريات الحرب",
+     "en": "Each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لكل فصل.",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter.",
+     "href": "files/tw/essence.pdf",
+     "thumb": "assets/img/tw-thumb-essence.webp",
+     "pages": 15,
+     "mb": 0.88,
+     "shape": "landscape"
+    },
+    {
+     "key": "tree",
+     "ar": "شجرة المراجعة",
+     "en": "Review tree",
+     "dar": "المقرر كله في شجرة: الجذور والجذع والفروع، من المدخل إلى النظريات البارزة.",
+     "den": "The whole course as one tree, from the introduction to the prominent theories.",
+     "href": "files/tw/review-tree.pdf",
+     "thumb": "assets/img/tw-thumb-review-tree.webp",
+     "pages": 10,
+     "mb": 2.2,
+     "shape": "landscape"
+    },
+    {
+     "key": "distinguish",
+     "ar": "التمييز بين نظريات الحرب البارزة",
+     "en": "Telling the prominent theories apart",
+     "dar": "نظريات الفصل الخامس التسع، ولكل منها العبارة التي تنفرد بها في الكراس.",
+     "den": "The nine theories of Chapter 5, each with the phrase in the booklet that belongs to it alone.",
+     "href": "files/tw/distinguishing-theories.pdf",
+     "thumb": "assets/img/tw-thumb-distinguishing-theories.webp",
+     "pages": 2,
+     "mb": 0.13,
+     "shape": "portrait"
+    },
+    {
+     "key": "fingerprint",
+     "ar": "بصمة المنظرين — ورقة الحفظ",
+     "en": "Theorists’ fingerprints",
+     "dar": "صفحة واحدة: كل منظّر وبصمته وكلماته المفتاحية، ومن لا تخلطه به.",
+     "den": "One page: each theorist, their hallmark and key words, and who not to confuse them with.",
+     "href": "files/tw/theorists-fingerprint.pdf",
+     "thumb": "assets/img/tw-thumb-theorists-fingerprint.webp",
+     "pages": 1,
+     "mb": 0.16,
+     "shape": "landscape"
+    },
+    {
+     "key": "theorists",
+     "ar": "أبرز المنظرين",
+     "en": "Key theorists",
+     "dar": "منظرو الحرب البرية والجوية والبحرية بلفظ الكراس، مرجعاً للاختبار.",
+     "den": "The land, air and naval warfare theorists in the booklet’s words, as an exam reference.",
+     "href": "files/tw/key-theorists.pdf",
+     "thumb": "assets/img/tw-thumb-key-theorists.webp",
+     "pages": 2,
+     "mb": 0.14,
+     "shape": "landscape"
+    },
+    {
+     "key": "seminar2",
+     "ar": "تجهيز حلقة النقاش الثانية",
+     "en": "Preparing for discussion 2",
+     "dar": "الدرس الثالث (نظريات الحرب الجوية): زبدة المحاور الأربعة ومثال لكل جزئية.",
+     "den": "Lesson 3 (air warfare theories): the gist of the four discussion points, with an example for each.",
+     "href": "files/tw/seminar-2-prep.pdf",
+     "thumb": "assets/img/tw-thumb-seminar-2-prep.webp",
+     "pages": 14,
+     "mb": 1.2,
+     "shape": "portrait"
+    },
+    {
+     "key": "guidelines",
+     "ar": "توجيهات المقرر",
+     "en": "Course guidelines",
+     "dar": "أهداف المقرر وتنظيمه، وتوجيهات كل درس ومحاور نقاشه وقراءاته، وطريقة التقييم.",
+     "den": "The course objectives and organisation, the guidance, discussion points and readings for each lesson, and how you are assessed.",
+     "href": "files/tw/course-guidelines.pdf",
+     "thumb": "assets/img/tw-thumb-course-guidelines.webp",
+     "pages": 20,
+     "mb": 0.51,
+     "shape": "portrait"
+    }
+   ]
   },
   {
    "id": "c07",
