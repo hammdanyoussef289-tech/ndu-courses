@@ -1,0 +1,5 @@
+[
+  { "date": "2026-12-08", "course": "gr", "type": "guide", "file": "files/gr/requirements-guide.pdf" },
+  { "date": "2026-12-08", "course": "dm", "type": "bank", "file": "course.html?c=dm" },
+  { "date": "2026-12-08", "course": "dm", "type": "summary", "file": "files/dm/review-guide.pdf" }
+]

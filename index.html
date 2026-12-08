@@ -6,14 +6,15 @@
 <meta name="theme-color" content="#0A4644">
 <title>مكتبة المقررات — ماجستير العلوم العسكرية</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208e">
+<link rel="stylesheet" href="css/site.css?v=20261208f">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208e"></script>
-<script src="js/plan.js?v=20261208e"></script>
+<script src="js/app.js?v=20261208f"></script>
+<script src="js/plan.js?v=20261208f"></script>
 </head>
 <body class="home">
 <header id="top"></header>
+<div id="nbar"></div>
 <section class="hero home-hero">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="hh"></div>
@@ -66,6 +67,43 @@
   var stats = el('div', { class: 'hstats' });
   hh.appendChild(stats);
   function stat(v, l) { return el('div', { class: 'hstat' }, [el('b', { text: v }), el('span', { text: l })]); }
+
+  /* ── new-file notice bar: reads data/notices.json, newest first; a closed notice stays closed on this device ── */
+  (function () {
+    var TY = { summary: ['ملخص', 'Summary'], bank: ['بنك أسئلة', 'Question bank'], guide: ['دليل', 'Guide'], notes: ['مذكرة', 'Notes'], file: ['ملف', 'File'] };
+    var KEY = 'ndu.noticesClosed', closed = [];
+    try { closed = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    Promise.all([N.getJSON('data/notices.json?t=' + Date.now()), N.courses()]).then(function (r) {
+      var cs = {}; r[1].courses.forEach(function (c) { if (c.slug) cs[c.slug] = c; });
+      var cut = new Date(); cut.setDate(cut.getDate() - 30);
+      var list = (r[0] || []).map(function (n, i) { n.id = [n.date, n.course, n.type, n.file].join('|'); n.i = i; return n; })
+        .filter(function (n) { return closed.indexOf(n.id) < 0 && new Date(n.date) >= cut; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }); // newest date first; same date: the line added last first
+      if (!list.length) return;
+      var n = list[0], c = cs[n.course], ty = TY[n.type] || TY.file;
+      var cname = c ? (ar ? c.ar : c.en) : (n.course || '');
+      var d = new Date(n.date + 'T12:00:00');
+      var ds = d.toLocaleDateString(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'long' });
+      var more = list.length - 1;
+      var host = document.getElementById('nbar');
+      var bar = el('div', { class: 'nbar', role: 'status' }, [
+        el('div', { class: 'wrap nb-in' }, [
+          el('a', { class: 'nb-a', href: n.file || (c ? 'course.html?c=' + c.slug : 'index.html') }, [
+            el('span', { class: 'nb-new', text: ar ? 'جديد' : 'New' }),
+            el('span', { class: 'nb-t' }, [el('b', { text: ar ? ty[0] : ty[1] }), ' · ' + cname]),
+            el('span', { class: 'nb-d', text: ds + (more ? (ar ? ' · و' + fmt(more) + ' غيره' : ' · and ' + more + ' more') : '') }),
+            el('span', { class: 'nb-go', html: N.ICON.fwd })
+          ]),
+          el('button', { type: 'button', class: 'nb-x', 'aria-label': ar ? 'إغلاق الإشعار' : 'Close notice', html: N.ICON.close, onclick: function () {
+            list.forEach(function (x) { closed.push(x.id); });
+            try { localStorage.setItem(KEY, JSON.stringify(closed.slice(-200))); } catch (e) {}
+            bar.remove();
+          } })
+        ])
+      ]);
+      host.appendChild(bar);
+    }).catch(function () {});
+  })();
 
   var main = document.getElementById('main');
   document.getElementById('loading').textContent = N.t('loading');
