@@ -39,7 +39,10 @@
   document.getElementById('loading').textContent = N.t('loading');
   window.NDUSched.weekPage(main).then(function (S) {
     document.getElementById('loading').remove();
-    pill.textContent = ar ? 'الفصل الأكاديمي ' + N.fmt(S.sem) + ' · الأسبوع ' + N.fmt(S.week) : 'Semester ' + S.sem + ' · week ' + S.week;
+    var wks = []; S.days.forEach(function (D) { var w = D.week || S.week; if (wks.indexOf(w) < 0) wks.push(w); }); wks.sort(function (a, b) { return a - b; });
+    pill.textContent = wks.length > 1
+      ? (ar ? 'الأسبوعان ' + wks.map(N.fmt).join(' و') : 'Weeks ' + wks.join(' & '))
+      : (ar ? 'الفصل الأكاديمي ' + N.fmt(S.sem) + ' · الأسبوع ' + N.fmt(S.week) : 'Semester ' + S.sem + ' · week ' + S.week);
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 })();
 </script>
