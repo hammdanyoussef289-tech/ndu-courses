@@ -5,7 +5,7 @@
   var STR = {
     ar: {
       site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
-      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
+      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', menu: 'القائمة', signOut: 'تسجيل الخروج', home: 'الرئيسية',
       preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
       disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
@@ -19,7 +19,7 @@
     },
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
-      langBtn: 'عربي', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
+      langBtn: 'عربي', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', menu: 'Menu', signOut: 'Sign out', home: 'Home',
       preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
       disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
@@ -100,6 +100,11 @@
     caret: '<svg aria-hidden="true" class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
     clock: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
     redo: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20.5v-5h5"/></svg>',
+    menu: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    close: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    gpa: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2"/></svg>',
+    cal: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
+    home: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
   };
   // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
@@ -226,28 +231,73 @@
     var top = document.getElementById('top');
     if (!top) return;
     var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
-      el('button', { type: 'button', class: 'nbtn ghost', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
+      el('button', { type: 'button', class: 'nbtn ghost hm', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
       el('a', { href: 'search.html', class: 'nbtn ghost icon' + (active === 'search' ? ' on' : ''), 'aria-label': t('search'), title: t('search'), 'aria-current': active === 'search' ? 'page' : null, html: ICON.search }),
       el('a', { href: 'progress.html', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
     ]);
     var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
-    var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost' + (active === 'login' ? ' on' : ''), text: t('signIn') });
+    var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost hm' + (active === 'login' ? ' on' : ''), text: t('signIn') });
     if (sb) nav.appendChild(acct); // the sign-in button only shows once accounts are switched on
     user().then(function (u) {
       if (u) {
-        var b = el('button', { type: 'button', class: 'nbtn ghost', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });
+        var b = el('button', { type: 'button', class: 'nbtn ghost hm', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });
         nav.replaceChild(b, acct);
       }
     });
     top.className = 'top';
+    var mbtn = el('button', { type: 'button', class: 'nbtn icon mbtn', 'aria-label': t('menu'), title: t('menu'), 'aria-expanded': 'false', 'aria-controls': 'ndu-menu', html: ICON.menu });
     top.appendChild(el('div', { class: 'wrap' }, [
-      el('a', { href: 'index.html', class: 'brand' }, [
+      el('div', { class: 'tlead' }, [mbtn, el('a', { href: 'index.html', class: 'brand' }, [
         el('img', { src: 'assets/img/lockup-white.webp', alt: t('uni'), width: '145', height: '42' }),
         el('span', { class: 'sep', 'aria-hidden': 'true' }),
         el('span', { class: 'names' }, [el('span', { class: 't1', text: t('site') }), el('span', { class: 't2', text: t('program') })])
-      ]),
+      ])]),
       nav
     ]));
+    menu(mbtn, active);
+  }
+  /* ── the ☰ menu: a side panel with every course and tool, on every page ── */
+  function menu(btn, active) {
+    var A = LANG === 'ar', cur = (active === 'course' || active === 'quiz') ? (qs('c') || 'od') : null;
+    function link(href, icon, label, on) { return el('a', { href: href, class: 'mlink' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null, html: icon || '' }, [el('span', { text: label })]); }
+    var crs = el('div', { class: 'mlist' });
+    var panel = el('div', { class: 'mpanel', id: 'ndu-menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('menu'), tabindex: '-1' }, [
+      el('div', { class: 'mhead' }, [
+        el('span', { class: 'names' }, [el('b', { text: t('site') }), el('span', { text: t('program') })]),
+        el('button', { type: 'button', class: 'mclose', 'aria-label': A ? 'إغلاق القائمة' : 'Close the menu', html: ICON.close, onclick: close })
+      ]),
+      el('nav', { class: 'mbody', 'aria-label': t('menu') }, [
+        link('index.html', ICON.home, t('home'), active === 'home'),
+        link('search.html', ICON.search, t('search'), active === 'search'),
+        el('p', { class: 'mlabel', text: A ? 'المقررات' : 'Courses' }), crs,
+        el('p', { class: 'mlabel', text: A ? 'الأدوات' : 'Tools' }),
+        link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
+        link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
+        link('progress.html', ICON.user, t('progress'), active === 'progress')
+      ]),
+      el('div', { class: 'mfoot' }, [
+        el('button', { type: 'button', class: 'btn', lang: A ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(A ? 'en' : 'ar'); } }),
+        sb ? el('a', { class: 'btn pri macct', href: 'login.html', text: t('signIn') }) : null
+      ])
+    ]);
+    var shade = el('div', { class: 'mshade', onclick: close });
+    var box = el('div', { class: 'mwrap', hidden: true }, [shade, panel]);
+    document.body.appendChild(box);
+    courses().then(function (d) {
+      d.courses.filter(function (c) { return c.slug; }).forEach(function (c) {
+        crs.appendChild(el('a', { href: 'course.html?c=' + c.slug, class: 'mcourse' + (c.slug === cur ? ' on' : ''), 'aria-current': c.slug === cur ? 'page' : null }, [
+          el('span', { class: 'dot', 'aria-hidden': 'true' }), el('span', { text: A ? c.ar : c.en })
+        ]));
+      });
+    });
+    user().then(function (u) {
+      var a = panel.querySelector('.macct'); if (!u || !a) return;
+      a.replaceWith(el('button', { type: 'button', class: 'btn', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } }));
+    });
+    function key(e) { if (e.key === 'Escape') close(); }
+    function open() { box.hidden = false; document.documentElement.classList.add('mopen'); btn.setAttribute('aria-expanded', 'true'); requestAnimationFrame(function () { box.classList.add('in'); panel.focus(); }); document.addEventListener('keydown', key); }
+    function close() { box.classList.remove('in'); document.documentElement.classList.remove('mopen'); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', key); setTimeout(function () { box.hidden = true; }, 220); btn.focus(); }
+    btn.addEventListener('click', open);
   }
   function footer() {
     var f = document.getElementById('foot');

@@ -626,3 +626,33 @@ body.home .sec>h2{margin-top:8px}
 /* the box keeps dir=auto for typed text, so the icon's room is set by the page direction, not the box's */
 html[dir=rtl] .sform .sbox .sq{padding-right:50px;padding-left:14px}
 html[dir=ltr] .sform .sbox .sq{padding-left:50px;padding-right:14px}
+/* ── ☰ menu ── */
+.tlead{display:flex;align-items:center;gap:12px;min-width:0}
+.mbtn{background:#145A57}
+.mbtn svg{width:22px;height:22px}
+.mwrap{position:fixed;inset:0;z-index:100}
+.mshade{position:absolute;inset:0;background:rgba(6,30,29,.55);opacity:0;transition:opacity .2s}
+.mpanel{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(340px,88vw);background:#fff;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.3);transform:translateX(100%);transition:transform .22s ease;outline:none}
+html[dir=ltr] .mpanel{transform:translateX(-100%)}
+.mwrap.in .mshade{opacity:1}
+.mwrap.in .mpanel{transform:none}
+html.mopen,html.mopen body{overflow:hidden}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 18px 16px;background:var(--deep);color:#fff;border-top:4px solid var(--mint)}
+.mhead .names{display:flex;flex-direction:column;line-height:1.35}
+.mhead b{font-family:var(--head);font-weight:400;font-size:21px}
+html[lang=en] .mhead b{font-family:var(--body);font-weight:800;font-size:18px}
+.mhead .names span{font-size:12.5px;color:#B9D9D3}
+.mclose{width:44px;height:44px;border-radius:10px;border:1px solid #5D8C88;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mbody{flex:1;overflow-y:auto;padding:10px 12px 16px;display:flex;flex-direction:column;gap:2px}
+.mlabel{margin:14px 8px 4px;font-size:12.5px;font-weight:800;color:var(--mut);letter-spacing:.02em}
+.mlink,.mcourse{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.mlink svg{width:20px;height:20px;color:var(--teal);flex:none}
+.mlink:hover,.mcourse:hover{background:var(--soft);color:var(--ink)}
+.mlink.on,.mcourse.on{background:var(--mint-soft);color:var(--deep)}
+.mlist{display:flex;flex-direction:column;gap:2px}
+.mcourse{font-weight:500;min-height:42px}
+.mcourse .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none;margin-inline:6px}
+.mcourse.on .dot{background:var(--teal)}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mfoot .btn{flex:1 1 120px}
+@media (max-width:560px){.nav .hm{display:none}.brand .sep,.brand .names{display:none}.top .wrap{flex-wrap:nowrap}}
