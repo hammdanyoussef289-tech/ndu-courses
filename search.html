@@ -115,7 +115,7 @@
         b.questions.forEach(function (q) {
           var s = secs[q.s];
           DATA.push({ c: c, q: q, s: s, ch: b.chapters[s.ch], why: b.why ? { ar: b.why, en: 'Explanation' } : { ar: 'التعليل من الكراس', en: 'Explanation from the booklet' },
-            blob: norm([q.q, (q.o || []).join(' '), q.e, s.title].join(' ')) });
+            blob: norm([q.q, (q.o || []).join(' '), q.e.replace(/[⟦⟧]/g, ''), s.title].join(' ')) });
         });
       });
     }));
@@ -188,7 +188,7 @@
       ]),
       el('p', { class: 'sq-t' }, [hl(q.q, res)]),
       ul,
-      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e, res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
+      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e.replace(/[⟦⟧]/g, ''), res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
       el('a', { class: 'btn soft spr', href: 'quiz.html?c=' + x.c.slug + '&mode=topic&s=' + x.s.id, dir: ar ? 'rtl' : 'ltr', text: T.practise })
     ]);
   }

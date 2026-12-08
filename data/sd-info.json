@@ -1,0 +1,139 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر الإستراتيجية والعقيدة العسكرية للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وكراس المقرر MMS-SD-740 (الطبعة السابعة، ١٤٤٨هـ).",
+  "en": "Strategy and Military Doctrine course guidelines for the academic year 1448 AH (2026–2027), and course booklet MMS-SD-740 (7th edition, 1448 AH)."
+ },
+ "about": {
+  "ar": "الإستراتيجية والعقيدة العسكرية من مقررات الفصل الأكاديمي الثاني في برنامج ماجستير العلوم العسكرية، ويُقدَّم في أربع وحدات: الأمن الوطني (مفهومه وأبعاده ومهدداته، والغايات والمصالح والأهداف الوطنية، وعناصر القوة الوطنية)، والحرب والسياسة (الحرب ظاهرةً وأداةً سياسية، وتطورها ومستوياتها وأنواعها، ودور السياسة في وضع الإستراتيجية وإدارة الحرب)، والإستراتيجية (مفاهيمها، والإستراتيجية الوطنية والدفاعية والعسكرية واستراتيجية المسرح، واستخدام القوة العسكرية أداةً من أدوات القوة الوطنية)، والعقيدة العسكرية (مفاهيمها وخصائصها ومصادرها ومستوياتها وأشكالها، ومراحل إعدادها، والعقيدة المشتركة للقوات المسلحة).",
+  "en": "Strategy and Military Doctrine is a Semester 2 course of the Master of Military Sciences programme, taught in four units: national security (its concept, dimensions and threats, national aims, interests and objectives, and the elements of national power); war and policy (war as a phenomenon and a political instrument, its development, levels and types, and the role of policy in making strategy and running war); strategy (its concepts, national, defence and military strategy and theatre strategy, and military force as an instrument of national power); and military doctrine (its concepts, characteristics, sources, levels and forms, how it is prepared, and the joint doctrine of the armed forces). The materials are in Arabic."
+ },
+ "assessment": [
+  {
+   "k": "exam",
+   "pct": 60,
+   "ar": "الاختبار التحريري",
+   "en": "Written exam",
+   "note": {
+    "ar": "يقيس المعرفة والفهم في الوحدات الأربع من كراس المقرر. بنك الأسئلة في هذه الصفحة يغطي فصوله الأربعة، ومعه الأسئلة المتوقعة.",
+    "en": "It measures knowledge and understanding of the booklet’s four units. The question bank on this page covers its four chapters, with the expected questions."
+   }
+  },
+  {
+   "k": "disc",
+   "pct": 30,
+   "ar": "النقاش",
+   "en": "Discussion",
+   "note": {
+    "ar": "يُقيَّم في ١٤ ساعة نقاش فعلية، بمستوى مساهمتك وربطك محاور النقاش بالقراءات، وجودة الطرح ودقة الاستنتاج. ويشمل تمارين ورقة الموقف: معضلة لكل فريق أكاديمي في كل يوم نقاش، يحللها ويفاضل بين بدائلها ثم يعرض حله ومبرراته.",
+    "en": "Assessed over 14 actual discussion hours, by your contribution, how well you link the discussion points to the readings, and the quality and accuracy of your conclusions. It includes the position-paper exercises: a dilemma for each academic team on each discussion day, which the team analyses, weighs the options for, and then presents its solution and reasons."
+   }
+  },
+  {
+   "k": "case",
+   "pct": 10,
+   "ar": "تطبيقات المقرر",
+   "en": "Course applications",
+   "note": {
+    "ar": "دراسة حالة تقدمها في فريقك الأكاديمي: ٥٪ للمخرج الكتابي، و٥٪ للإيجاز الفردي.",
+    "en": "A case study you present in your academic team: 5% for the written output and 5% for the individual briefing."
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "١٠ ساعات فعلية من ساعات المقرر الثلاثين، وهي كلها تعادل ساعتين أكاديميتين في الفصل الثاني.",
+    "en": "10 of the course’s 30 actual hours, which together count as 2 academic hours in Semester 2."
+   }
+  },
+  {
+   "ar": "حلقات النقاش",
+   "en": "Discussion sessions",
+   "d": {
+    "ar": "١٤ ساعة فعلية: ١٠ للنقاش و٤ لتمارين ورقة الموقف، على محاور وقراءات محددة لكل حلقة.",
+    "en": "14 actual hours: 10 for discussion and 4 for the position-paper exercises, on the discussion points and readings set for each session."
+   }
+  },
+  {
+   "ar": "حل المشكلات",
+   "en": "Problem solving",
+   "d": {
+    "ar": "٦ ساعات فعلية لتطبيقات المقرر: دراسة حالة بمخرج كتابي وإيجاز فردي.",
+    "en": "6 actual hours for the course applications: a case study with a written output and an individual briefing."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الدروس",
+  "en": "Lessons"
+ },
+ "unitsTitle": {
+  "ar": "دروس المقرر وساعاتها",
+  "en": "Course lessons and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر، ومجموعها ٣٠ ساعة فعلية: ١٠ محاضرة، و١٤ نقاشاً منها ٤ لتمارين ورقة الموقف (ساعة لكل وحدة)، و٦ تطبيقات.",
+  "en": "Hours from Table 1 of the course guidelines; 30 actual hours in total: 10 lecture, 14 discussion (4 of them position-paper exercises, one per unit) and 6 application."
+ },
+ "units": [
+  {
+   "n": 1,
+   "ar": "الأمن الوطني: مفاهيمه، ومهدداته، وعناصر القوة الوطنية وأدواتها، والغايات والمصالح الوطنية",
+   "en": "National security: concepts, threats, the elements and instruments of national power, national aims and interests",
+   "ch": 1,
+   "h": {
+    "lec": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": 2,
+   "ar": "الحرب والسياسة: مفاهيم في الحرب، والسياسة أنواعها ومستوياتها",
+   "en": "War and policy: concepts of war, and the types and levels of policy",
+   "ch": 2,
+   "h": {
+    "lec": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": 3,
+   "ar": "الإستراتيجية: مفاهيمها العامة، والإستراتيجية الوطنية والدفاعية والعسكرية، والعلاقة بينها",
+   "en": "Strategy: general concepts, national, defence and military strategy, and how they relate",
+   "ch": 3,
+   "h": {
+    "lec": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": 4,
+   "ar": "العقيدة العسكرية: مفاهيمها وخصائصها ومصادرها ومستوياتها وأشكالها، وإعدادها وتطويرها، وعلاقتها بالإستراتيجية",
+   "en": "Military doctrine: concepts, characteristics, sources, levels and forms, how it is prepared and developed, and its link to strategy",
+   "ch": 4,
+   "h": {
+    "lec": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": 5,
+   "ar": "التوجيهات الإستراتيجية والعقيدة المشتركة للقوات المسلحة",
+   "en": "Strategic guidance and the joint doctrine of the armed forces",
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  },
+  {
+   "n": "—",
+   "ar": "تطبيقات المقرر: دراسة حالة (مخرج كتابي وإيجاز فردي)",
+   "en": "Course applications: a case study (written output and individual briefing)",
+   "h": {
+    "app": 6
+   }
+  }
+ ]
+}

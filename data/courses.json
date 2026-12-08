@@ -510,7 +510,91 @@
    "ar": "الاستراتيجية والعقيدة العسكرية",
    "en": "Strategy and Military Doctrine",
    "h": 2,
-   "s": 2
+   "s": 2,
+   "slug": "sd",
+   "code": "MMS-SD-740",
+   "book": {
+    "ar": "كراس «الإستراتيجية والعقيدة العسكرية» — الطبعة السابعة، ١٤٤٨هـ",
+    "en": "Booklet: Strategy and Military Doctrine, 7th edition, 1448 AH"
+   },
+   "bank": "data/sd-bank.json",
+   "info": "data/sd-info.json",
+   "searchEx": {
+    "ar": "مثل: المصالح الوطنية",
+    "en": "e.g. المصالح الوطنية (national interests)"
+   },
+   "bankNote": {
+    "ar": "يجمع البنك بنكين: البنك الأساسي، ومواضيع «الأسئلة المتوقعة» في آخر كل فصل.",
+    "en": "The bank combines two sets: the main bank, and the “expected questions” topics at the end of each chapter."
+   },
+   "chaptersEn": {
+    "1": "National security",
+    "2": "War and policy",
+    "3": "Strategy",
+    "4": "Military doctrine"
+   },
+   "files": [
+    {
+     "key": "guide",
+     "ar": "دليل المراجعة",
+     "en": "Review guide",
+     "dar": "الكراس كاملاً، الفصول الأربعة فصلاً وفقرة.",
+     "den": "The whole booklet, all four chapters, chapter by chapter and paragraph by paragraph.",
+     "href": "files/sd/review-guide.pdf",
+     "thumb": "assets/img/sd-thumb-review-guide.webp",
+     "pages": 54,
+     "mb": 2.3,
+     "shape": "portrait"
+    },
+    {
+     "key": "chain",
+     "ar": "سلسلة الربط",
+     "en": "Linking chain",
+     "dar": "المقرر كله في سلسلة واحدة تربط الأمن الوطني بالحرب والسياسة ثم الإستراتيجية ثم العقيدة العسكرية.",
+     "den": "The whole course as one chain linking national security to war and policy, then strategy, then military doctrine.",
+     "href": "files/sd/linking-chain.pdf",
+     "thumb": "assets/img/sd-thumb-linking-chain.webp",
+     "pages": 14,
+     "mb": 1.7,
+     "shape": "landscape"
+    },
+    {
+     "key": "expected",
+     "ar": "الأسئلة المتوقعة",
+     "en": "Expected questions",
+     "dar": "١٠٠ سؤال من نص الكراس (٥٠ صح وخطأ و٥٠ اختياراً من متعدد)، مع مفتاح الإجابات وسند كل جواب وصفحته.",
+     "den": "100 questions from the booklet text (50 true/false and 50 multiple choice), with the answer key and the source and page for each answer.",
+     "href": "files/sd/expected-questions.pdf",
+     "thumb": "assets/img/sd-thumb-expected-questions.webp",
+     "pages": 48,
+     "mb": 1.4,
+     "shape": "portrait"
+    },
+    {
+     "key": "disc",
+     "ar": "متطلبات حلقات النقاش",
+     "en": "Discussion requirements",
+     "dar": "صفحة واحدة: توزيع التقييم، وما يُطلب قبل كل حلقة، وتمرين ورقة الموقف.",
+     "den": "One page: how you are assessed, what to do before each session, and the position-paper exercise.",
+     "href": "files/sd/discussion-requirements.pdf",
+     "thumb": "assets/img/sd-thumb-discussion-requirements.webp",
+     "pages": 1,
+     "mb": 0.32,
+     "shape": "portrait"
+    },
+    {
+     "key": "guidelines",
+     "ar": "توجيهات المقرر",
+     "en": "Course guidelines",
+     "dar": "أهداف المقرر وتنظيمه، وتوجيهات كل درس ومحاور نقاشه، وتطبيقات المقرر، وطريقة التقييم.",
+     "den": "The course objectives and organisation, the guidance and discussion points for each lesson, the course applications, and how you are assessed.",
+     "href": "files/sd/course-guidelines.pdf",
+     "thumb": "assets/img/sd-thumb-course-guidelines.webp",
+     "pages": 31,
+     "mb": 1.3,
+     "shape": "portrait"
+    }
+   ]
   },
   {
    "id": "c08",

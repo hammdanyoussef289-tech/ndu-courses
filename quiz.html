@@ -195,7 +195,7 @@
           el('p', { class: 'v' + (ok ? ' ok' : ''), text: verdict }),
           extra ? el('p', { class: 'rvnote', text: extra }) : null,
           el('p', { class: 'k', text: bank.why || 'التعليل من الكراس' }),
-          el('p', { class: 'e', text: q.e }),
+          el('p', { class: 'e' }, N.marked(q.e)),
           el('p', { class: 'ref', html: N.ICON.book }, [q.r])
         ]));
         var last = i === queue.length - 1;
@@ -376,7 +376,7 @@
               el('p', { class: 'xq', text: q.q }),
               el('p', { class: 'xa bad', text: m.k == null ? 'لم تُجب' : 'إجابتك: (' + LET[m.k] + ') ' + opts[m.k] }),
               el('p', { class: 'xa good', text: 'الصحيحة: (' + LET[ri] + ') ' + opts[ri] }),
-              el('p', { class: 'xe', text: q.e }),
+              el('p', { class: 'xe' }, N.marked(q.e)),
               el('p', { class: 'ref', html: N.ICON.book }, [q.r])
             ]));
           });

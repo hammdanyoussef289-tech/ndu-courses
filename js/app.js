@@ -71,6 +71,10 @@
     return LANG === 'ar' && typeof v === 'string' && v.indexOf('·') > -1
       ? v.replace(/([٠-٩٪])\s*·\s*/g, '$1، ').replace(/\s*·\s*([٠-٩])/g, '، $1') : v;
   }
+  // an explanation's key words, marked ⟦like this⟧ in a bank, as text and <mark> nodes
+  function marked(t) {
+    return String(t).split(/⟦([^⟦⟧]+)⟧/).map(function (x, i) { return i % 2 ? el('mark', { text: x }) : x; }).filter(function (x) { return x !== ''; });
+  }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
@@ -265,7 +269,7 @@
   }
 
   window.NDU = {
-    LANG: LANG, t: t, fmt: fmt, countAr: countAr, chNo: chNo, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
+    LANG: LANG, t: t, fmt: fmt, countAr: countAr, chNo: chNo, marked: marked, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     header: header, footer: footer, localNote: localNote
