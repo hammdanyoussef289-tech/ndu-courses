@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<meta name="robots" content="noindex">
+<title>كلمة مرور جديدة — مكتبة المقررات</title>
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css?v=20261208g">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js?v=20261208g"></script>
+</head>
+<body>
+<header id="top"></header>
+<main class="page wrap" style="padding-bottom:56px">
+  <section class="card raised auth" id="box"></section>
+</main>
+<footer id="foot"></footer>
+<script>
+/* Opened from the "reset your password" email: Supabase signs the student in from the link,
+   then the student types a new password here. */
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', sb = N.sb();
+  N.header('login');
+  var box = document.getElementById('box');
+  var L = ar ? {
+    title: 'كلمة مرور جديدة', lead: 'اكتب كلمة المرور الجديدة مرتين، ثم احفظها.',
+    p1: 'كلمة المرور الجديدة', p2: 'أعد كتابتها', hint: '٨ أحرف على الأقل', show: 'إظهار كلمة المرور', save: 'حفظ كلمة المرور',
+    saved: 'تم! حُفظت كلمة المرور الجديدة، وأنت الآن مسجّل الدخول. ننقلك إلى الرئيسية…',
+    short: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', diff: 'الكلمتان غير متطابقتين.', same: 'هذه كلمة المرور الحالية نفسها. اختر كلمة مختلفة.',
+    wait: 'لحظة، نتحقق من الرابط…',
+    expired: 'انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً، وافتحه من أحدث رسالة في بريدك.',
+    none: 'افتح هذه الصفحة من الرابط الذي يصلك على البريد بعد الضغط على «نسيت كلمة المرور؟» في صفحة الدخول.',
+    again: 'اطلب رابطاً جديداً', gen: 'تعذّر الحفظ. اطلب رابطاً جديداً وحاول مرة أخرى.', off: 'الحسابات غير مفعّلة حالياً.'
+  } : {
+    title: 'New password', lead: 'Type your new password twice, then save it.',
+    p1: 'New password', p2: 'Type it again', hint: 'At least 8 characters', show: 'Show password', save: 'Save password',
+    saved: 'Done! Your new password is saved and you are signed in. Taking you home…',
+    short: 'The password is too short: at least 8 characters.', diff: 'The two passwords do not match.', same: 'That is your current password. Pick a different one.',
+    wait: 'One moment, checking the link…',
+    expired: 'This link has expired or was already used. Ask for a new one and open it from the newest email.',
+    none: 'Open this page from the link in your email, after pressing “Forgot your password?” on the sign-in page.',
+    again: 'Ask for a new link', gen: 'That did not work. Ask for a new link and try again.', off: 'Accounts are not switched on yet.'
+  };
+  document.title = L.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
+  box.appendChild(el('h1', { class: 'h-font', text: L.title }));
+  if (!sb) { box.appendChild(el('p', { class: 'msg ok', text: L.off })); return; }
+
+  function clear() { [].slice.call(box.children).slice(1).forEach(function (n) { n.remove(); }); }
+  function note(text, ok) { clear(); box.appendChild(el('p', { class: 'msg ' + (ok ? 'ok' : 'err'), role: 'status', text: text })); }
+  function againBtn() { box.appendChild(el('a', { class: 'btn pri big', style: 'width:100%', href: 'login.html?forgot=1', text: L.again })); }
+
+  // the link failed before reaching us (expired, used twice, opened by a mail scanner)
+  var h = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
+  if (h.get('error') || h.get('error_code')) { note(L.expired); againBtn(); return; }
+
+  var shown = false;
+  function form() {
+    if (shown) return; shown = true; clear();
+    box.appendChild(el('p', { class: 'muted', style: 'margin:4px 0 14px', text: L.lead }));
+    var f = el('form', { novalidate: true });
+    function fld(id, lab, hint) {
+      return el('div', { class: 'field' }, [el('label', { for: id, text: lab }),
+        el('input', { id: id, name: id, type: 'password', autocomplete: 'new-password', required: true, minlength: '8', dir: 'ltr' }),
+        hint ? el('div', { class: 'hint', text: hint }) : null]);
+    }
+    f.appendChild(fld('p1', L.p1, L.hint)); f.appendChild(fld('p2', L.p2));
+    var cb = el('input', { type: 'checkbox', id: 'show', onchange: function () { f.p1.type = f.p2.type = cb.checked ? 'text' : 'password'; } });
+    f.appendChild(el('label', { class: 'showpw', for: 'show' }, [cb, ' ' + L.show]));
+    var m = el('p', { class: 'msg err', role: 'alert', hidden: true });
+    var b = el('button', { type: 'submit', class: 'btn pri big', style: 'width:100%', text: L.save });
+    f.appendChild(m); f.appendChild(b);
+    function err(t) { m.textContent = t; m.hidden = false; }
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); m.hidden = true;
+      if (f.p1.value.length < 8) return err(L.short);
+      if (f.p1.value !== f.p2.value) return err(L.diff);
+      b.disabled = true;
+      sb.auth.updateUser({ password: f.p1.value }).then(function (r) {
+        b.disabled = false;
+        if (r.error) { var s = (r.error.message || '').toLowerCase(); return err(s.indexOf('different') > -1 || s.indexOf('same') > -1 ? L.same : s.indexOf('weak') > -1 || s.indexOf('least') > -1 ? L.short : L.gen); }
+        note(L.saved, true);
+        history.replaceState(null, '', location.pathname);
+        setTimeout(function () { location.href = 'index.html'; }, 1800);
+      }).catch(function () { b.disabled = false; err(L.gen); });
+    });
+    box.appendChild(f);
+    f.p1.focus();
+  }
+
+  note(L.wait, true);
+  sb.auth.onAuthStateChange(function (ev, s) { if (s && (ev === 'PASSWORD_RECOVERY' || ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) form(); });
+  // the client reads the link's token on load; give it a moment, then decide
+  setTimeout(function () {
+    sb.auth.getSession().then(function (r) {
+      if (r.data && r.data.session) form();
+      else if (!shown) { note(L.none); againBtn(); }
+    });
+  }, 1500);
+})();
+</script>
+</body>
+</html>

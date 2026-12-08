@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>تسجيل الدخول — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208f">
+<link rel="stylesheet" href="css/site.css?v=20261208g">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208f"></script>
+<script src="js/app.js?v=20261208g"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -24,16 +24,16 @@
   var box = document.getElementById('box');
   var L = ar ? {
     title: 'حسابك', inTab: 'تسجيل الدخول', upTab: 'حساب جديد', email: 'البريد الإلكتروني', pass: 'كلمة المرور', name: 'الاسم (اختياري)',
-    passHint: '٨ أحرف على الأقل', go: 'دخول', create: 'إنشاء الحساب', forgot: 'نسيت كلمة المرور؟', sendReset: 'أرسل رابط إعادة التعيين',
-    resetSent: 'إن كان البريد مسجّلاً فسيصله رابط لتعيين كلمة مرور جديدة.', newPass: 'كلمة المرور الجديدة', savePass: 'حفظ كلمة المرور', passSaved: 'حُفظت كلمة المرور الجديدة.',
+    passHint: '٨ أحرف على الأقل', go: 'دخول', create: 'إنشاء الحساب', forgot: 'نسيت كلمة المرور؟', sendReset: 'أرسل الرابط إلى بريدي', fLead: 'اكتب بريدك المسجّل، وسيصلك رابط تفتحه لتكتب كلمة مرور جديدة. إن لم تجده خلال دقائق فابحث في البريد غير المرغوب (Junk).', backIn: 'رجوع إلى تسجيل الدخول',
+    resetSent: 'أرسلنا الرابط إن كان البريد مسجّلاً. افتح بريدك واضغط الرابط، وهو صالح لمدة ساعة.', newPass: 'كلمة المرور الجديدة', savePass: 'حفظ كلمة المرور', passSaved: 'حُفظت كلمة المرور الجديدة.',
     why: 'الحساب يحفظ تقدّمك في بنوك الأسئلة، فتجده على الجوال والحاسب. يكفي أي بريد إلكتروني.',
     off: 'الحسابات تُفعَّل بعد ربط قاعدة البيانات. إلى ذلك الحين تعمل الأسئلة ويُحفظ تقدّمك على هذا الجهاز.',
     checkMail: 'أُرسل رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.', signedIn: 'أنت مسجّل الدخول بالبريد:',
     errCred: 'البريد أو كلمة المرور غير صحيحة.', errExists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول به.', errShort: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', errGen: 'تعذّر إكمال العملية. حاول مرة أخرى.', errRate: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', noReset: 'استعادة كلمة المرور بالبريد غير متاحة حالياً. تواصل مع مسؤول الموقع ليعيد تعيينها لك.', back: 'إلى الرئيسية'
   } : {
     title: 'Your account', inTab: 'Sign in', upTab: 'New account', email: 'Email', pass: 'Password', name: 'Name (optional)',
-    passHint: 'At least 8 characters', go: 'Sign in', create: 'Create account', forgot: 'Forgot your password?', sendReset: 'Send a reset link',
-    resetSent: 'If this email is registered, a link to set a new password is on its way.', newPass: 'New password', savePass: 'Save password', passSaved: 'Your new password is saved.',
+    passHint: 'At least 8 characters', go: 'Sign in', create: 'Create account', forgot: 'Forgot your password?', sendReset: 'Email me the link', fLead: 'Type the email you registered with and you will get a link to set a new password. If it is not there within a few minutes, check your junk folder.', backIn: 'Back to sign in',
+    resetSent: 'If this email is registered, the link is on its way. Open your email and press the link; it works for one hour.', newPass: 'New password', savePass: 'Save password', passSaved: 'Your new password is saved.',
     why: 'An account keeps your question-bank progress so you find it on your phone and computer. Any email works.',
     off: 'Accounts switch on once the database is connected. Until then the questions work and your progress is saved on this device.',
     checkMail: 'A confirmation link was sent to your email. Open it, then sign in.', signedIn: 'You are signed in as:',
@@ -94,16 +94,31 @@
       }).catch(function (e) { submit.disabled = false; msg(errText(e)); });
     });
     box.appendChild(form);
-    if (tab === 'in') box.appendChild(el('button', { type: 'button', class: 'linkbtn', text: L.forgot, onclick: function () {
+    if (tab === 'in') box.appendChild(el('button', { type: 'button', class: 'linkbtn', text: L.forgot, onclick: function () { forgot(form.email.value.trim()); } }));
+  }
+  // "Forgot your password?": the student types the email, Supabase sends a link to reset.html
+  function forgot(pre) {
+    [].slice.call(box.children).slice(1).forEach(function (n) { n.remove(); });
+    box.appendChild(el('p', { class: 'muted fpw-lead', text: L.fLead }));
+    var form = el('form', { novalidate: true }, [field('email', L.email, 'email', { autocomplete: 'email', required: true, inputmode: 'email', value: pre || '' })]);
+    var b = el('button', { type: 'submit', class: 'btn pri big', style: 'width:100%', text: L.sendReset });
+    form.appendChild(b);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
       var email = form.email.value.trim();
       if (!email) { form.email.focus(); return; }
-      sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(function (r) {
+      b.disabled = true; msg('');
+      var to = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'reset.html';
+      sb.auth.resetPasswordForEmail(email, { redirectTo: to }).then(function (r) {
+        b.disabled = false;
         if (!r.error) return msg(L.resetSent, true);
         // Without a mail service of its own, the project can only email its owner, so students get this message instead.
         var m = (r.error.message || '').toLowerCase();
         msg(m.indexOf('not authorized') > -1 || m.indexOf('smtp') > -1 || m.indexOf('sending') > -1 ? L.noReset : errText(r.error));
-      }).catch(function () { msg(L.noReset); });
-    } }));
+      }).catch(function () { b.disabled = false; msg(L.noReset); });
+    });
+    box.appendChild(form);
+    box.appendChild(el('button', { type: 'button', class: 'linkbtn', text: L.backIn, onclick: function () { tab = 'in'; render(); } }));
   }
   function recovery() {
     [].slice.call(box.children).slice(1).forEach(function (n) { n.remove(); });
@@ -128,7 +143,7 @@
       box.appendChild(el('p', { text: L.signedIn }));
       box.appendChild(el('p', { dir: 'ltr', style: 'font-weight:700;text-align:start', text: u.email }));
       box.appendChild(el('a', { class: 'btn pri big', href: ret, text: L.back }));
-    } else if (!/type=recovery/.test(location.hash)) render();
+    } else if (!/type=recovery/.test(location.hash)) { if (N.qs('forgot')) forgot(); else render(); }
   });
 })();
 </script>

@@ -785,3 +785,6 @@ html[lang=en] .mhead b{font-family:var(--body);font-weight:800;font-size:18px}
 .nb-x{flex:none;width:40px;height:40px;border:0;background:transparent;color:var(--deep);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .nb-x:hover{background:rgba(10,70,68,.08)}.nb-x svg{width:18px;height:18px}
 @media (max-width:560px){.nb-a{gap:4px 8px}.nb-t{font-size:14px}.nb-go{display:none}}
+.showpw{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:-4px 0 14px;cursor:pointer}
+.showpw input{width:18px;height:18px;accent-color:var(--teal)}
+.fpw-lead{font-size:14.5px;margin:6px 0 14px}
