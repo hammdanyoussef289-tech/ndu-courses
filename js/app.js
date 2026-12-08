@@ -5,7 +5,7 @@
   var STR = {
     ar: {
       site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
-      langBtn: 'English', progress: 'تقدّمي', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
+      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في الأسئلة', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', home: 'الرئيسية',
       preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
       disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
@@ -19,7 +19,7 @@
     },
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
-      langBtn: 'عربي', progress: 'My progress', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
+      langBtn: 'عربي', progress: 'My progress', search: 'Search the questions', signIn: 'Sign in', signOut: 'Sign out', home: 'Home',
       preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
       disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
@@ -74,7 +74,10 @@
     expand: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     bank: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg>',
     book: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
-    caret: '<svg aria-hidden="true" class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+    caret: '<svg aria-hidden="true" class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    clock: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
+    redo: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15.5"/><path d="M4 20.5v-5h5"/></svg>',
+    search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
   };
   // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
 
@@ -148,6 +151,27 @@
     });
   }
 
+  /* ── mistakes review: a question you got wrong comes back until you answer it right twice in a row.
+     It lives in the same answers table under the course key '<course>:r' (choice holds the streak: 0, 1 or 2),
+     so it syncs across devices like the rest of your progress. ── */
+  function rkey(course) { return course + ':r'; }
+  function review(course) {
+    return Promise.all([answers(course), answers(rkey(course))]).then(function (r) {
+      var main = r[0], rev = r[1];
+      function streak(id) { return rev[id] ? (+rev[id].ch || 0) : (main[id] && !main[id].c ? 0 : 2); }
+      return { streak: streak, open: function (id) { return streak(id) < 2; } };
+    });
+  }
+  // save an answer and move its review streak: a wrong answer resets it, a right one brings it a step closer to leaving the list
+  function record(course, id, choice, ok) {
+    return review(course).then(function (R) {
+      var s = R.streak(id), jobs = [saveAnswer(course, id, choice, ok)];
+      if (!ok) jobs.push(saveAnswer(rkey(course), id, '0', false));
+      else if (s < 2) jobs.push(saveAnswer(rkey(course), id, String(s + 1), s + 1 >= 2));
+      return Promise.all(jobs);
+    });
+  }
+
   /* ── stats from a bank + answers ── */
   function stats(bank, map) {
     var c = bank.questions.length ? bank : null;
@@ -180,6 +204,7 @@
     if (!top) return;
     var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
       el('button', { type: 'button', class: 'nbtn ghost', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
+      el('a', { href: 'search.html', class: 'nbtn ghost icon' + (active === 'search' ? ' on' : ''), 'aria-label': t('search'), title: t('search'), 'aria-current': active === 'search' ? 'page' : null, html: ICON.search }),
       el('a', { href: 'progress.html?c=od', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
     ]);
     var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
@@ -223,7 +248,7 @@
   window.NDU = {
     LANG: LANG, t: t, fmt: fmt, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
-    sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, stats: stats,
+    sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     header: header, footer: footer, localNote: localNote
   };
   document.addEventListener('DOMContentLoaded', function () { footer(); });

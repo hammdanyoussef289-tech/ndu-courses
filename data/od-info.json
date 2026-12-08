@@ -1,0 +1,40 @@
+{
+  "source": {
+    "ar": "توجيهات مقرر الفن والتصميم العملياتي (١٤٤٨هـ) كما وردت في ملف «متطلبات حلقات النقاش»، وفصول كراس المقرر MMS-AD-755 (الطبعة الثانية، جمادى الأولى ١٤٤٨هـ).",
+    "en": "Operational Art and Design course guidelines (1448 AH), as set out in the discussion requirements file, and the chapters of course booklet MMS-AD-755 (2nd edition, Jumada al-Ula 1448 AH)."
+  },
+  "about": {
+    "ar": "يتناول المقرر الفن والتصميم العملياتي في خمسة فصول من كراس المقرر: يبدأ بتطور مفهوم الفن العملياتي، ثم يقدّم الفن والتصميم العملياتي ودور القائد في بناء النهج العملياتي، وينتقل إلى تصور البيئة العملياتية وتحديد المعاضل، ثم عناصر التصميم العملياتي كالهدف والحالة النهائية ومركز الثقل وخطوط العمليات، ويختم بمنهجية التصميم العملياتي وتطبيقها على دراسات حالة لمعارك تاريخية.",
+    "en": "The course covers operational art and design across the five chapters of the course booklet: how operational art evolved; operational art and design and the commander's role in building the operational approach; understanding the operational environment and defining the problem; the elements of operational design, such as the objective, end state, center of gravity and lines of operation; and the operational design methodology, applied to case studies of historical battles. The materials are in Arabic."
+  },
+  "assessment": [
+    {"k": "exam", "pct": 60, "ar": "الاختبار التحريري", "en": "Written exam",
+     "note": {"ar": "أسئلته اختيار من متعدد وصح وخطأ، وبنك الأسئلة في هذه الصفحة يدرّبك عليه.", "en": "Multiple-choice and true-or-false questions; the question bank on this page trains you for it."}},
+    {"k": "disc", "pct": 30, "ar": "استراتيجية المناقشة", "en": "Discussion",
+     "note": {"ar": "يُقيَّم الدارس خلال ٩ ساعات نقاش فعلية بمستوى مساهمته: تصور بيئة العمليات وتحليلها، وتحديد المعضلة، وإعداد النهج العملياتي، وجودة الطرح ودقة الاستنتاج، وتقبّل الرأي الآخر.", "en": "Assessed over 9 actual discussion hours by the level of your contribution: understanding and analysing the operational environment, defining the problem, building the operational approach, the quality of your points and conclusions, and openness to other views."},
+     "items": {"ar": ["المشاركة", "الإضافات المعرفية والمراجع", "التساؤلات", "طريقة الطرح", "فهم المحتوى", "الانضباط", "القدرة على التعبير", "التعاون والعمل الجماعي", "المبادرة", "الحضور الذهني"],
+               "en": ["Participation", "Added knowledge and references", "Questions asked", "Delivery", "Grasp of the content", "Discipline", "Expression", "Teamwork", "Initiative", "Alertness"]},
+     "itemsNote": {"ar": "بنود نموذج التقييم (الملحق أ)، ١٠ درجات لكل بند", "en": "Assessment form items (Annex A), 10 marks each"}},
+    {"k": "case", "pct": 10, "ar": "دراسة الحالة", "en": "Case study",
+     "note": {"ar": "مخرج كتابي ٥٪ (٤ إلى ٥ صفحات بالعربية) وإيجاز فردي ٥٪ (٥ إلى ٧ دقائق) عن إحدى المعارك الـ١٨ المحددة في الجدول رقم (٢)، بإسقاط عناصر التصميم العملياتي المحددة لك عليها.", "en": "A written paper, 5% (4 to 5 pages in Arabic), and an individual briefing, 5% (5 to 7 minutes), on one of the 18 battles in Table 2, applying the operational design elements assigned to you."},
+     "due": {"date": "2026-12-09", "dateH": "29/06/1448", "ar": "تُسلَّم ورقة العمل والإيجاز الفردي لمشرفي الفرق الأكاديمية ليس بعد يوم الأربعاء", "en": "The paper and briefing go to the academic team supervisors no later than Wednesday"}}
+  ],
+  "methods": [
+    {"ar": "المحاضرات", "en": "Lectures",
+     "d": {"ar": "لكل درس ساعات محاضرة، وعددها مبيّن في جدول الوحدات.", "en": "Every lesson has lecture hours; the units table lists them."}},
+    {"ar": "حلقات النقاش", "en": "Discussion sessions",
+     "d": {"ar": "قبل كل حلقة تطّلع على القراءات المحددة للدرس ومحاور النقاش. الكراس قراءة أساسية، والقراءات الإضافية مصدر مساند.", "en": "Before each session you read the set readings and discussion points. The booklet is the core reading; the extra readings support it."}},
+    {"ar": "التطبيق التعاوني (حل المشكلات)", "en": "Team application (problem solving)",
+     "d": {"ar": "في الدرسين الثالث والخامس تُشرح كل خطوة ثم تُطبَّق في الفرق الأكاديمية: فهم البيئة العملياتية، وتحديد المعضلة، وتطوير نهج أولي للقائد.", "en": "In lessons 3 and 5 each step is explained, then applied in the academic teams: understanding the environment, defining the problem, and developing an initial approach for the commander."}},
+    {"ar": "دراسة الحالة والإيجاز", "en": "Case study and briefing",
+     "d": {"ar": "يقدّم كل دارس ورقة عمل عن معركة محددة، ويعرضها إيجازاً في فريقه الأكاديمي بواقع ٤ ساعات اتصال.", "en": "Each student writes a paper on an assigned battle and briefs it to the academic team, over 4 contact hours."}}
+  ],
+  "units": [
+    {"n": 1, "ar": "تطور مفهوم الفن العملياتي", "en": "Evolution of operational art", "ch": 1, "pages": "1–25", "h": {"lec": 2, "disc": 2}},
+    {"n": 2, "ar": "الفن والتصميم العملياتي", "en": "Operational art and design", "ch": 2, "pages": "1–12", "h": {"lec": 1, "disc": 2}},
+    {"n": 3, "ar": "البيئة العملياتية وتحديد المعاضل", "en": "The operational environment and defining the problem", "ch": 3, "pages": "1–12", "h": {"lec": 4, "disc": 2, "app": 4}},
+    {"n": 4, "ar": "عناصر التصميم العملياتي", "en": "Elements of operational design", "ch": 4, "pages": "1–47", "h": {"lec": 3, "disc": 2}},
+    {"n": 5, "ar": "منهجية التصميم العملياتي", "en": "Operational design methodology", "ch": 5, "pages": "1–22", "h": {"lec": 2, "disc": 1, "app": 1, "brief": 1}},
+    {"n": 6, "ar": "تطبيقات المقرر (دراسة حالة لكل فريق)", "en": "Course applications (a case study per team)", "h": {"lec": 1, "brief": 4}}
+  ]
+}

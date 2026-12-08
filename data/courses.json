@@ -16,7 +16,7 @@
     {"id": "c08", "ar": "الإدارة الدفاعية", "en": "Defense Management", "h": 2, "s": 2},
     {"id": "c09", "ar": "الفن والتصميم العملياتي", "en": "Operational Art and Design", "h": 2, "s": 2, "slug": "od", "code": "MMS-AD-755",
      "book": {"ar": "كراس «الفن والتصميم العملياتي» — الطبعة الثانية، جمادى الأولى ١٤٤٨هـ", "en": "Booklet: Operational Art and Design, 2nd edition, Jumada al-Ula 1448 AH"},
-     "bank": "data/od-bank.json",
+     "bank": "data/od-bank.json", "info": "data/od-info.json",
      "chaptersEn": {"1": "Evolution of the concept of operational art", "2": "Introduction to operational art and design", "3": "The operational environment and defining the problem", "4": "Elements of operational design", "5": "Operational design methodology"},
      "files": [
        {"key": "guide", "ar": "دليل المراجعة", "en": "Review guide", "dar": "الكراس كاملاً، فصلاً فصلاً، مع الخريطة الذهنية.", "den": "The whole booklet, chapter by chapter, with the mind map.", "href": "files/od/review-guide.pdf", "thumb": "assets/img/thumb-guide.webp", "pages": 54, "mb": 1.5, "shape": "portrait"},

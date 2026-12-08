@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>البحث في الأسئلة — مكتبة المقررات</title>
+<meta name="description" content="ابحث عن مصطلح في أسئلة مقررات ماجستير العلوم العسكرية وتعليلها.">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main"><p class="loading" id="loading"></p></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt;
+  N.header('search');
+  function iso(t) { return '\u2068' + t + '\u2069'; } // keeps a typed term in its own direction inside the sentence
+  var T = ar ? {
+    title: 'البحث في الأسئلة', alt: 'Search the questions', crumb: 'البحث',
+    lead: 'ابحث عن مصطلح أو فكرة في أسئلة المقررات وخياراتها وتعليلها من الكراس.',
+    ph: 'مثل: مركز الثقل', go: 'ابحث', all: 'كل المقررات', label: 'كلمة البحث', inCourse: 'المقرر',
+    try: 'جرّب:', none: function (q) { return 'لا توجد أسئلة تذكر «' + iso(q) + '». جرّب كلمة أقصر أو مرادفاً.'; },
+    found: function (n, q) { return (n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : fmt(n) + (n <= 10 ? ' أسئلة' : ' سؤالاً')) + ' تذكر «' + iso(q) + '»'; },
+    more: 'عرض المزيد', why: 'التعليل من الكراس', practise: 'تدرّب على هذا الموضوع', right: 'الإجابة الصحيحة',
+    tf: 'صح أم خطأ', mc: 'اختيار من متعدد', t: 'صح', f: 'خطأ', short: 'اكتب حرفين على الأقل.'
+  } : {
+    title: 'Search the questions', alt: 'البحث في الأسئلة', crumb: 'Search',
+    lead: 'Find a term or idea in the course questions, their options and the booklet explanations. The questions are in Arabic.',
+    ph: 'e.g. مركز الثقل', go: 'Search', all: 'All courses', label: 'Search term', inCourse: 'Course',
+    try: 'Try:', none: function (q) { return 'No questions mention “' + iso(q) + '”. Try a shorter word or another term.'; },
+    found: function (n, q) { return n + (n === 1 ? ' question mentions' : ' questions mention') + ' “' + iso(q) + '”'; },
+    more: 'Show more', why: 'Explanation from the booklet', practise: 'Practise this topic', right: 'Right answer',
+    tf: 'True or false', mc: 'Multiple choice', t: 'صح', f: 'خطأ', short: 'Type at least two letters.'
+  };
+  document.title = T.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
+  var LET = ['أ', 'ب', 'ج', 'د', 'هـ'];
+  var EXAMPLES = ['مركز الثقل', 'الحالة النهائية', 'خطوط العمليات', 'النهج العملياتي', 'الذروة', 'المعضلة'];
+
+  /* ── Arabic-aware matching: ignores diacritics and tatweel, and treats أ إ آ ا, ى ي, ة ه, ؤ و alike ── */
+  var MARKS = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]';
+  function norm(s) {
+    s = String(s); if (s.normalize) s = s.normalize('NFKC'); // folds presentation forms such as ﻹ into ordinary letters
+    return s.replace(new RegExp(MARKS, 'g'), '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').toLowerCase();
+  }
+  function rx(word) {
+    var w = norm(word), out = '';
+    for (var i = 0; i < w.length; i++) {
+      var c = w.charAt(i), cls;
+      if (c === 'ا') cls = '[اأإآٱ]';
+      else if (c === 'ي') cls = '[يىئ]';
+      else if (c === 'ه') cls = '[هة]';
+      else if (c === 'و') cls = '[وؤ]';
+      else cls = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out += cls + (i < w.length - 1 ? MARKS + '*' : '');
+    }
+    return new RegExp(out, 'gi');
+  }
+  function words(q) { return norm(q).split(/\s+/).filter(function (w) { return w.length >= 2; }).slice(0, 6); }
+  // text with every match wrapped in <mark>, built as nodes (no HTML from the data)
+  function hl(text, res) {
+    var ranges = [];
+    res.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(text))) { if (!m[0].length) { re.lastIndex++; continue; } ranges.push([m.index, m.index + m[0].length]); } });
+    ranges.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [];
+    ranges.forEach(function (r) { var l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); });
+    var f = document.createDocumentFragment(), at = 0;
+    merged.forEach(function (r) {
+      if (r[0] > at) f.appendChild(document.createTextNode(text.slice(at, r[0])));
+      f.appendChild(el('mark', { text: text.slice(r[0], r[1]) }));
+      at = r[1];
+    });
+    if (at < text.length) f.appendChild(document.createTextNode(text.slice(at)));
+    return f;
+  }
+
+  /* ── page ── */
+  var ph = document.getElementById('phero');
+  ph.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+    el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+    el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
+  ]));
+  ph.appendChild(el('h1', { class: 'h-font', text: T.title }));
+  ph.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: T.alt }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+  ph.appendChild(el('p', { class: 'lead', text: T.lead }));
+  var qIn = el('input', { type: 'search', name: 'q', id: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': T.label });
+  var cSel = el('select', { name: 'c', id: 'c', class: 'sc', 'aria-label': T.inCourse }, [el('option', { value: '', text: T.all })]);
+  var form = el('form', { class: 'sform', role: 'search', action: 'search.html', method: 'get', onsubmit: function (e) { e.preventDefault(); run(true); } }, [
+    qIn, cSel, el('button', { type: 'submit', class: 'btn pri sgo', html: N.ICON.search }, [T.go])
+  ]);
+  ph.appendChild(form);
+
+  var main = document.getElementById('main');
+  document.getElementById('loading').textContent = N.t('loading');
+  var out = el('div', { class: 'sresults', 'aria-live': 'polite' });
+  var DATA = [], shown = 0, hits = [], res = [];
+
+  N.courses().then(function (d) {
+    var list = d.courses.filter(function (c) { return c.bank && c.slug; });
+    list.forEach(function (c) { cSel.appendChild(el('option', { value: c.slug, text: ar ? c.ar : c.en })); });
+    if (list.length < 2) cSel.hidden = true; // one course so far: nothing to choose between
+    return Promise.all(list.map(function (c) {
+      return N.getJSON(c.bank).then(function (b) {
+        var secs = {}; b.sections.forEach(function (s) { secs[s.id] = s; });
+        b.questions.forEach(function (q) {
+          var s = secs[q.s];
+          DATA.push({ c: c, q: q, s: s, ch: b.chapters[s.ch], blob: norm([q.q, (q.o || []).join(' '), q.e, s.title].join(' ')) });
+        });
+      });
+    }));
+  }).then(function () {
+    document.getElementById('loading').remove();
+    main.appendChild(out);
+    qIn.value = N.qs('q') || '';
+    cSel.value = N.qs('c') || '';
+    if (!cSel.value) cSel.value = ''; // unknown course in the link: search them all
+    cSel.addEventListener('change', function () { run(true); });
+    run(false);
+    if (!qIn.value) qIn.focus();
+  }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+
+  function examples() {
+    return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(EXAMPLES.map(function (w) {
+      return el('button', { type: 'button', class: 'chip-btn', lang: 'ar', text: w, onclick: function () { qIn.value = w; run(true); } });
+    })));
+  }
+
+  function run(push) {
+    var q = qIn.value.trim(), course = cSel.value;
+    if (push) {
+      var u = 'search.html' + (q || course ? '?' + [q ? 'q=' + encodeURIComponent(q) : '', course ? 'c=' + encodeURIComponent(course) : ''].filter(Boolean).join('&') : '');
+      history.replaceState(null, '', u);
+    }
+    out.innerHTML = '';
+    var ws = words(q);
+    if (!ws.length) {
+      if (q) out.appendChild(el('p', { class: 'muted', text: T.short }));
+      out.appendChild(examples());
+      return;
+    }
+    res = ws.map(rx);
+    hits = DATA.filter(function (x) { return (!course || x.c.slug === course) && ws.every(function (w) { return x.blob.indexOf(w) > -1; }); });
+    // matches in the question itself first
+    hits.forEach(function (x) { x.score = ws.filter(function (w) { return norm(x.q.q).indexOf(w) > -1; }).length * 2 + ws.filter(function (w) { return norm((x.q.o || []).join(' ')).indexOf(w) > -1; }).length; });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    if (!hits.length) { out.appendChild(el('p', { class: 'snone', text: T.none(q) })); out.appendChild(examples()); return; }
+    out.appendChild(el('p', { class: 'scount', text: T.found(hits.length, q) }));
+    var ol = el('ol', { class: 'slist' });
+    out.appendChild(ol);
+    shown = 0;
+    more(ol);
+  }
+
+  function more(ol) {
+    var old = out.querySelector('.smore'); if (old) old.remove();
+    hits.slice(shown, shown + 25).forEach(function (x) { ol.appendChild(item(x)); });
+    shown = Math.min(hits.length, shown + 25);
+    if (shown < hits.length) out.appendChild(el('button', { type: 'button', class: 'btn big smore', text: T.more + ' (' + fmt(hits.length - shown) + ')', onclick: function () { more(ol); } }));
+  }
+
+  function item(x) {
+    var q = x.q, tf = q.t === 'tf', ri = tf ? (q.a ? 0 : 1) : q.ans, opts = tf ? [T.t, T.f] : q.o;
+    var ul = el('ul', { class: 'sopts' });
+    opts.forEach(function (o, k) {
+      ul.appendChild(el('li', { class: k === ri ? 'ok' : null }, [
+        el('span', { class: 'lt', 'aria-hidden': 'true', text: LET[k] }),
+        el('span', { class: 'tx' }, [hl(o, res)]),
+        k === ri ? el('span', { class: 'tg', lang: N.LANG, text: T.right }) : null
+      ]));
+    });
+    return el('li', { class: 'card sitem', dir: 'rtl', lang: 'ar' }, [
+      el('p', { class: 'smeta' }, [
+        el('span', { class: 'qtype', lang: N.LANG, text: tf ? T.tf : T.mc }),
+        el('span', { text: (cSel.options.length > 2 ? (x.c.ar + ' · ') : '') + x.ch + ' · ' + x.s.title })
+      ]),
+      el('p', { class: 'sq-t' }, [hl(q.q, res)]),
+      ul,
+      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: T.why }), el('p', null, [hl(q.e, res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
+      el('a', { class: 'btn soft spr', href: 'quiz.html?c=' + x.c.slug + '&mode=topic&s=' + x.s.id, dir: ar ? 'rtl' : 'ltr', text: T.practise })
+    ]);
+  }
+})();
+</script>
+</body>
+</html>

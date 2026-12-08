@@ -31,18 +31,43 @@
   var head = document.getElementById('head'), stage = document.getElementById('stage');
 
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function fwd(btn) { btn.insertAdjacentHTML('beforeend', N.ICON.fwd.replace('class="flip"', 'class="flip" width="18" height="18"')); return btn; }
+  function nQ(n) { return ar ? (n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : fmt(n) + (n <= 10 ? ' أسئلة' : ' سؤالاً')) : n + (n === 1 ? ' question' : ' questions'); }
 
   N.courseBySlug(slug).then(function (C) {
-    return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug)]);
+    return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug), N.review(slug)]);
   }).then(function (r) {
-    var C = r[0], M = C.meta, bank = r[1], map = r[2];
+    var C = r[0], M = C.meta, bank = r[1], map = r[2], R = r[3];
     var secById = {}; bank.sections.forEach(function (s) { secById[s.id] = s; });
+    var qById = {}; bank.questions.forEach(function (q) { qById[q.id] = q; });
     var bySec = {}; bank.questions.forEach(function (q) { (bySec[q.s] = bySec[q.s] || []).push(q); });
     var st = N.stats(bank, map);
     var title = '', sub = '', queue = [], nextSec = null;
+    var rv = null; // mistakes review session: { streak: {id: 0..2}, total, mastered, openAll }
 
     function chTitle(k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || ''); }
     function sectionAfter(id) { var i = bank.sections.findIndex(function (s) { return s.id === id; }); return bank.sections[i + 1] || null; }
+    function rightIndex(q) { return q.t === 'tf' ? (q.a ? 0 : 1) : q.ans; }
+    // questions spread over every topic in proportion to its size
+    function balanced(want) {
+      var total = bank.questions.length, picks = [];
+      want = Math.min(want, total);
+      var alloc = bank.sections.map(function (s) { var exact = want * bySec[s.id].length / total; return { id: s.id, n: Math.floor(exact), rem: exact - Math.floor(exact) }; });
+      var left = want - alloc.reduce(function (a, x) { return a + x.n; }, 0);
+      alloc.slice().sort(function (a, b) { return b.rem - a.rem; }).slice(0, left).forEach(function (x) { x.n++; });
+      alloc.forEach(function (x) { picks = picks.concat(shuffle(bySec[x.id]).slice(0, x.n)); });
+      return shuffle(picks);
+    }
+    function heading(t, s2, isAr) {
+      head.innerHTML = '';
+      head.appendChild(el('div', { style: 'margin-top:6px' }, [
+        el('p', { class: 'muted', style: 'margin:0;font-size:14px', text: (ar ? M.ar : M.en) + (s2 ? ' · ' + s2 : '') }),
+        el('h1', { class: 'h-font', lang: isAr ? 'ar' : null, style: 'margin:2px 0 0;font-size:34px;line-height:1.4;color:#0A4644', text: t })
+      ]));
+      document.title = t + (ar ? ' — بنك الأسئلة' : ' — Question bank');
+    }
+
+    if (mode === 'exam') { exam(); return; }
 
     if (mode === 'continue') {
       var cand = st.lastSec && st.bySec[st.lastSec].done < st.bySec[st.lastSec].total ? st.lastSec : null;
@@ -60,16 +85,16 @@
       queue = shuffle(bank.questions.filter(function (q) { return secById[q.s].ch === +k; }));
       title = ar ? 'اختبار الفصل' : 'Chapter test'; sub = chTitle(k);
     } else if (mode === 'sample') {
-      var want = 20, total = bank.questions.length, picks = [];
-      var alloc = bank.sections.map(function (s) { var exact = want * bySec[s.id].length / total; return { id: s.id, n: Math.floor(exact), rem: exact - Math.floor(exact) }; });
-      var left = want - alloc.reduce(function (a, x) { return a + x.n; }, 0);
-      alloc.slice().sort(function (a, b) { return b.rem - a.rem; }).slice(0, left).forEach(function (x) { x.n++; });
-      alloc.forEach(function (x) { picks = picks.concat(shuffle(bySec[x.id]).slice(0, x.n)); });
-      queue = shuffle(picks);
+      queue = balanced(20);
       title = ar ? 'عيّنة متوازنة' : 'Balanced sample'; sub = ar ? '٢٠ سؤالاً من مواضيع المقرر كلها بنسبة حجمها' : '20 questions across all topics, in proportion to their size';
     } else if (mode === 'mistakes') {
-      queue = shuffle(bank.questions.filter(function (q) { return map[q.id] && !map[q.id].c; }));
-      title = ar ? 'أخطائي السابقة' : 'My past mistakes'; sub = ar ? 'الأسئلة التي كانت آخر إجابة لك فيها خاطئة' : 'Questions where your last answer was wrong';
+      // up to 20 questions waiting for review; each one comes back in the session until it is answered right twice in a row
+      var open = bank.questions.filter(function (q) { return R.open(q.id); });
+      queue = shuffle(open).slice(0, 20);
+      rv = { streak: {}, total: queue.length, mastered: 0, openAll: open.length };
+      queue.forEach(function (q) { rv.streak[q.id] = R.streak(q.id); });
+      title = ar ? 'مراجعة الأخطاء' : 'Mistakes review';
+      sub = ar ? 'يعود كل سؤال حتى تجيب عنه إجابتين صحيحتين متتاليتين' : 'Each question comes back until you answer it right twice in a row';
     } else {
       queue = shuffle(bank.questions); mode = 'random';
       title = ar ? 'ترتيب عشوائي' : 'Random order'; sub = ar ? 'أسئلة المقرر كلها بترتيب عشوائي' : 'All the course questions in random order';
@@ -80,17 +105,13 @@
       sub = (ar ? bank.chapters[s.ch] : chTitle(s.ch)) + ' · ' + (ar ? 'ص ' : 'pp. ') + s.pages;
       queue.prior = prior; queue.topicTotal = bySec[id].length;
     }
-    document.title = title + (ar ? ' — بنك الأسئلة' : ' — Question bank');
-
-    head.appendChild(el('div', { style: 'margin-top:6px' }, [
-      el('p', { class: 'muted', style: 'margin:0;font-size:14px', text: (ar ? M.ar : M.en) + ' · ' + sub }),
-      el('h1', { class: 'h-font', lang: mode === 'topic' ? 'ar' : null, style: 'margin:2px 0 0;font-size:34px;line-height:1.4;color:#0A4644', text: title })
-    ]));
+    heading(title, sub, mode === 'topic');
 
     if (!queue.length) {
       stage.innerHTML = '';
       stage.appendChild(el('div', { class: 'card summary' }, [
-        el('p', { style: 'margin:0;font-size:18px;font-weight:700', text: ar ? 'لا توجد أخطاء سابقة. أحسنت.' : 'No past mistakes. Well done.' }),
+        el('p', { style: 'margin:0;font-size:18px;font-weight:700', text: ar ? 'لا توجد أسئلة تنتظر المراجعة. أحسنت.' : 'Nothing is waiting for review. Well done.' }),
+        el('p', { class: 'muted', style: 'margin:6px 0 0', text: ar ? 'كل سؤال تخطئ فيه يُضاف هنا تلقائياً.' : 'Every question you get wrong is added here automatically.' }),
         el('div', { class: 'acts' }, [el('a', { class: 'btn pri big', href: 'course.html?c=' + slug, text: N.t('backCourse') })])
       ]));
       return;
@@ -104,6 +125,14 @@
 
     function counter() {
       topBox.innerHTML = '';
+      if (rv) {
+        topBox.appendChild(el('div', { class: 'row' }, [
+          el('span', { style: 'font-weight:700', text: ar ? 'أتقنت ' + fmt(rv.mastered) + ' من ' + fmt(rv.total) : 'Mastered ' + rv.mastered + ' of ' + rv.total }),
+          el('span', { class: 'muted', style: 'font-size:14px', text: ar ? 'المحاولة ' + fmt(i + 1) + ' · صحيحة ' + fmt(right) + ' · خاطئة ' + fmt(wrong) : 'Try ' + (i + 1) + ' · ' + right + ' right · ' + wrong + ' wrong' })
+        ]));
+        topBox.appendChild(el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (rv.mastered / rv.total * 100) + '%' })]));
+        return;
+      }
       var base = queue.prior || 0, total = queue.topicTotal || queue.length, num = base + i + 1;
       topBox.appendChild(el('div', { class: 'row' }, [
         el('span', { style: 'font-weight:700', text: (ar ? 'السؤال ' + fmt(num) + ' من ' + fmt(total) : 'Question ' + num + ' of ' + total) }),
@@ -116,13 +145,12 @@
       counter();
       var q = queue[i], tf = q.t === 'tf';
       var opts = tf ? ['صح', 'خطأ'] : q.o;
-      var ansIdx = tf ? (q.a ? 0 : 1) : q.ans;
+      var ansIdx = rightIndex(q);
       card.innerHTML = '';
       var s = secById[q.s];
-      card.appendChild(el('div', null, [
-        el('span', { class: 'qtype', text: tf ? 'صح أم خطأ' : 'اختيار من متعدد' }),
-        mode === 'topic' ? null : el('span', { class: 'qtopic', text: s.title })
-      ]));
+      var tags = [el('span', { class: 'qtype', text: tf ? 'صح أم خطأ' : 'اختيار من متعدد' }), mode === 'topic' ? null : el('span', { class: 'qtopic', text: s.title })];
+      if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', text: 'أجبت عنه صحيحاً مرة، بقيت مرة' }));
+      card.appendChild(el('div', null, tags));
       card.appendChild(el('h2', { id: 'qtext', text: q.q }));
       var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
       var btns = [];
@@ -149,21 +177,32 @@
             if (!tf && q.n && q.n[j]) b.parentNode.appendChild(el('p', { class: 'onote', text: q.n[j] }));
           }
         });
-        if (ok) right++; else { wrong++; wrongList.push(q); }
-        N.saveAnswer(slug, q.id, tf ? String(k === 0) : String(k), ok);
+        if (ok) right++; else { wrong++; if (wrongList.indexOf(q) < 0) wrongList.push(q); }
+        N.record(slug, q.id, tf ? String(k === 0) : String(k), ok);
         var verdict = ok ? 'أحسنت، إجابة صحيحة' : (tf ? (q.a ? 'العبارة صحيحة' : 'العبارة خاطئة') : 'الإجابة الصحيحة: (' + LET[ansIdx] + ')');
+        var extra = null;
+        if (rv) {
+          var sNow = ok ? Math.min(2, rv.streak[q.id] + 1) : 0;
+          rv.streak[q.id] = sNow;
+          if (sNow >= 2) { rv.mastered++; extra = ar ? 'أتقنت هذا السؤال، ولن يعود في المراجعة.' : 'Mastered: this question leaves the review list.'; }
+          else {
+            // ask it again a few questions later
+            queue.splice(Math.min(i + 3, queue.length), 0, q);
+            extra = ok ? (ar ? 'سيعود مرة أخرى للتأكد.' : 'It will come back once more.') : (ar ? 'سيعود بعد قليل.' : 'It will come back shortly.');
+          }
+        }
         after.appendChild(el('div', { class: 'fb' }, [
           el('p', { class: 'v' + (ok ? ' ok' : ''), text: verdict }),
+          extra ? el('p', { class: 'rvnote', text: extra }) : null,
           el('p', { class: 'k', text: 'التعليل من الكراس' }),
           el('p', { class: 'e', text: q.e }),
           el('p', { class: 'ref', html: N.ICON.book }, [q.r])
         ]));
         var last = i === queue.length - 1;
-        var nextBtn = el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', onclick: function () { if (last) finish(); else { i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, [last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question')]);
-        nextBtn.insertAdjacentHTML('beforeend', N.ICON.fwd.replace('class="flip"', 'class="flip" width="18" height="18"'));
+        var nextBtn = fwd(el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', onclick: function () { if (last) finish(); else { i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, [last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question')]));
         after.appendChild(el('div', { class: 'qacts' }, [nextBtn]));
         counter();
-        topBox.querySelector('.bar i').style.width = ((queue.prior || 0) + i + 1) / (queue.topicTotal || queue.length) * 100 + '%';
+        if (!rv) topBox.querySelector('.bar i').style.width = ((queue.prior || 0) + i + 1) / (queue.topicTotal || queue.length) * 100 + '%';
         nextBtn.focus({ preventScroll: true });
       }
     }
@@ -174,15 +213,191 @@
       var n = right + wrong;
       var acts = [el('a', { class: 'btn pri big', href: 'course.html?c=' + slug, text: N.t('backCourse') })];
       if (mode === 'topic' && nextSec) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + nextSec.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + nextSec.title }));
-      if (wrongList.length) acts.push(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: ar ? 'راجع أخطائي' : 'Review my mistakes' }));
+      var kids;
+      if (rv) {
+        var left = rv.openAll - rv.mastered;
+        if (left > 0) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: ar ? 'جولة مراجعة أخرى (' + fmt(left) + ')' : 'Another review round (' + left + ')' }));
+        kids = [
+          el('p', { class: 'muted', style: 'margin:0', text: ar ? 'نتيجة جولة المراجعة' : 'Review round result' }),
+          el('div', { class: 'score', text: ar ? fmt(rv.mastered) + ' من ' + fmt(rv.total) : rv.mastered + ' of ' + rv.total }),
+          el('p', { style: 'margin:4px 0 0', text: ar ? 'أسئلة أتقنتها في هذه الجولة' : 'questions mastered this round' }),
+          el('p', { class: 'muted', style: 'margin:4px 0 0', text: left > 0 ? (ar ? 'بقي في قائمة المراجعة ' + nQ(left) + '.' : left + ' still on the review list.') : (ar ? 'قائمة المراجعة فارغة.' : 'The review list is empty.') })
+        ];
+      } else {
+        if (wrongList.length) acts.push(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: ar ? 'راجع أخطائي' : 'Review my mistakes' }));
+        kids = [
+          el('p', { class: 'muted', style: 'margin:0', text: ar ? 'نتيجتك في هذه الجولة' : 'Your result this round' }),
+          el('div', { class: 'score', text: pct(right / n * 100) }),
+          el('p', { style: 'margin:4px 0 0', text: ar ? fmt(right) + ' صحيحة من ' + fmt(n) : right + ' right out of ' + n })
+        ];
+      }
       acts.push(el('a', { class: 'btn big', href: 'progress.html?c=' + slug, text: N.t('progress') }));
-      stage.appendChild(el('section', { class: 'card summary', 'aria-live': 'polite' }, [
-        el('p', { class: 'muted', style: 'margin:0', text: ar ? 'نتيجتك في هذه الجولة' : 'Your result this round' }),
-        el('div', { class: 'score', text: pct(right / n * 100) }),
-        el('p', { style: 'margin:4px 0 0', text: ar ? fmt(right) + ' صحيحة من ' + fmt(n) : right + ' right out of ' + n }),
-        el('div', { class: 'acts' }, acts)
-      ]));
+      kids.push(el('div', { class: 'acts' }, acts));
+      stage.appendChild(el('section', { class: 'card summary', 'aria-live': 'polite' }, kids));
       N.localNote(stage);
+    }
+
+    /* ── exam simulation: no feedback until you hand in, one minute per question ── */
+    function exam() {
+      var KEYX = 'ndu.exam.' + slug, timer = null;
+      heading(ar ? 'محاكاة الاختبار' : 'Exam simulation', ar ? 'أسئلة من المقرر كله بمؤقت' : 'Timed questions from the whole course');
+      function loadX() { try { var x = JSON.parse(localStorage.getItem(KEYX) || 'null'); return x && x.end > Date.now() && x.ids && x.ids.every(function (id) { return qById[id]; }) ? x : null; } catch (e) { return null; } }
+      function saveX(x) { try { localStorage.setItem(KEYX, JSON.stringify(x)); } catch (e) { /* storage unavailable */ } }
+      function dropX() { try { localStorage.removeItem(KEYX); } catch (e) { /* ignore */ } }
+      function clock(ms) { var s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60); s = s % 60; return fmt(m) + ':' + fmt((s < 10 ? '0' : '') + s); }
+      function mins(n) { return ar ? (n === 1 ? 'دقيقة واحدة' : n === 2 ? 'دقيقتان' : fmt(n) + (n <= 10 ? ' دقائق' : ' دقيقة')) : n + (n === 1 ? ' minute' : ' minutes'); }
+      function answeredCount(x) { return Object.keys(x.ans).length; }
+
+      setup();
+
+      function setup() {
+        stage.innerHTML = '';
+        var saved = loadX();
+        var box = el('section', { class: 'card xsetup' });
+        if (saved) {
+          box.appendChild(el('div', { class: 'xresume' }, [
+            el('p', { text: ar ? 'عندك اختبار لم تسلّمه: أجبت عن ' + fmt(answeredCount(saved)) + ' من ' + fmt(saved.ids.length) + '، والوقت المتبقي ' + clock(saved.end - Date.now()) + '.' : 'You have an exam in progress: ' + answeredCount(saved) + ' of ' + saved.ids.length + ' answered, ' + clock(saved.end - Date.now()) + ' left.' }),
+            el('button', { type: 'button', class: 'btn pri', text: ar ? 'أكمل الاختبار' : 'Resume the exam', onclick: function () { run(saved); } })
+          ]));
+        }
+        box.appendChild(el('p', { class: 'xlead', text: ar ? 'أسئلة من فصول المقرر كلها بنسبة حجمها، بين اختيار من متعدد وصح وخطأ. لكل سؤال دقيقة، ولا تظهر الإجابات إلا بعد التسليم.' : 'Questions from every chapter in proportion to its size, multiple choice and true or false. One minute per question; answers appear only after you hand in.' }));
+        var sizes = [20, 40, 60], pickN = 40;
+        var fs = el('fieldset', { class: 'xsizes' }, [el('legend', { text: ar ? 'عدد الأسئلة' : 'Number of questions' })]);
+        sizes.forEach(function (n) {
+          var id = 'xs' + n;
+          var inp = el('input', { type: 'radio', name: 'xsize', id: id, value: String(n), onchange: function () { pickN = n; } });
+          if (n === pickN) inp.checked = true;
+          fs.appendChild(el('label', { for: id, class: 'xsize' }, [inp, el('b', { text: fmt(n) }), el('span', { text: ar ? 'سؤالاً · ' + mins(n) : 'questions · ' + mins(n) })]));
+        });
+        box.appendChild(fs);
+        box.appendChild(el('div', { class: 'acts' }, [fwd(el('button', { type: 'button', class: 'btn pri big', dir: ar ? 'rtl' : 'ltr', onclick: function () {
+          var ids = balanced(pickN).map(function (q) { return q.id; });
+          var x = { ids: ids, ans: {}, i: 0, start: Date.now(), end: Date.now() + ids.length * 60000 };
+          saveX(x); run(x);
+        } }, [ar ? (saved ? 'ابدأ اختباراً جديداً' : 'ابدأ الاختبار') : (saved ? 'Start a new exam' : 'Start the exam')]))]));
+        stage.appendChild(box);
+      }
+
+      function run(x) {
+        stage.innerHTML = '';
+        var bar = el('div', { class: 'card xbar' });
+        var qbox = el('section', { class: 'card qcard', dir: 'rtl', lang: 'ar' });
+        var nav = el('div', { class: 'xnav' });
+        var pal = el('div', { class: 'xpal', role: 'navigation', 'aria-label': ar ? 'أرقام الأسئلة' : 'Question numbers' });
+        var confirmBox = el('div', { class: 'xconfirm', hidden: true });
+        stage.appendChild(bar); stage.appendChild(qbox); stage.appendChild(nav); stage.appendChild(confirmBox); stage.appendChild(pal);
+        var tEl = el('span', { class: 'xt', role: 'timer' }), cEl = el('span', { class: 'xc' });
+        bar.appendChild(el('span', { class: 'xi', html: N.ICON.clock })); bar.appendChild(tEl); bar.appendChild(cEl);
+        bar.appendChild(el('button', { type: 'button', class: 'btn xend', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
+        function tick() {
+          var left = x.end - Date.now();
+          tEl.textContent = clock(left);
+          bar.classList.toggle('low', left < 5 * 60000);
+          if (left <= 0) submit(x, true);
+        }
+        tick(); timer = setInterval(tick, 1000);
+        function counts() { cEl.textContent = ar ? 'أجبت عن ' + fmt(answeredCount(x)) + ' من ' + fmt(x.ids.length) : answeredCount(x) + ' of ' + x.ids.length + ' answered'; }
+        function palette() {
+          pal.innerHTML = '';
+          x.ids.forEach(function (id, j) {
+            pal.appendChild(el('button', { type: 'button', class: 'xp' + (x.ans[j] != null ? ' done' : '') + (j === x.i ? ' cur' : ''), 'aria-label': (ar ? 'السؤال ' : 'Question ') + fmt(j + 1), 'aria-current': j === x.i ? 'true' : null, text: fmt(j + 1), onclick: function () { go(j); } }));
+          });
+        }
+        function go(j) { x.i = Math.max(0, Math.min(x.ids.length - 1, j)); saveX(x); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function draw() {
+          var q = qById[x.ids[x.i]], tf = q.t === 'tf', opts = tf ? ['صح', 'خطأ'] : q.o;
+          qbox.innerHTML = '';
+          qbox.appendChild(el('div', null, [
+            el('span', { class: 'qtype', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + (tf ? 'صح أم خطأ' : 'اختيار من متعدد') }),
+            el('span', { class: 'qtopic', text: secById[q.s].title })
+          ]));
+          qbox.appendChild(el('h2', { id: 'qtext', text: q.q }));
+          var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
+          opts.forEach(function (text, k) {
+            var on = x.ans[x.i] === k;
+            list.appendChild(el('li', null, [el('button', { type: 'button', class: 'opt' + (on ? ' sel' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () {
+              x.ans[x.i] = k; saveX(x); draw();
+            } }, [el('span', { class: 'lt', 'aria-hidden': 'true', text: LET[k] }), el('span', { class: 'tx', text: text })])]));
+          });
+          qbox.appendChild(list);
+          nav.innerHTML = '';
+          nav.appendChild(el('button', { type: 'button', class: 'btn', disabled: x.i === 0, text: ar ? 'السابق' : 'Previous', onclick: function () { go(x.i - 1); } }));
+          if (x.i < x.ids.length - 1) nav.appendChild(fwd(el('button', { type: 'button', class: 'btn pri', dir: ar ? 'rtl' : 'ltr', onclick: function () { go(x.i + 1); } }, [ar ? 'التالي' : 'Next'])));
+          else nav.appendChild(el('button', { type: 'button', class: 'btn pri', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
+          counts(); palette();
+        }
+        function askEnd() {
+          var miss = x.ids.length - answeredCount(x);
+          confirmBox.innerHTML = '';
+          confirmBox.hidden = false;
+          confirmBox.appendChild(el('p', { text: miss ? (ar ? 'بقي ' + nQ(miss) + ' بلا إجابة، وتُحسب خاطئة. تسلّم الآن؟' : miss + ' unanswered; they count as wrong. Hand in now?') : (ar ? 'أجبت عن كل الأسئلة. تسلّم الآن؟' : 'All questions answered. Hand in now?') }));
+          confirmBox.appendChild(el('div', { class: 'acts' }, [
+            el('button', { type: 'button', class: 'btn pri', text: ar ? 'نعم، سلّم' : 'Yes, hand in', onclick: function () { submit(x, false); } }),
+            el('button', { type: 'button', class: 'btn', text: ar ? 'ارجع للأسئلة' : 'Back to the questions', onclick: function () { confirmBox.hidden = true; } })
+          ]));
+          confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        draw();
+      }
+
+      function submit(x, timeUp) {
+        clearInterval(timer); dropX();
+        var total = x.ids.length, right = 0, byCh = {}, missed = [];
+        x.ids.forEach(function (id, j) {
+          var q = qById[id], k = x.ans[j], ok = k === rightIndex(q), ch = secById[q.s].ch;
+          byCh[ch] = byCh[ch] || { n: 0, r: 0 }; byCh[ch].n++;
+          if (ok) { right++; byCh[ch].r++; } else missed.push({ q: q, k: k });
+          if (k != null) N.record(slug, q.id, q.t === 'tf' ? String(k === 0) : String(k), ok); // answered questions count towards progress and review
+        });
+        var v = right / total * 100, used = Math.min(x.end, Date.now()) - x.start;
+        stage.innerHTML = '';
+        window.scrollTo({ top: 0 });
+        var g = grade(v);
+        var res = el('section', { class: 'card summary', 'aria-live': 'polite' }, [
+          el('p', { class: 'muted', style: 'margin:0', text: timeUp ? (ar ? 'انتهى الوقت وسُلّم الاختبار تلقائياً' : 'Time is up; the exam was handed in') : (ar ? 'نتيجة محاكاة الاختبار' : 'Exam simulation result') }),
+          el('div', { class: 'score', text: pct(v) }),
+          el('p', { style: 'margin:4px 0 0', text: ar ? fmt(right) + ' صحيحة من ' + fmt(total) + ' · يعادل «' + g + '» في سلّم التقديرات' : right + ' right out of ' + total + ' · equal to ' + g + ' on the grade scale' }),
+          el('p', { class: 'muted', style: 'margin:4px 0 0', text: ar ? 'استغرقت ' + clock(used) + ' من ' + mins(total) : 'Time used ' + clock(used) + ' of ' + mins(total) })
+        ]);
+        stage.appendChild(res);
+        var tb = el('table', { class: 'xch' }, [el('thead', null, [el('tr', null, [el('th', { text: ar ? 'الفصل' : 'Chapter' }), el('th', { class: 'n', text: ar ? 'الصحيحة' : 'Right' }), el('th', { class: 'n', text: ar ? 'النسبة' : 'Score' })])])]);
+        var tbody = el('tbody');
+        Object.keys(byCh).sort(function (a, b) { return a - b; }).forEach(function (ch) {
+          var c = byCh[ch];
+          tbody.appendChild(el('tr', { class: c.r / c.n < 0.8 ? 'weak' : null }, [el('td', { text: chTitle(ch) }), el('td', { class: 'n', text: fmt(c.r) + ' / ' + fmt(c.n) }), el('td', { class: 'n', text: pct(c.r / c.n * 100) })]));
+        });
+        tb.appendChild(tbody);
+        stage.appendChild(el('section', { class: 'card xresult' }, [el('h2', { class: 'h-font', text: ar ? 'حسب الفصول' : 'By chapter' }), el('div', { class: 'tblwrap' }, [tb])]));
+        if (missed.length) {
+          var ul = el('ol', { class: 'xmiss', dir: 'rtl', lang: 'ar' });
+          missed.forEach(function (m) {
+            var q = m.q, tf = q.t === 'tf', opts = tf ? ['صح', 'خطأ'] : q.o, ri = rightIndex(q);
+            ul.appendChild(el('li', null, [
+              el('p', { class: 'xq', text: q.q }),
+              el('p', { class: 'xa bad', text: m.k == null ? 'لم تُجب' : 'إجابتك: (' + LET[m.k] + ') ' + opts[m.k] }),
+              el('p', { class: 'xa good', text: 'الصحيحة: (' + LET[ri] + ') ' + opts[ri] }),
+              el('p', { class: 'xe', text: q.e }),
+              el('p', { class: 'ref', html: N.ICON.book }, [q.r])
+            ]));
+          });
+          stage.appendChild(el('section', { class: 'card xresult' }, [
+            el('h2', { class: 'h-font', text: ar ? 'راجع ما أخطأت فيه (' + fmt(missed.length) + ')' : 'Go over what you missed (' + missed.length + ')' }),
+            ul
+          ]));
+        }
+        stage.appendChild(el('div', { class: 'acts xacts' }, [
+          el('a', { class: 'btn pri big', href: 'quiz.html?c=' + slug + '&mode=exam', text: ar ? 'اختبار جديد' : 'New exam' }),
+          el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: ar ? 'مراجعة الأخطاء' : 'Mistakes review' }),
+          el('a', { class: 'btn big', href: 'course.html?c=' + slug, text: N.t('backCourse') })
+        ]));
+        N.localNote(stage);
+      }
+    }
+    // the same grade scale as the GPA calculator, for orientation only
+    function grade(v) {
+      var S = [[96, 'أ+', 'A+', 1], [93, 'أ', 'A', 1], [90, 'أ−', 'A−', 0], [86, 'ب+', 'B+', 1], [83, 'ب', 'B', 1], [80, 'ب−', 'B−', 0], [76, 'ج+', 'C+', 1], [73, 'ج', 'C', 1], [70, 'ج−', 'C−', 0], [65, 'د', 'D', 0]];
+      for (var j = 0; j < S.length; j++) if (S[j][3] ? v > S[j][0] : v >= S[j][0]) return ar ? S[j][1] : S[j][2];
+      return ar ? 'هـ' : 'F';
     }
 
     show();

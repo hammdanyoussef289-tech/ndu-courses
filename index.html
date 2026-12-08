@@ -34,6 +34,11 @@
     ? 'مواد مقررات ماجستير العلوم العسكرية في مكان واحد: ملخصات للتنزيل، وبنوك أسئلة تفاعلية يُحفظ فيها تقدّمك.'
     : 'Materials for the Master of Military Sciences courses in one place: summaries to download, and interactive question banks that save your progress.';
   document.getElementById('who').textContent = N.t('disclaimer');
+  // search every question bank from the home page
+  document.getElementById('lead').insertAdjacentElement('afterend', el('form', { class: 'sform', role: 'search', action: 'search.html', method: 'get' }, [
+    el('input', { type: 'search', name: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: ar ? 'ابحث في الأسئلة، مثل: مركز الثقل' : 'Search the questions, e.g. مركز الثقل', 'aria-label': N.t('search') }),
+    el('button', { type: 'submit', class: 'btn pri sgo', html: N.ICON.search }, [ar ? 'ابحث' : 'Search'])
+  ]));
   document.getElementById('loading').textContent = N.t('loading');
   var main = document.getElementById('main');
   N.localNote(main);
