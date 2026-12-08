@@ -709,3 +709,12 @@ html[lang=en] .mhead b{font-family:var(--body);font-weight:800;font-size:18px}
 .dline .dt{flex:1 1 auto;width:100%}
 @media (max-width:560px){.dline .dc{align-self:flex-start;margin-top:6px}}
 @media (min-width:561px){.dline .dc{margin-inline-start:4px}}
+.mgroup{margin-top:8px;border-top:1px solid var(--line-2)}
+.mgroup>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:10px;font-weight:800;font-size:15px;color:var(--deep)}
+.mgroup>summary::-webkit-details-marker{display:none}
+.mgroup>summary:hover{background:var(--soft)}
+.mgroup .mcount{padding:0 8px;border-radius:999px;background:var(--mint-soft);color:var(--teal-ink);font-size:12.5px;line-height:22px}
+.mgroup .mcar{margin-inline-start:auto;display:flex;color:var(--mut);transition:transform .2s}
+.mgroup .mcar svg{width:18px;height:18px}
+.mgroup[open] .mcar{transform:rotate(180deg)}
+.mgroup>.mlist{padding-bottom:6px}

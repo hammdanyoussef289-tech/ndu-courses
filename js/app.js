@@ -261,6 +261,16 @@
     var A = LANG === 'ar', cur = (active === 'course' || active === 'quiz') ? (qs('c') || 'od') : null;
     function link(href, icon, label, on) { return el('a', { href: href, class: 'mlink' + (on ? ' on' : ''), 'aria-current': on ? 'page' : null, html: icon || '' }, [el('span', { text: label })]); }
     var crs = el('div', { class: 'mlist' });
+    // a heading that opens and closes its list: tap once to show, again to hide
+    function group(label, list, open, count) {
+      var n = el('span', { class: 'mcount' });
+      var d = el('details', { class: 'mgroup', open: open || null }, [
+        el('summary', null, [el('span', { text: label }), count ? n : null, el('span', { class: 'mcar', html: ICON.caret })]),
+        list
+      ]);
+      if (count) new MutationObserver(function () { n.textContent = fmt(list.children.length); }).observe(list, { childList: true });
+      return d;
+    }
     var panel = el('div', { class: 'mpanel', id: 'ndu-menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('menu'), tabindex: '-1' }, [
       el('div', { class: 'mhead' }, [
         el('span', { class: 'names' }, [el('b', { text: t('site') }), el('span', { text: t('program') })]),
@@ -269,11 +279,12 @@
       el('nav', { class: 'mbody', 'aria-label': t('menu') }, [
         link('index.html', ICON.home, t('home'), active === 'home'),
         link('search.html', ICON.search, t('search'), active === 'search'),
-        el('p', { class: 'mlabel', text: A ? 'المقررات' : 'Courses' }), crs,
-        el('p', { class: 'mlabel', text: A ? 'الأدوات' : 'Tools' }),
-        link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
-        link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
-        link('progress.html', ICON.user, t('progress'), active === 'progress')
+        group(A ? 'المقررات' : 'Courses', crs, !!cur, true),
+        group(A ? 'الأدوات' : 'Tools', el('div', { class: 'mlist' }, [
+          link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
+          link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
+          link('progress.html', ICON.user, t('progress'), active === 'progress')
+        ]), true)
       ]),
       el('div', { class: 'mfoot' }, [
         el('button', { type: 'button', class: 'btn', lang: A ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(A ? 'en' : 'ar'); } }),
