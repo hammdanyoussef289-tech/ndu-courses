@@ -71,7 +71,7 @@
 
   /* ── new-file notice bar: reads data/notices.json, newest first; a closed notice stays closed on this device ── */
   (function () {
-    var TY = { summary: ['ملخص', 'Summary'], bank: ['بنك أسئلة', 'Question bank'], guide: ['دليل', 'Guide'], notes: ['مذكرة', 'Notes'], file: ['ملف', 'File'], past: ['أسئلة العام الماضي', "Last year's questions"], exam: ['موعد الاختبار', 'Exam date'] };
+    var TY = { summary: ['ملخص', 'Summary'], bank: ['بنك أسئلة', 'Question bank'], guide: ['دليل', 'Guide'], notes: ['مذكرة', 'Notes'], file: ['ملف', 'File'], past: ['أسئلة العام الماضي', "Last year's questions"], exam: ['موعد الاختبار', 'Exam date'], schedule: ['جدول الأسبوع', "This week's classes"] };
     var KEY = 'ndu.noticesClosed', closed = [];
     try { closed = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
     Promise.all([N.getJSON('data/notices.json?t=' + Date.now()), N.courses()]).then(function (r) {
@@ -82,7 +82,7 @@
         .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }); // newest date first; same date: the line added last first
       if (!list.length) return;
       var n = list[0], c = cs[n.course], ty = TY[n.type] || TY.file;
-      var cname = c ? (ar ? c.ar : c.en) : (n.course || '');
+      var cname = n.text ? (ar ? n.text.ar : n.text.en) : c ? (ar ? c.ar : c.en) : (n.course || '');
       var d = new Date(n.date + 'T12:00:00');
       var ds = d.toLocaleDateString(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'long' });
       var more = list.length - 1;
@@ -91,7 +91,7 @@
         el('div', { class: 'wrap nb-in' }, [
           el('a', { class: 'nb-a', href: n.file || (c ? 'course.html?c=' + c.slug : 'index.html') }, [
             el('span', { class: 'nb-new', text: ar ? 'جديد' : 'New' }),
-            el('span', { class: 'nb-t' }, [el('b', { text: ar ? ty[0] : ty[1] }), ' · ' + cname]),
+            el('span', { class: 'nb-t' }, [el('b', { text: ar ? ty[0] : ty[1] }), (cname ? ' · ' + cname : '')]),
             el('span', { class: 'nb-d', text: ds + (more ? (ar ? ' · و' + fmt(more) + ' غيره' : ' · and ' + more + ' more') : '') }),
             el('span', { class: 'nb-go', html: N.ICON.fwd })
           ]),
