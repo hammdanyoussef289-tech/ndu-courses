@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#0A4644">
 <title>مكتبة المقررات — ماجستير العلوم العسكرية</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208j">
+<link rel="stylesheet" href="css/site.css?v=20261208k">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208j"></script>
-<script src="js/plan.js?v=20261208j"></script>
+<script src="js/app.js?v=20261208k"></script>
+<script src="js/schedule.js?v=20261208k"></script>
+<script src="js/plan.js?v=20261208k"></script>
 </head>
 <body class="home">
 <header id="top"></header>
@@ -37,7 +38,7 @@
     done: function (d, t) { return 'أنجزت ' + fmt(d) + ' من ' + fmt(t); }, none: 'لم تبدأ بعد',
     coursesH: 'المقررات', coursesSub: 'مرتبة بفصول الخطة الأكاديمية (النسخة ٥)',
     toolsH: 'أدوات', gpa: ['حاسبة المعدل', 'معدلك التقديري بأوزان الخطة الأكاديمية.'], plan: ['الخطة والتقويم', 'الفصول والمواعيد والعدّ التنازلي.'],
-    srch: ['البحث الشامل', 'كلمة واحدة في كل الأسئلة والملفات.'], hb: ['دليل الدارس', 'التقويم والسلوك والمواظبة والإجازات باختصار.'], prog: ['تقدّمي', 'ما أنجزته في كل مقرر وما بقي.']
+    srch: ['البحث الشامل', 'كلمة واحدة في كل الأسئلة والملفات.'], wk: ['جدول الأسبوع', 'حصص كل يوم، والحصة الحالية والوقت المتبقي.'], hb: ['دليل الدارس', 'التقويم والسلوك والمواظبة والإجازات باختصار.'], prog: ['تقدّمي', 'ما أنجزته في كل مقرر وما بقي.']
   } : {
     eyebrow: 'Master of Military Sciences · Course 53', h1: 'Course Library',
     lead: 'Every course in one place: summaries and guides to download, interactive question banks that save your progress, and search across every word.',
@@ -48,7 +49,7 @@
     done: function (d, t) { return d + ' of ' + t + ' done'; }, none: 'Not started',
     coursesH: 'Courses', coursesSub: 'Ordered by the semesters of the academic plan (version 5)',
     toolsH: 'Tools', gpa: ['GPA calculator', 'Estimate your GPA with the plan weights.'], plan: ['Plan and calendar', 'Semesters, dates and countdowns.'],
-    srch: ['Search everything', 'One word across every question and file.'], hb: ['Student handbook', 'Assessment, conduct, attendance and leave in brief.'], prog: ['My progress', 'What you have done in each course.']
+    srch: ['Search everything', 'One word across every question and file.'], wk: ['This week\'s classes', 'Each day\'s classes, what is on now and how long is left.'], hb: ['Student handbook', 'Assessment, conduct, attendance and leave in brief.'], prog: ['My progress', 'What you have done in each course.']
   };
 
   /* ── hero: title, search, live numbers ── */
@@ -107,6 +108,9 @@
 
   var main = document.getElementById('main');
   document.getElementById('loading').textContent = N.t('loading');
+  var nowHost = el('div');
+  main.appendChild(nowHost);
+  if (window.NDUSched) window.NDUSched.nowCard(nowHost);
   var contHost = el('div');
   main.appendChild(contHost);
   N.localNote(main);
@@ -156,7 +160,7 @@
     main.appendChild(calHost);
     window.NDUPlan.band(calHost).catch(function () { calHost.remove(); });
     var tools = el('div', { class: 'tgrid' });
-    [[T.srch, 'search.html', N.ICON.search], [T.gpa, 'gpa.html', N.ICON.clock], [T.plan, 'plan.html', N.ICON.book], [T.hb, 'handbook.html', N.ICON.bank], [T.prog, 'progress.html', N.ICON.user]].forEach(function (t) {
+    [[T.srch, 'search.html', N.ICON.search], [T.wk, 'schedule.html', N.ICON.clock], [T.gpa, 'gpa.html', N.ICON.clock], [T.plan, 'plan.html', N.ICON.book], [T.hb, 'handbook.html', N.ICON.bank], [T.prog, 'progress.html', N.ICON.user]].forEach(function (t) {
       tools.appendChild(el('a', { class: 'card tcard', href: t[1] }, [el('span', { class: 'ic', html: t[2] }), el('span', null, [el('b', { text: t[0][0] }), el('span', { class: 'muted', text: t[0][1] })])]));
     });
     main.appendChild(el('section', { class: 'sec' }, [el('h2', { class: 'h-font', text: T.toolsH }), tools]));

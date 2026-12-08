@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>جدول الأسبوع — مكتبة المقررات</title>
+<meta name="description" content="جدول حصص الأسبوع الدراسي يوماً بيوم، مع الحصة الحالية والوقت المتبقي.">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css?v=20261208k">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js?v=20261208k"></script>
+<script src="js/schedule.js?v=20261208k"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main"><p class="loading" id="loading"></p></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar';
+  N.header('schedule');
+  document.title = ar ? 'جدول الأسبوع — مكتبة المقررات' : 'This week — Course Library';
+  var ph = document.getElementById('phero');
+  ph.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+    el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+    el('span', { 'aria-current': 'page', style: 'color:#fff', text: ar ? 'جدول الأسبوع' : 'This week' })
+  ]));
+  var pill = el('span', { class: 'pill-mint', text: '…' });
+  ph.appendChild(el('div', { class: 'eyebrow' }, [pill, el('span', { class: 'code', text: N.t('program') })]));
+  ph.appendChild(el('h1', { class: 'h-font', text: ar ? 'جدول الأسبوع' : 'This week\'s classes' }));
+  ph.appendChild(el('p', { class: 'lead', text: ar ? 'حصص كل يوم على خط زمني بلون لكل مقرر. يفتح على اليوم الحالي، والخط الأحمر يبيّن أين أنت الآن. اسحب يميناً أو يساراً للتنقل بين الأيام.' : 'Each day\'s classes on a timeline, one colour per course. It opens on today, and the red line shows where you are now. Swipe to move between days.' }));
+  var main = document.getElementById('main');
+  document.getElementById('loading').textContent = N.t('loading');
+  window.NDUSched.weekPage(main).then(function (S) {
+    document.getElementById('loading').remove();
+    pill.textContent = ar ? 'الفصل الأكاديمي ' + N.fmt(S.sem) + ' · الأسبوع ' + N.fmt(S.week) : 'Semester ' + S.sem + ' · week ' + S.week;
+  }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+})();
+</script>
+</body>
+</html>

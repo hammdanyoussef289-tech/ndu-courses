@@ -281,6 +281,7 @@
         link('search.html', ICON.search, t('search'), active === 'search'),
         group(A ? 'المقررات' : 'Courses', crs, !!cur, true),
         group(A ? 'الأدوات' : 'Tools', el('div', { class: 'mlist' }, [
+          link('schedule.html', ICON.clock, A ? 'جدول الأسبوع' : 'This week\'s classes', active === 'schedule'),
           link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
           link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
           link('handbook.html', ICON.book, A ? 'دليل الدارس' : 'Student handbook', active === 'handbook'),
