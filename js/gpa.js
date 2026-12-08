@@ -541,15 +541,26 @@
       var box = $('proj');
       box.hidden = !R; if (!R) return;
       clear(box);
-      var e = el0, nf = function (x) { return fmt((Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '')); };
-      var remN = COURSES.length - R.n, need = R.remH ? (GOAL * TOTAL - R.mid * R.H) / R.remH : null;
-      var needLo = R.remH ? (GOAL * TOTAL - R.hi * R.H) / R.remH : null, needHi = R.remH ? (GOAL * TOTAL - R.lo * R.H) / R.remH : null;
-      var best = (R.mid * R.H + 100 * R.remH) / TOTAL, gap = R.mid - GOAL;
-      var st = !R.remH ? (R.mid >= GOAL ? 'ok' : 'no') : need <= Math.min(R.mid, GOAL) ? 'ok' : need <= 100 ? 'up' : 'no';
+      // Figures follow the plan's scale, which runs to two decimals (89.99 is still B+):
+      // the GPA is shown rounded to 2 decimals, the same value its letter comes from,
+      // and what you need is rounded UP, so reaching the figure shown is always enough.
+      var e = el0, nf = num, up = function (x) { return Math.ceil(x * 100 - 1e-6) / 100; };
+      var dn = function (x) { return Math.floor(x * 100 + 1e-6) / 100; };
+      var mR = r2(R.mid);
+      var remN = COURSES.length - R.n, need = R.remH ? up((GOAL * TOTAL - R.mid * R.H) / R.remH) : null;
+      var needLo = R.remH ? dn((GOAL * TOTAL - R.hi * R.H) / R.remH) : null, needHi = R.remH ? up((GOAL * TOTAL - R.lo * R.H) / R.remH) : null;
+      var best = r2((R.mid * R.H + 100 * R.remH) / TOTAL), gap = r2(mR - GOAL);
+      var st = !R.remH ? (mR >= GOAL ? 'ok' : 'no') : need <= mR ? 'ok' : need <= 100 ? 'up' : 'no';
+      // the lowest letter whose every mark reaches the need: results come out as letters,
+      // so only this letter guarantees it (B+ can be 86.01; it reaches 89.87 only at 89.87-89.99)
+      function safeGrade(x) {
+        for (var i = GRADES.length - 1; i >= 0; i--) { var g = GRADES[i]; if ((g.ex ? g.lo + 0.01 : g.lo) >= x - 1e-9) return g; }
+        return null;
+      }
       var verdict = ar
         ? { ok: 'على المسار نحو الامتياز', up: 'الامتياز ممكن، ويحتاج رفع مستواك', no: R.remH ? 'الامتياز لم يعد ممكناً حسابياً' : 'دون الامتياز' }[st]
         : { ok: 'On track for excellent', up: 'Excellent is within reach if you raise your level', no: R.remH ? 'Excellent is no longer reachable' : 'Below excellent' }[st];
-      if (!R.remH && R.mid >= GOAL) verdict = ar ? 'معدلك النهائي ممتاز' : 'Your final GPA is excellent';
+      if (!R.remH && mR >= GOAL) verdict = ar ? 'معدلك النهائي ممتاز' : 'Your final GPA is excellent';
       box.className = 'card proj ' + st;
       box.appendChild(e('div', { class: 'proj-h' }, [
         e('h3', { class: 'h-font', text: ar ? 'نحو الامتياز (٩٠ من ١٠٠)' : 'Towards excellent (90 of 100)' }),
@@ -567,14 +578,29 @@
       box.appendChild(e('div', { class: 'proj-ax', 'aria-hidden': 'true' }, [e('span', { text: fmt(70) }), e('span', { text: fmt(80) }), e('span', { text: fmt(90) }), e('span', { text: fmt(100) })]));
       var ul = e('ul', { class: 'proj-l' });
       function li(k, v) { ul.appendChild(e('li', null, [e('span', { class: 'pk', text: k }), e('b', null, v)])); }
-      li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(R.mid) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap >= 0 ? (ar ? 'أعلى من ٩٠ بـ ' : 'above 90 by ') + nf(gap) : (ar ? 'أقل من ٩٠ بـ ' : 'below 90 by ') + nf(-gap) })]);
+      li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(mR) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap === 0 ? (ar ? '٩٠ بالضبط' : 'exactly 90') : gap > 0 ? (ar ? 'أعلى من ٩٠ بـ ' : 'above 90 by ') + nf(gap) : (ar ? 'أقل من ٩٠ بـ ' : 'below 90 by ') + nf(-gap) })]);
       if (R.remH) {
-        var ng = classify(Math.max(0, need));
+        var hrs = ar ? (remN === 1 ? ' في المقرر الباقي (' : remN === 2 ? ' في المقررين الباقيين (' : ' في ' + fmt(remN) + (remN > 10 ? ' مقرراً باقياً (' : ' مقررات باقية (')) + fmt(R.remH) + ' ساعة)' : ' over the ' + remN + ' remaining courses (' + R.remH + ' hours)';
         li(ar ? 'المطلوب في الباقي' : 'Needed in the rest',
-          need > 100 ? [ar ? 'أكثر من ١٠٠، أي غير ممكن' : 'more than 100: not possible']
-          : [(ar ? 'متوسط ' : 'an average of ') + nf(Math.max(0, need)) + (need > 0 ? ' (' + L(ng) + ')' : '') + (ar ? ' في ' + fmt(remN) + ' مقررات باقية (' + fmt(R.remH) + ' ساعة)' : ' over the ' + remN + ' remaining courses (' + R.remH + ' hours)')]);
+          need > 100 ? [ar ? 'متوسط ' + nf(need) + '، أي أكثر من ١٠٠، فهو غير ممكن' : 'an average of ' + nf(need) + ': more than 100, not possible']
+          : need <= 0 ? [ar ? 'لا شيء: معدلك فوق ٩٠ حتى لو كانت الدرجة صفراً في الباقي' : 'nothing: you stay above 90 whatever comes']
+          : [(ar ? 'متوسط ' : 'an average of ') + nf(need) + (ar ? ' من ١٠٠' : ' of 100') + hrs]);
+        var sg = need > 0 && need <= 100 ? safeGrade(need) : null;
+        if (sg) {
+          var ng = classify(need), sLo = sg.ex ? sg.lo + 0.01 : sg.lo;
+          var txt = ar
+            ? L(sg) + ' (' + nf(sLo) + ' فأعلى) في كل مقرر يضمنه'
+            : L(sg) + ' (' + nf(sLo) + ' or more) in every course guarantees it';
+          if (ng.k !== sg.k) {
+            var close = sLo - need <= 0.5;
+            txt += close
+              ? (ar ? '. المطلوب قريب من ' + nf(sLo) + ' في كل مقرر، فلا يكفي ' + L(ng) + ' إلا بأعلى درجاته، من ' + nf(need) + ' إلى ' + nf(ng.hi) : '. You need close to ' + nf(sLo) + ' in each course: ' + L(ng) + ' is enough only at its very top (' + nf(need) + '–' + nf(ng.hi) + ')')
+              : (ar ? '، ويكفي ' + L(ng) + ' إن كانت درجاته ' + nf(need) + ' فأعلى' : '; ' + L(ng) + ' is enough only with marks of ' + nf(need) + ' or more');
+          }
+          li(ar ? 'بالتقدير' : 'As a letter', [txt]);
+        }
         if (!R.exactAll && needHi - needLo > 0.05 && need <= 100) li(ar ? 'بحسب درجاتك الفعلية' : 'Depending on your exact marks', [(ar ? 'بين ' : 'between ') + nf(Math.max(0, needLo)) + (ar ? ' و' : ' and ') + nf(Math.min(100, needHi))]);
-        li(ar ? 'إن حافظت على مستواك' : 'If you keep your level', [(ar ? 'تتخرج بمعدل ' : 'you graduate with ') + nf(R.mid) + ' (' + D(R.gMid) + ')']);
+        li(ar ? 'إن حافظت على مستواك' : 'If you keep your level', [(ar ? 'تتخرج بمعدل ' : 'you graduate with ') + nf(mR) + ' (' + L(R.gMid) + ' ' + D(R.gMid) + ')']);
         li(ar ? 'أعلى ما يمكن' : 'Best possible', [nf(best) + (ar ? ' إن حصلت على ١٠٠ في كل ما بقي' : ' with 100 in everything left')]);
       } else {
         li(ar ? 'النتيجة' : 'Result', [ar ? 'كل المقررات مُدخلة، وهذا معدلك النهائي' : 'Every course is in: this is your final GPA']);
