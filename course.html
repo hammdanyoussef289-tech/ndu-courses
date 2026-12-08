@@ -215,7 +215,7 @@
     var pc = P && P.courses.filter(function (x) { return x.id === CUR.id; })[0];
     // an Arabic comma here: a middle dot after a digit reads like a zero
     if (pc && pc.w && pc.date) facts.push(Pl.weeks(pc.w[0], pc.w[1]) + (ar ? '، ' : ' · ') + (Pl.idx(pc.date) <= Pl.today() ? Pl.W.started : Pl.W.starts)(Pl.fdate(Pl.idx(pc.date), 'long')));
-    facts.push(ar ? BW.ar + ' ' + CUR.code + ' قراءة أساسية' : cap(BW.en) + ' ' + CUR.code + ' is the core reading');
+    facts.push(ar ? BW.ar + ' ' + CUR.code + ' قراءة أساسية' : cap(BW.en) + ' ' + CUR.code + (/s$/.test(BW.en) ? ' are' : ' is') + ' the core reading');
     var left = el('article', { class: 'card about-main' }, [
       el('h3', { class: 'h-font', text: ar ? 'نبذة' : 'Overview' }),
       el('p', { class: 'about-p', text: L(I.about) }),

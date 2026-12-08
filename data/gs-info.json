@@ -1,0 +1,276 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر الدراسات العامة للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وكراسات المقرر الأربعة (MMS-GS-715-1 إلى ٤، طبعات محرم ١٤٤٨هـ).",
+  "en": "General Studies course guidelines for the academic year 1448 AH (2026–2027), and the four course booklets (MMS-GS-715-1 to 4, Muharram 1448 AH editions)."
+ },
+ "about": {
+  "ar": "الدراسات العامة أحد المقررات الرئيسة في برنامج ماجستير العلوم العسكرية، وغرضه تأهيل الدارسين للقيادة في المستوى العملياتي ضمن بيئة العمل المشترك، بإكسابهم المعارف والفهم في أربعة علوم يحتاجها القائد: الإدارة العامة (مفهومها ونشأتها ومدارسها ومراحل العملية الإدارية)، والاقتصاد (مبادئ التحليل الاقتصادي، والعرض والطلب، والاقتصاد الكلي، والبنوك المركزية، والبطالة والتضخم، والتجارة الدولية)، والقانون الدولي الإنساني (خصائصه وقواعد الاشتباك وأحكام الحرب والحياد)، والإعلام العسكري (خصائصه ووظائفه سلماً وحرباً، والتعامل مع وسائل الإعلام، والسردية الإعلامية). ولكل وحدة كراس مستقل يقرؤه الدارس بعناية استعداداً للاختبار التحريري.",
+  "en": "General Studies is one of the core courses of the Master of Military Sciences programme. It prepares you to lead at the operational level in a joint environment through knowledge and understanding of four fields a commander needs: public administration (its concept, origins, schools and the stages of the administrative process), economics (economic analysis, supply and demand, macroeconomics, central banks, unemployment and inflation, international trade), international humanitarian law (its features, rules of engagement, and the rules of war and neutrality), and military media (its features and functions in peace and war, dealing with the media, and the media narrative). Each unit has its own booklet, which you read carefully to prepare for the written exam. The materials are in Arabic."
+ },
+ "assessment": [
+  {
+   "k": "u1",
+   "pct": 25,
+   "ar": "الوحدة الأولى: الإدارة العامة",
+   "en": "Unit 1: Public Administration",
+   "note": {
+    "ar": "مدخل لدراسة الإدارة ومراحل العملية الإدارية من التخطيط إلى الرقابة.",
+    "en": "The introduction to administration and the stages of the administrative process, from planning to control."
+   }
+  },
+  {
+   "k": "u2",
+   "pct": 25,
+   "ar": "الوحدة الثانية: الاقتصاد",
+   "en": "Unit 2: Economics",
+   "note": {
+    "ar": "من مبادئ التحليل الاقتصادي إلى البطالة والتضخم والتجارة الدولية.",
+    "en": "From the principles of economic analysis to unemployment, inflation and international trade."
+   }
+  },
+  {
+   "k": "u3",
+   "pct": 25,
+   "ar": "الوحدة الثالثة: القانون الدولي الإنساني",
+   "en": "Unit 3: International Humanitarian Law",
+   "note": {
+    "ar": "مفهوم القانون الدولي الإنساني وخصائصه، وأحكام الحرب العامة والبرية والبحرية والجوية، وأحكام الحياد.",
+    "en": "The concept and features of IHL, the general rules of war, land, naval and air warfare, and neutrality."
+   }
+  },
+  {
+   "k": "u4",
+   "pct": 25,
+   "ar": "الوحدة الرابعة: الإعلام العسكري",
+   "en": "Unit 4: Military Media",
+   "note": {
+    "ar": "الإعلام، والإعلام العسكري سلماً وحرباً، والتعامل مع وسائل الإعلام، والسردية الإعلامية.",
+    "en": "Media, military media in peace and war, dealing with the media, and the media narrative."
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "المقرر كله محاضرات: ٤٥ ساعة فعلية تعادل ٣ ساعات أكاديمية، في الفصل الأكاديمي الأول. دروسها وساعاتها في الجدول أدناه.",
+    "en": "The whole course is taught as lectures: 45 actual hours, which count as 3 academic hours, in Semester 1. The table below lists the lessons and their hours."
+   }
+  },
+  {
+   "ar": "الاختبار التحريري وحده",
+   "en": "One written exam",
+   "d": {
+    "ar": "التقييم كله (١٠٠٪) باختبار تحريري في محتوى الوحدات الأربع، لكل وحدة ٢٥٪. لا ورقة عمل ولا نقاش مقيّم.",
+    "en": "All of the grade (100%) comes from one written exam on the four units, 25% each. There is no graded paper or discussion."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الدروس",
+  "en": "Lessons"
+ },
+ "unitsTitle": {
+  "ar": "دروس المقرر وساعاتها",
+  "en": "Course lessons and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر، ومجموعها ٤٥ ساعة فعلية: الوحدة الأولى ١٠، والثانية ١٢، والثالثة ١٢، والرابعة ١١.",
+  "en": "Hours from Table 1 of the course guidelines; 45 actual hours in total: Unit 1 10, Unit 2 12, Unit 3 12 and Unit 4 11."
+ },
+ "units": [
+  {
+   "n": "1",
+   "ar": "الوحدة الأولى (الإدارة العامة): مدخل لدراسة الإدارة",
+   "en": "Unit 1 (Public Administration): Introduction to the study of administration",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "2",
+   "ar": "الوحدة الأولى (الإدارة العامة): الإدارة في الإسلام",
+   "en": "Unit 1 (Public Administration): Administration in Islam",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "3",
+   "ar": "الوحدة الأولى (الإدارة العامة): مراحل العملية الإدارية",
+   "en": "Unit 1 (Public Administration): Stages of the administrative process",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "4",
+   "ar": "الوحدة الأولى (الإدارة العامة): التخطيط واتخاذ القرارات",
+   "en": "Unit 1 (Public Administration): Planning and decision-making",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "5",
+   "ar": "الوحدة الأولى (الإدارة العامة): التنظيم والقيادة",
+   "en": "Unit 1 (Public Administration): Organising and leading",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": "6",
+   "ar": "الوحدة الأولى (الإدارة العامة): التوجيه والرقابة",
+   "en": "Unit 1 (Public Administration): Directing and control",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": "7",
+   "ar": "الوحدة الثانية (الاقتصاد): مبادئ التحليل الاقتصادي",
+   "en": "Unit 2 (Economics): Principles of economic analysis",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "8",
+   "ar": "الوحدة الثانية (الاقتصاد): نظريات العرض والطلب",
+   "en": "Unit 2 (Economics): Theories of supply and demand",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "9",
+   "ar": "الوحدة الثانية (الاقتصاد): الاقتصاد الكلي (التجميعي)",
+   "en": "Unit 2 (Economics): Macroeconomics",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "10",
+   "ar": "الوحدة الثانية (الاقتصاد): البنوك المركزية",
+   "en": "Unit 2 (Economics): Central banks",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "11",
+   "ar": "الوحدة الثانية (الاقتصاد): التضخم",
+   "en": "Unit 2 (Economics): Inflation",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": "12",
+   "ar": "الوحدة الثانية (الاقتصاد): البطالة",
+   "en": "Unit 2 (Economics): Unemployment",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": "13",
+   "ar": "الوحدة الثانية (الاقتصاد): التجارة الدولية",
+   "en": "Unit 2 (Economics): International trade",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "14",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): مفاهيم عامة",
+   "en": "Unit 3 (International Humanitarian Law): General concepts",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "15",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): الأحكام العامة للحرب",
+   "en": "Unit 3 (International Humanitarian Law): General rules of war",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "16",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): أحكام الحرب البرية",
+   "en": "Unit 3 (International Humanitarian Law): Rules of land warfare",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "17",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): أحكام الحرب البحرية",
+   "en": "Unit 3 (International Humanitarian Law): Rules of naval warfare",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "18",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): أحكام الحرب الجوية",
+   "en": "Unit 3 (International Humanitarian Law): Rules of air warfare",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "19",
+   "ar": "الوحدة الثالثة (القانون الدولي الإنساني): أحكام الحياد الحربي",
+   "en": "Unit 3 (International Humanitarian Law): Rules of wartime neutrality",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "20",
+   "ar": "الوحدة الرابعة (الإعلام العسكري): الإعلام",
+   "en": "Unit 4 (Military Media): Media",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "21",
+   "ar": "الوحدة الرابعة (الإعلام العسكري): الإعلام العسكري: مفاهيمه وأسسه",
+   "en": "Unit 4 (Military Media): Military media: concepts and foundations",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "22",
+   "ar": "الوحدة الرابعة (الإعلام العسكري): الإعلام العسكري سلماً وحرباً",
+   "en": "Unit 4 (Military Media): Military media in peace and war",
+   "h": {
+    "lec": 3
+   }
+  },
+  {
+   "n": "23",
+   "ar": "الوحدة الرابعة (الإعلام العسكري): التعامل مع وسائل الإعلام",
+   "en": "Unit 4 (Military Media): Dealing with the media",
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": "24",
+   "ar": "الوحدة الرابعة (الإعلام العسكري): السردية الإعلامية",
+   "en": "Unit 4 (Military Media): The media narrative",
+   "h": {
+    "lec": 2
+   }
+  }
+ ]
+}

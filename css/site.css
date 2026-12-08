@@ -398,8 +398,8 @@ html[lang=en] .about h3{font-size:17px}
 .methods span{font-size:14px;color:var(--mut)}
 .astack{display:flex;gap:3px;height:40px;border-radius:10px;overflow:hidden;margin:4px 0 14px}
 .astack .as{display:flex;align-items:center;justify-content:center;min-width:44px;color:#fff;font-size:15px}
-.as0{background:var(--deep)}.as1{background:var(--teal)}.as2{background:#C9A85B}
-.astack .as2{color:#2B1D00}
+.as0{background:var(--deep)}.as1{background:var(--teal)}.as2{background:#C9A85B}.as3{background:var(--leaf)}
+.astack .as2{color:#2B1D00}.astack .as3{color:#0D1F2D}
 .alist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .alist li{padding-top:12px;border-top:1px solid var(--line-2)}
 .alist li:first-child{padding-top:0;border-top:0}

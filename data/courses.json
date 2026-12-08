@@ -213,8 +213,8 @@
    "slug": "gs",
    "code": "MMS-GS-715",
    "book": {
-    "ar": "أربعة كراسات: الإدارة العامة، والإعلام العسكري، والاقتصاد، والقانون الدولي الإنساني — طبعات محرم ١٤٤٨هـ",
-    "en": "Four booklets: Public Administration, Military Media, Economics and International Humanitarian Law, Muharram 1448 AH editions"
+    "ar": "أربعة كراسات: الإدارة العامة، والاقتصاد، والقانون الدولي الإنساني، والإعلام العسكري — طبعات محرم ١٤٤٨هـ",
+    "en": "Four booklets: Public Administration, Economics, International Humanitarian Law and Military Media, Muharram 1448 AH editions"
    },
    "bookWord": {
     "ar": "الكراسات",
@@ -226,48 +226,48 @@
     "en": "e.g. التضخم (inflation)"
    },
    "bankNote": {
-    "ar": "الفصول مرتبة على كراسات المقرر الأربعة: الإدارة العامة (MMS-GS-715-1)، والإعلام العسكري (-2)، والاقتصاد (-3)، والقانون الدولي الإنساني (-4). وفي البنك نوعان من الأسئلة: صح وخطأ، واختيار من متعدد.",
-    "en": "The chapters follow the course’s four booklets: Public Administration (MMS-GS-715-1), Military Media (-2), Economics (-3) and International Humanitarian Law (-4). The bank has true/false and multiple-choice questions."
+    "ar": "الفصول مرتبة على وحدات المقرر الأربع وكراساتها: الإدارة العامة، ثم الاقتصاد، ثم القانون الدولي الإنساني، ثم الإعلام العسكري. وفي البنك نوعان من الأسئلة: صح وخطأ، واختيار من متعدد.",
+    "en": "The chapters follow the course’s four units and their booklets: Public Administration, then Economics, then International Humanitarian Law, then Military Media. The bank has true/false and multiple-choice questions."
    },
    "chaptersEn": {
     "1": "Introduction to the study of administration",
     "2": "Stages of the administrative process",
-    "3": "Media",
-    "4": "Military media: concepts and foundations",
-    "5": "Military media in peace and war",
-    "6": "Principles of economic analysis",
-    "7": "Theories of supply and demand",
-    "8": "Macroeconomics",
-    "9": "Central banks",
-    "10": "Unemployment",
-    "11": "Inflation",
-    "12": "International trade",
-    "13": "General concepts",
-    "14": "General rules of war",
-    "15": "Rules of land warfare",
-    "16": "Rules of naval warfare",
-    "17": "Rules of air warfare",
-    "18": "Rules of wartime neutrality"
+    "3": "Principles of economic analysis",
+    "4": "Theories of supply and demand",
+    "5": "Macroeconomics",
+    "6": "Central banks",
+    "7": "Unemployment",
+    "8": "Inflation",
+    "9": "International trade",
+    "10": "General concepts",
+    "11": "General rules of war",
+    "12": "Rules of land warfare",
+    "13": "Rules of naval warfare",
+    "14": "Rules of air warfare",
+    "15": "Rules of wartime neutrality",
+    "16": "Media",
+    "17": "Military media: concepts and foundations",
+    "18": "Military media in peace and war"
    },
    "chLabelEn": {
     "1": "Public Admin., Ch. 1",
     "2": "Public Admin., Ch. 2",
-    "3": "Military Media, Ch. 1",
-    "4": "Military Media, Ch. 2",
-    "5": "Military Media, Ch. 3",
-    "6": "Economics, Ch. 1",
-    "7": "Economics, Ch. 2",
-    "8": "Economics, Ch. 3",
-    "9": "Economics, Ch. 4",
-    "10": "Economics, Ch. 5",
-    "11": "Economics, Ch. 6",
-    "12": "Economics, Ch. 7",
-    "13": "IHL, Ch. 1",
-    "14": "IHL, Ch. 2",
-    "15": "IHL, Ch. 3",
-    "16": "IHL, Ch. 4",
-    "17": "IHL, Ch. 5",
-    "18": "IHL, Ch. 6"
+    "3": "Economics, Ch. 1",
+    "4": "Economics, Ch. 2",
+    "5": "Economics, Ch. 3",
+    "6": "Economics, Ch. 4",
+    "7": "Economics, Ch. 5",
+    "8": "Economics, Ch. 6",
+    "9": "Economics, Ch. 7",
+    "10": "IHL, Ch. 1",
+    "11": "IHL, Ch. 2",
+    "12": "IHL, Ch. 3",
+    "13": "IHL, Ch. 4",
+    "14": "IHL, Ch. 5",
+    "15": "IHL, Ch. 6",
+    "16": "Military Media, Ch. 1",
+    "17": "Military Media, Ch. 2",
+    "18": "Military Media, Ch. 3"
    },
    "files": [
     {
@@ -280,18 +280,6 @@
      "thumb": "assets/img/gs-thumb-summary-public-admin.webp",
      "pages": 19,
      "mb": 1.5,
-     "shape": "portrait"
-    },
-    {
-     "key": "sum-mm",
-     "ar": "دليل مراجعة الإعلام العسكري",
-     "en": "Military Media: review guide",
-     "dar": "كراس «الإعلام العسكري» فصلاً وفقرة: الإعلام، ومفاهيم الإعلام العسكري وأسسه، والإعلام العسكري سلماً وحرباً.",
-     "den": "The Military Media booklet chapter by chapter and paragraph by paragraph: media, the concepts and foundations of military media, and military media in peace and war.",
-     "href": "files/gs/summary-military-media.pdf",
-     "thumb": "assets/img/gs-thumb-summary-military-media.webp",
-     "pages": 16,
-     "mb": 1.6,
      "shape": "portrait"
     },
     {
@@ -319,6 +307,18 @@
      "shape": "portrait"
     },
     {
+     "key": "sum-mm",
+     "ar": "دليل مراجعة الإعلام العسكري",
+     "en": "Military Media: review guide",
+     "dar": "كراس «الإعلام العسكري» فصلاً وفقرة: الإعلام، ومفاهيم الإعلام العسكري وأسسه، والإعلام العسكري سلماً وحرباً.",
+     "den": "The Military Media booklet chapter by chapter and paragraph by paragraph: media, the concepts and foundations of military media, and military media in peace and war.",
+     "href": "files/gs/summary-military-media.pdf",
+     "thumb": "assets/img/gs-thumb-summary-military-media.webp",
+     "pages": 16,
+     "mb": 1.6,
+     "shape": "portrait"
+    },
+    {
      "key": "ess-pa",
      "ar": "عصارة الإدارة العامة",
      "en": "Public Administration: each chapter in brief",
@@ -328,18 +328,6 @@
      "thumb": "assets/img/gs-thumb-essence-public-admin.webp",
      "pages": 5,
      "mb": 0.5,
-     "shape": "landscape"
-    },
-    {
-     "key": "ess-mm",
-     "ar": "عصارة الإعلام العسكري",
-     "en": "Military Media: each chapter in brief",
-     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «الإعلام العسكري».",
-     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of Military Media.",
-     "href": "files/gs/essence-military-media.pdf",
-     "thumb": "assets/img/gs-thumb-essence-military-media.webp",
-     "pages": 5,
-     "mb": 0.48,
      "shape": "landscape"
     },
     {
@@ -365,8 +353,33 @@
      "pages": 8,
      "mb": 0.71,
      "shape": "landscape"
+    },
+    {
+     "key": "ess-mm",
+     "ar": "عصارة الإعلام العسكري",
+     "en": "Military Media: each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «الإعلام العسكري».",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of Military Media.",
+     "href": "files/gs/essence-military-media.pdf",
+     "thumb": "assets/img/gs-thumb-essence-military-media.webp",
+     "pages": 5,
+     "mb": 0.48,
+     "shape": "landscape"
+    },
+    {
+     "key": "guidelines",
+     "ar": "توجيهات المقرر",
+     "en": "Course guidelines",
+     "dar": "أهداف المقرر ومخرجاته وتنظيمه في أربع وحدات، وتوجيهات كل درس، وطريقة التقييم.",
+     "den": "The course objectives, learning outcomes, organisation in four units, guidance for each lesson, and how you are assessed.",
+     "href": "files/gs/course-guidelines.pdf",
+     "thumb": "assets/img/gs-thumb-course-guidelines.webp",
+     "pages": 45,
+     "mb": 0.64,
+     "shape": "portrait"
     }
-   ]
+   ],
+   "info": "data/gs-info.json"
   },
   {
    "id": "c06",
