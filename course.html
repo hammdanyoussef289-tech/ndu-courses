@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261208c">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js"></script>
-<script src="js/plan.js"></script>
+<script src="js/app.js?v=20261208c"></script>
+<script src="js/plan.js?v=20261208c"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -241,27 +241,50 @@
     });
     return files;
   }
-  // submission dates as a timeline: done, next (with a countdown), later
+  // submission dates: the next one as a large countdown, a track of all eight, then a vertical timeline
   function deadlines(I) {
-    var Pl = window.NDUPlan, L = function (o) { return ar ? o.ar : o.en; }, t = Pl.today(), nextSet = false;
+    var Pl = window.NDUPlan, L = function (o) { return ar ? o.ar : o.en; }, t = Pl.today();
+    var D = I.deadlines.map(function (d) { var i = Pl.idx(d.date); return { d: d, i: i, n: i - t }; });
+    var done = D.filter(function (x) { return x.n < 0; }).length, nx = D[done];
+    var hero = null;
+    if (nx) {
+      var big = nx.n === 0 ? (ar ? 'اليوم' : 'Today') : nx.n === 1 ? (ar ? 'غداً' : 'Tomorrow') : fmt(nx.n);
+      var unit = nx.n > 1 ? (ar ? (nx.n <= 10 ? 'أيام' : 'يوماً') : 'days') : '';
+      hero = el('div', { class: 'dhero' + (nx.n <= 3 ? ' hot' : '') }, [
+        el('div', { class: 'dcount' }, [el('b', { text: big }), unit ? el('span', { text: unit }) : null]),
+        el('div', { class: 'dwhat' }, [
+          el('span', { class: 'l', text: nx.n === 0 ? (ar ? 'موعد اليوم' : 'Due today') : (ar ? 'الموعد القادم' : 'Next deadline') }),
+          el('b', { text: L(nx.d) }),
+          el('span', { class: 'd', text: Pl.fdate(nx.i, 'long') + (ar ? '، ' : ' · ') + Pl.fhijri(nx.d.dateH) })
+        ])
+      ]);
+    }
+    // a track: one step per deadline, filled up to today
+    var track = el('ol', { class: 'dtrack', 'aria-hidden': 'true' }, D.map(function (x, k) {
+      return el('li', { class: k < done ? 'ok' : k === done ? 'now' : '' }, [el('i'), el('span', { text: fmt(k + 1) })]);
+    }));
     var ol = el('ol', { class: 'dline' });
-    I.deadlines.forEach(function (d) {
-      var i = Pl.idx(d.date), n = i - t, cls = n < 0 ? 'past' : (!nextSet ? 'dnext' : '');
-      if (cls === 'dnext') nextSet = true;
+    D.forEach(function (x, k) {
+      var cls = k < done ? 'past' : k === done ? 'dnext' : '';
       ol.appendChild(el('li', { class: cls }, [
-        el('span', { class: 'dn', text: n < 0 ? '✓' : fmt(d.n) }),
+        el('span', { class: 'dn', text: k < done ? '✓' : fmt(x.d.n) }),
         el('div', { class: 'dt' }, [
-          el('b', { text: L(d) }),
-          el('span', { class: 'dd', text: Pl.fdate(i, 'long') + (ar ? '، ' : ' · ') + Pl.fhijri(d.dateH) }),
-          el('span', { class: 'dw', text: (ar ? 'الأسبوع ' : 'Week ') + fmt(d.w) })
-        ]),
-        el('span', { class: 'dc', text: n < 0 ? (ar ? 'انتهى' : 'Done') : Pl.inDays(n) })
+          el('b', { text: L(x.d) }),
+          el('span', { class: 'dd', text: Pl.fdate(x.i, 'long') }),
+          el('span', { class: 'dd', text: Pl.fhijri(x.d.dateH) + (ar ? '، الأسبوع ' : ' · week ') + fmt(x.d.w) }),
+          el('span', { class: 'dc', text: x.n < 0 ? (ar ? 'تم' : 'Done') : Pl.inDays(x.n) })
+        ])
       ]));
     });
     return el('section', { class: 'card raised dcard', 'aria-labelledby': 'h-dl' }, [
-      el('h2', { class: 'h-font', id: 'h-dl', text: ar ? 'مواعيد التسليم' : 'Submission deadlines' }),
-      el('p', { class: 'muted', text: ar ? 'من خطة البحث إلى المناقشة، كما في توجيهات المقرر.' : 'From the research plan to the defence, as set in the course guidelines.' }),
-      ol,
+      el('div', { class: 'dtop' }, [
+        el('div', null, [
+          el('h2', { class: 'h-font', id: 'h-dl', text: ar ? 'مواعيد التسليم' : 'Submission deadlines' }),
+          el('p', { class: 'muted', text: ar ? 'من خطة البحث إلى المناقشة، كما في توجيهات المقرر.' : 'From the research plan to the defence, as set in the course guidelines.' })
+        ]),
+        el('span', { class: 'dprog', text: ar ? 'مضى ' + fmt(done) + ' من ' + fmt(D.length) : done + ' of ' + D.length + ' passed' })
+      ]),
+      hero, track, ol,
       I.deadlinesNote ? el('p', { class: 'adue', text: L(I.deadlinesNote) }) : null
     ]);
   }
