@@ -1,0 +1,248 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر (بحث التخرج) للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، كما نُقلت في دليل المتطلبات والمواعيد. التواريخ الميلادية محسوبة بتقويم أم القرى، والاعتماد على التاريخ الهجري.",
+  "en": "Graduation Research course guidelines for academic year 1448 AH (2026–2027), as set out in the requirements and deadlines guide. Gregorian dates are computed from the Umm al-Qura calendar; the Hijri date is the one that counts."
+ },
+ "about": {
+  "ar": "بحث التخرج أحد المقررات الرئيسية في إدارة تطبيقات القيادة والأركان، ومن المتطلبات الأساسية لنيل درجة الماجستير في العلوم العسكرية. غرضه تأهيل الباحثين لإعداد البحوث العلمية وتنفيذها وفق أسس البحث العلمي ومنهجياته، وتنمية قدرتهم على تحليل المعضلات وتفسير النتائج وتقديم توصيات مبنية على أسس منهجية سليمة. يختار الباحث مجاله من عشرة مجالات معتمدة، ويُخصَّص له عنوان من العناوين المقدمة من أصحاب المصالح بوزارة الدفاع والقطاعات العسكرية.",
+  "en": "Graduation Research is one of the main command-and-staff application courses and a core requirement for the Master of Military Sciences. It prepares researchers to plan and carry out research on sound method, analyse problems, interpret findings and make well-founded recommendations. Each researcher chooses one of ten approved fields and is assigned a title proposed by stakeholders in the Ministry of Defense and other military sectors."
+ },
+ "methods": [
+  {
+   "ar": "محاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "سبع محاضرات، ساعة لكل منها: الإعداد والإخراج والإشراف، والخطة، والفصول الثلاثة، والمقدمة والخاتمة، وتعليمات المناقشة والتسليم.",
+    "en": "Seven one-hour lectures: preparation and supervision, the plan, the three chapters, the introduction and conclusion, and the defence and final submission."
+   }
+  },
+  {
+   "ar": "الإشراف الأكاديمي",
+   "en": "Academic supervision",
+   "d": {
+    "ar": "١٣ ساعة لقاءات مع المشرف تُوثَّق في نموذج متابعة الباحث.",
+    "en": "13 hours of meetings with the supervisor, recorded on the researcher follow-up form."
+   }
+  },
+  {
+   "ar": "يوم الباحث",
+   "en": "Researcher day",
+   "d": {
+    "ar": "١٠ ساعات للعمل على البحث.",
+    "en": "10 hours set aside for work on the research."
+   }
+  },
+  {
+   "ar": "تقديم بحث التخرج (مناقشة)",
+   "en": "Presenting the research (defence)",
+   "d": {
+    "ar": "٦٠ ساعة: ساعتان لإجراءات استلام البحوث، و٥٨ لتقديم البحوث ومناقشتها.",
+    "en": "60 hours: 2 for receiving the research papers and 58 for presentation and defence."
+   }
+  }
+ ],
+ "assessment": [
+  {
+   "k": "sup",
+   "pct": 15,
+   "ar": "تقييم مشرف البحث",
+   "en": "Supervisor's assessment",
+   "note": {
+    "ar": "نموذج (١) من ٣٠٠ درجة، منها ٦٠ لخطة البحث (٢٠ لتقديمها في وقتها).",
+    "en": "Form 1, out of 300, of which 60 are for the research plan (20 for submitting it on time)."
+   }
+  },
+  {
+   "k": "mark",
+   "pct": 60,
+   "ar": "تصحيح البحث",
+   "en": "Marking of the research",
+   "note": {
+    "ar": "نموذج (٢) من ١٢٠٠ علامة: ٣٠٠ لكل فصل من الفصول الثلاثة، و٣٠٠ للمقدمة والخاتمة والمراجع والإخراج. يصححه مصححان ويؤخذ المتوسط، وإن زاد الفرق على ١٠٪ يُحال إلى مصحح ثالث.",
+    "en": "Form 2, out of 1,200: 300 for each of the three chapters and 300 for the introduction, conclusion, references and presentation. Two markers average their marks; a gap above 10% goes to a third marker."
+   }
+  },
+  {
+   "k": "def",
+   "pct": 25,
+   "ar": "مناقشة البحث",
+   "en": "Defence",
+   "note": {
+    "ar": "نموذج (٣) من ٥٠٠ علامة. الحد الأدنى لإجازة البحث ٦٥٪ من الدرجة النهائية.",
+    "en": "Form 3, out of 500. The research must score at least 65% overall to pass."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الدرس أو النشاط",
+  "en": "Lesson or activity"
+ },
+ "unitsTitle": {
+  "ar": "دروس المقرر وساعاته (٩٠ ساعة فعلية)",
+  "en": "Lessons and hours (90 actual hours)"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر: ٩٠ ساعة فعلية تعادل ٦ ساعات أكاديمية.",
+  "en": "Hours from Table 1 of the course guidelines: 90 actual hours, equal to 6 academic hours."
+ },
+ "units": [
+  {
+   "n": 1,
+   "ar": "الإعداد والإخراج والإشراف على بحث التخرج",
+   "en": "Preparing, presenting and supervising the research",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 2,
+   "ar": "خطة إعداد بحث التخرج",
+   "en": "The research plan",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 3,
+   "ar": "الفصل الأول لبحث التخرج",
+   "en": "Chapter 1 of the research",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 4,
+   "ar": "الفصل الثاني لبحث التخرج",
+   "en": "Chapter 2 of the research",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 5,
+   "ar": "الفصل الثالث لبحث التخرج",
+   "en": "Chapter 3 of the research",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 6,
+   "ar": "المقدمة والخاتمة",
+   "en": "Introduction and conclusion",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 7,
+   "ar": "تعليمات المناقشة والتسليم النهائي",
+   "en": "Defence and final submission instructions",
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 8,
+   "ar": "الإشراف الأكاديمي",
+   "en": "Academic supervision",
+   "h": {
+    "sup": 13
+   }
+  },
+  {
+   "n": 9,
+   "ar": "يوم باحث",
+   "en": "Researcher day",
+   "h": {
+    "act": 10
+   }
+  },
+  {
+   "n": 10,
+   "ar": "إجراءات استلام البحوث",
+   "en": "Receiving the research papers",
+   "h": {
+    "disc": 2
+   }
+  },
+  {
+   "n": 11,
+   "ar": "تقديم بحث التخرج",
+   "en": "Presenting the research",
+   "h": {
+    "disc": 58
+   }
+  }
+ ],
+ "deadlines": [
+  {
+   "n": 1,
+   "w": "8",
+   "date": "2026-10-13",
+   "dateH": "02/05/1448",
+   "ar": "تسليم خطة البحث",
+   "en": "Research plan"
+  },
+  {
+   "n": 2,
+   "w": "12",
+   "date": "2026-11-10",
+   "dateH": "30/05/1448",
+   "ar": "تسليم الفصل الأول",
+   "en": "Chapter 1"
+  },
+  {
+   "n": 3,
+   "w": "16",
+   "date": "2026-12-08",
+   "dateH": "28/06/1448",
+   "ar": "تسليم الفصل الثاني",
+   "en": "Chapter 2"
+  },
+  {
+   "n": 4,
+   "w": "20",
+   "date": "2027-01-05",
+   "dateH": "27/07/1448",
+   "ar": "تسليم الفصل الثالث",
+   "en": "Chapter 3"
+  },
+  {
+   "n": 5,
+   "w": "24",
+   "date": "2027-01-31",
+   "dateH": "23/08/1448",
+   "ar": "تسليم المقدمة والخاتمة",
+   "en": "Introduction and conclusion"
+  },
+  {
+   "n": 6,
+   "w": "26",
+   "date": "2027-02-16",
+   "dateH": "09/09/1448",
+   "ar": "تسليم مسودة بحث التخرج",
+   "en": "Full draft"
+  },
+  {
+   "n": 7,
+   "w": "30",
+   "date": "2027-03-16",
+   "dateH": "08/10/1448",
+   "ar": "التسليم النهائي لبحث التخرج",
+   "en": "Final submission"
+  },
+  {
+   "n": 8,
+   "w": "34–35",
+   "date": "2027-04-11",
+   "dateH": "04/11/1448",
+   "ar": "تقديم بحث التخرج (مناقشة)",
+   "en": "Defence"
+  }
+ ],
+ "deadlinesNote": {
+  "ar": "المهلة بعد موعد التسليم النهائي ٤٨ ساعة بحسم ٥ درجات عن كل يوم، وما زاد عليها يعني عدم إجازة البحث.",
+  "en": "After the final submission date there is a 48-hour grace period with 5 marks deducted per day; beyond that the research is not passed."
+ }
+}

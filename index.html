@@ -152,7 +152,7 @@
         s.nq ? el('span', { class: 'cchip q', html: N.ICON.bank }, [T.qn(s.nq)]) : null,
         (c.files || []).length ? el('span', { class: 'cchip f', html: N.ICON.down }, [T.fn(c.files.length)]) : null
       ]),
-      el('span', { class: 'cprog' }, [el('span', { class: 'bar thin' }, [bar]), txt])
+      s.nq ? el('span', { class: 'cprog' }, [el('span', { class: 'bar thin' }, [bar]), txt]) : null
     ];
     progress(c, S, bar, txt);
     return el('a', { class: 'card ccard on', href: 'course.html?c=' + c.slug }, k);

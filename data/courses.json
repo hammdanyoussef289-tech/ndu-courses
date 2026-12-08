@@ -787,7 +787,27 @@
    "note": {
     "ar": "يبدأ في الفصل الأول، ومناقشته في الفصل الرابع",
     "en": "Starts in Semester 1; defended in Semester 4"
-   }
+   },
+   "slug": "gr",
+   "book": {
+    "ar": "المرجعان: توجيهات مقرر (بحث التخرج) ١٤٤٨هـ، وكتاب «البحث العلمي» MMS-SR-705",
+    "en": "References: Graduation Research course guidelines 1448 AH, and the Scientific Research book MMS-SR-705"
+   },
+   "info": "data/gr-info.json",
+   "files": [
+    {
+     "key": "guide",
+     "ar": "دليل المتطلبات والمواعيد",
+     "en": "Requirements and deadlines guide",
+     "dar": "من خطة البحث إلى المناقشة: المواعيد الثمانية، وعناصر الخطة والفصول الثلاثة والمقدمة والخاتمة، وبنود التقييم الأربعون، وضوابط الإخراج والتوثيق من كتاب «البحث العلمي»، مع خانات تحقق لكل بند.",
+     "den": "From the research plan to the defence: the eight deadlines, the plan, the three chapters, introduction and conclusion, the forty assessment items, and the writing and citation rules from the Scientific Research book, with a checkbox for each item.",
+     "href": "files/gr/requirements-guide.pdf",
+     "thumb": "assets/img/gr-thumb-requirements-guide.webp",
+     "pages": 46,
+     "mb": 2.6,
+     "shape": "portrait"
+    }
+   ]
   },
   {
    "id": "c05",

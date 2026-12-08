@@ -31,8 +31,8 @@
   N.header('course');
   document.getElementById('loading').textContent = N.t('loading');
 
-  Promise.all([N.courseBySlug(slug), N.courseBySlug(slug).then(function (c) { return N.getJSON(c.meta.bank); })]).then(function (r) {
-    var C = r[0], M = C.meta, bank = r[1].questions ? r[1] : r[1][0];
+  Promise.all([N.courseBySlug(slug), N.courseBySlug(slug).then(function (c) { return c.meta.bank ? N.getJSON(c.meta.bank) : null; })]).then(function (r) {
+    var C = r[0], M = C.meta, bank = r[1] ? (r[1].questions ? r[1] : r[1][0]) : null; // a course can have files and no question bank
     CUR = M; BW = M.bookWord || { ar: 'الكراس', en: 'booklet' };
     try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) { /* private mode */ }
     var sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
@@ -49,24 +49,25 @@
     hero.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: ar ? sem.ar : sem.en }), el('span', { class: 'code', dir: 'ltr', text: M.code })]));
     hero.appendChild(el('h1', { class: 'h-font', text: ar ? M.ar : M.en }));
     hero.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: M.en }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: M.ar }));
-    var nTopics = bank.sections.length, nCh = Object.keys(bank.chapters).length;
+    var nTopics = bank ? bank.sections.length : 0, nCh = bank ? Object.keys(bank.chapters).length : 0;
     hero.appendChild(el('ul', { class: 'chips' }, [
       el('li', { text: N.t('hoursAcad')(M.h) }),
       el('li', { text: N.pct2(M.h / C.total * 100) + ' ' + N.t('ofGpa') }),
-      el('li', { text: ar ? N.countAr(nCh, 'ch') + ' · ' + N.countAr(nTopics, 'topic') : nCh + ' chapters · ' + nTopics + ' topics' }),
+      bank ? el('li', { text: ar ? N.countAr(nCh, 'ch') + ' · ' + N.countAr(nTopics, 'topic') : nCh + ' chapters · ' + nTopics + ' topics' }) : null,
       el('li', { text: ar ? M.book.ar : M.book.en })
     ]));
 
     return Promise.all([
-      N.answers(slug), N.review(slug),
+      bank ? N.answers(slug) : {}, bank ? N.review(slug) : null,
       M.info ? N.getJSON(M.info).catch(function () { return null; }) : null,
       N.getJSON('data/plan.json').catch(function () { return null; })
     ]).then(function (rr) {
       var map = rr[0], R = rr[1], info = rr[2], plan = rr[3];
-      var st = N.stats(bank, map);
-      var openN = bank.questions.filter(function (q) { return R.open(q.id); }).length;
+      var st = bank ? N.stats(bank, map) : null;
+      var openN = bank ? bank.questions.filter(function (q) { return R.open(q.id); }).length : 0;
       document.getElementById('loading').remove();
       var main = document.getElementById('main');
+      if (!bank) return noBank(main, info, plan);
 
       /* progress strip */
       var lastSec = st.lastSec ? st.bySec[st.lastSec] : null;
@@ -210,13 +211,68 @@
     });
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 
+  /* a course with no question bank (graduation research): deadlines, then about, then files */
+  function noBank(main, info, plan) {
+    if (info && info.deadlines) main.appendChild(deadlines(info));
+    N.localNote(main);
+    if (info) main.appendChild(about(info, plan));
+    var sec = el('section', { class: 'sec', 'aria-labelledby': 'h-mat' }, [
+      el('h2', { class: 'h-font', id: 'h-mat', text: ar ? 'مواد المقرر' : 'Course materials' }),
+      el('p', { class: 'sub', text: ar ? 'الملفات للتنزيل.' : 'Files to download. The materials are in Arabic.' })
+    ]);
+    sec.appendChild(el('div', { class: 'cols' }, [fileList()]));
+    main.appendChild(sec);
+  }
+  function fileList() {
+    var files = el('div', { class: 'files' });
+    CUR.files.forEach(function (f) {
+      files.appendChild(el('article', { class: 'card file', 'aria-labelledby': 'h-' + f.key }, [
+        el('img', { class: f.shape, src: f.thumb, alt: '', loading: 'lazy' }),
+        el('div', { class: 'body' }, [
+          el('h3', { class: 'h-font', id: 'h-' + f.key, text: ar ? f.ar : f.en }),
+          el('p', { text: ar ? f.dar : f.den }),
+          el('p', { class: 'meta', text: (ar ? (f.pages === 1 ? 'صفحة واحدة' : f.pages === 2 ? 'صفحتان' : fmt(f.pages) + (f.pages <= 10 ? ' صفحات' : ' صفحة')) : f.pages + (f.pages === 1 ? ' page' : ' pages')) + ' · PDF · ' + fmt(f.mb) + (ar ? ' ميجابايت' : ' MB') }),
+          el('div', { class: 'acts' }, [
+            el('a', { class: 'btn pri', href: f.href, download: '', html: N.ICON.down }, [ar ? 'تنزيل' : 'Download']),
+            el('a', { class: 'btn', href: f.href, target: '_blank', rel: 'noopener', text: ar ? 'عرض' : 'View' })
+          ])
+        ])
+      ]));
+    });
+    return files;
+  }
+  // submission dates as a timeline: done, next (with a countdown), later
+  function deadlines(I) {
+    var Pl = window.NDUPlan, L = function (o) { return ar ? o.ar : o.en; }, t = Pl.today(), nextSet = false;
+    var ol = el('ol', { class: 'dline' });
+    I.deadlines.forEach(function (d) {
+      var i = Pl.idx(d.date), n = i - t, cls = n < 0 ? 'past' : (!nextSet ? 'dnext' : '');
+      if (cls === 'dnext') nextSet = true;
+      ol.appendChild(el('li', { class: cls }, [
+        el('span', { class: 'dn', text: n < 0 ? '✓' : fmt(d.n) }),
+        el('div', { class: 'dt' }, [
+          el('b', { text: L(d) }),
+          el('span', { class: 'dd', text: Pl.fdate(i, 'long') + (ar ? '، ' : ' · ') + Pl.fhijri(d.dateH) }),
+          el('span', { class: 'dw', text: (ar ? 'الأسبوع ' : 'Week ') + fmt(d.w) })
+        ]),
+        el('span', { class: 'dc', text: n < 0 ? (ar ? 'انتهى' : 'Done') : Pl.inDays(n) })
+      ]));
+    });
+    return el('section', { class: 'card raised dcard', 'aria-labelledby': 'h-dl' }, [
+      el('h2', { class: 'h-font', id: 'h-dl', text: ar ? 'مواعيد التسليم' : 'Submission deadlines' }),
+      el('p', { class: 'muted', text: ar ? 'من خطة البحث إلى المناقشة، كما في توجيهات المقرر.' : 'From the research plan to the defence, as set in the course guidelines.' }),
+      ol,
+      I.deadlinesNote ? el('p', { class: 'adue', text: L(I.deadlinesNote) }) : null
+    ]);
+  }
+
   function about(I, P) {
     var Pl = window.NDUPlan, L = function (o) { return ar ? o.ar : o.en; };
     var facts = [];
     var pc = P && P.courses.filter(function (x) { return x.id === CUR.id; })[0];
     // an Arabic comma here: a middle dot after a digit reads like a zero
     if (pc && pc.w && pc.date) facts.push(Pl.weeks(pc.w[0], pc.w[1]) + (ar ? '، ' : ' · ') + (Pl.idx(pc.date) <= Pl.today() ? Pl.W.started : Pl.W.starts)(Pl.fdate(Pl.idx(pc.date), 'long')));
-    facts.push(ar ? BW.ar + ' ' + CUR.code + ' قراءة أساسية' : cap(BW.en) + ' ' + CUR.code + (/s$/.test(BW.en) ? ' are' : ' is') + ' the core reading');
+    if (CUR.bank) facts.push(ar ? BW.ar + ' ' + CUR.code + ' قراءة أساسية' : cap(BW.en) + ' ' + CUR.code + (/s$/.test(BW.en) ? ' are' : ' is') + ' the core reading');
     var left = el('article', { class: 'card about-main' }, [
       el('h3', { class: 'h-font', text: ar ? 'نبذة' : 'Overview' }),
       el('p', { class: 'about-p', text: L(I.about) }),
@@ -247,7 +303,7 @@
       items.appendChild(el('li', null, kids));
     });
     var right = el('article', { class: 'card about-assess' }, [el('h3', { class: 'h-font', text: ar ? 'توزيع التقييم' : 'How you are assessed' }), bar, items]);
-    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['ext', ar ? 'محاضر خارجي' : 'Guest lecturer'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']]
+    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['ext', ar ? 'محاضر خارجي' : 'Guest lecturer'], ['sup', ar ? 'لقاء المشرف' : 'Supervisor'], ['act', ar ? 'نشاط' : 'Activity'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']]
       .filter(function (h) { return I.units.some(function (u) { return u.h[h[0]]; }); }); // only the kinds of hour this course has
     var hasCh = I.units.some(function (u) { return u.ch; }); // and the book column only when a row names a chapter
     var tbl = el('table', { class: 'utbl' }, [
