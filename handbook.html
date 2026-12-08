@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>دليل الدارس — مكتبة المقررات</title>
+<meta name="description" content="ملخص مرتب لدليل الدارس في برنامج ماجستير العلوم العسكرية: التقويم والاختبارات والسلوك والمواظبة والإجازات وأسباب الحرمان.">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css?v=20261208e">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js?v=20261208e"></script>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main"><p class="loading" id="loading"></p></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt;
+  N.header('handbook');
+  document.title = ar ? 'دليل الدارس — مكتبة المقررات' : 'Student handbook — Course Library';
+  var T = ar ? {
+    crumb: 'دليل الدارس', pill: 'الطبعة الثامنة ١٤٤٨هـ', h1: 'دليل الدارس', alt: 'Student handbook',
+    lead: 'خلاصة مرتبة لما يحتاجه الدارس من دليل البرنامج: كيف يُقوَّم، وما قواعد الاختبارات والسلوك والمواظبة والإجازات، ومتى يُحرم من البرنامج.',
+    keys: 'أرقام يجب أن تحفظها', toc: 'المحتويات', grades: 'سلم التقديرات', tl: 'محطات تاريخية',
+    all: 'افتح الكل', none: 'أغلق الكل', n: function (k) { return fmt(k) + ' نقاط'; }
+  } : {
+    crumb: 'Student handbook', pill: '8th edition, 1448 AH', h1: 'Student handbook', alt: 'دليل الدارس',
+    lead: 'An organised digest of the program handbook: how you are assessed, the rules on exams, conduct, attendance and leave, and what leads to dismissal.',
+    keys: 'Numbers to remember', toc: 'Contents', grades: 'Grade scale', tl: 'Milestones',
+    all: 'Open all', none: 'Close all', n: function (k) { return k + ' points'; },
+    note: 'The summary below is in Arabic, the language of the handbook.'
+  };
+  var IC = {
+    uni: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>',
+    exam: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8.5 12l2 2 4-4M8.5 17.5h7"/>',
+    map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    cal: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    stop: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    box: '<path d="M4 7.5L12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'
+  };
+  function ico(k) { return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.box) + '</svg>'; }
+
+  var ph = document.getElementById('phero');
+  ph.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+    el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+    el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
+  ]));
+  ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
+  ph.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
+  ph.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: T.alt }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+  ph.appendChild(el('p', { class: 'lead', text: T.lead }));
+
+  var main = document.getElementById('main');
+  document.getElementById('loading').textContent = N.t('loading');
+
+  N.getJSON('data/handbook.json').then(function (H) {
+    document.getElementById('loading').remove();
+    if (!ar) main.appendChild(el('p', { class: 'hb-note', text: T.note }));
+    var body = el('div', { class: 'hb', lang: 'ar', dir: 'rtl' });
+    main.appendChild(body);
+
+    body.appendChild(el('h2', { class: 'h-font hb-h', text: 'أرقام يجب أن تحفظها' }));
+    body.appendChild(el('div', { class: 'hb-keys' }, H.keys.map(function (k) {
+      return el('div', { class: 'hb-key' }, [el('b', { class: 'v', text: k.v }), el('span', { class: 'l', text: k.l }), k.s ? el('span', { class: 's', text: k.s }) : null]);
+    })));
+
+    var toc = el('nav', { class: 'hb-toc', 'aria-label': 'المحتويات' });
+    H.sections.forEach(function (s, i) {
+      toc.appendChild(el('a', { href: '#s' + (i + 1) }, [el('span', { class: 'ic', html: ico(s.i) }), el('span', { text: s.t })]));
+    });
+    var dets = [];
+    var tools = el('div', { class: 'hb-tools' }, [
+      el('button', { type: 'button', class: 'btn', text: 'افتح الكل', onclick: function () { dets.forEach(function (d) { d.open = true; }); } }),
+      el('button', { type: 'button', class: 'btn', text: 'أغلق الكل', onclick: function () { dets.forEach(function (d) { d.open = false; }); } })
+    ]);
+    body.appendChild(el('div', { class: 'hb-th' }, [el('h2', { class: 'h-font hb-h', text: 'المحتويات' }), tools]));
+    body.appendChild(toc);
+
+    H.sections.forEach(function (s, i) {
+      var inner = el('div', { class: 'hb-in' });
+      if (s.p) inner.appendChild(el('p', { class: 'hb-lead', text: s.p }));
+      if (s.timeline) inner.appendChild(el('ol', { class: 'hb-tl', 'aria-label': 'محطات تاريخية' }, s.timeline.map(function (x) {
+        return el('li', null, [el('b', { text: x[0] }), el('span', { text: x[1] })]);
+      })));
+      if (s.b && s.b.length) inner.appendChild(el('ul', { class: 'hb-list' }, s.b.map(function (x) {
+        var m = /^([^:]{2,40}):\s*(.*)$/.exec(x);
+        return el('li', null, m ? [el('b', { text: m[1] + ': ' }), m[2]] : [x]);
+      })));
+      if (s.grades) {
+        var tb = el('tbody', null, s.grades.map(function (g) {
+          return el('tr', { class: g[0] === 'هـ' ? 'f' : '' }, [el('th', { scope: 'row', text: g[0] }), el('td', { text: g[1] }), el('td', { text: g[2] })]);
+        }));
+        inner.appendChild(el('div', { class: 'hb-gw' }, [
+          el('h3', { class: 'h-font', text: 'سلم التقديرات' }),
+          el('table', { class: 'hb-grades' }, [el('thead', null, [el('tr', null, [el('th', { text: 'التقدير' }), el('th', { text: 'الدرجة' }), el('th', { text: 'الوصف' })])]), tb])
+        ]));
+      }
+      var d = el('details', { class: 'card hb-sec', id: 's' + (i + 1) }, [
+        el('summary', null, [
+          el('span', { class: 'ic', html: ico(s.i) }),
+          el('span', { class: 'tt' }, [el('span', { class: 'no', text: fmt(i + 1) }), el('span', { class: 'h-font', text: s.t })]),
+          el('span', { class: 'cnt', text: fmt((s.b || []).length) + ' نقاط' }),
+          el('span', { class: 'cv', html: N.ICON.caret })
+        ]),
+        inner
+      ]);
+      if (i === 0) d.open = true;
+      dets.push(d);
+      body.appendChild(d);
+    });
+    toc.addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (!a) return;
+      var d = document.querySelector(a.getAttribute('href')); if (d) d.open = true;
+    });
+    if (location.hash) { var d0 = document.querySelector(location.hash); if (d0 && d0.tagName === 'DETAILS') { d0.open = true; d0.scrollIntoView(); } }
+    body.appendChild(el('p', { class: 'hb-src muted', text: H.source }));
+  }).catch(function () { document.getElementById('loading').textContent = 'تعذّر التحميل'; });
+})();
+</script>
+</body>
+</html>

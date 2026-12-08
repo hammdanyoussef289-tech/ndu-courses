@@ -283,6 +283,7 @@
         group(A ? 'الأدوات' : 'Tools', el('div', { class: 'mlist' }, [
           link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
           link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
+          link('handbook.html', ICON.book, A ? 'دليل الدارس' : 'Student handbook', active === 'handbook'),
           link('progress.html', ICON.user, t('progress'), active === 'progress')
         ]), true)
       ]),
