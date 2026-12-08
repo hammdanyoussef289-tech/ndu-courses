@@ -792,3 +792,20 @@ html[lang=en] .mhead b{font-family:var(--body);font-weight:800;font-size:18px}
 .topics a.past{background:var(--cream);border-color:var(--cream-line)}
 .topics a.past .tn{font-weight:700;color:var(--gold-ink)}
 .ptag{display:inline-block;margin-inline-start:8px;font-size:12px;font-weight:700;color:#fff;background:var(--gold-ink);border-radius:99px;padding:1px 9px;vertical-align:middle}
+/* course exam card (course.html, info.exam) */
+.xcard{display:flex;gap:18px;align-items:stretch;padding:0;overflow:hidden;margin-bottom:18px;border:1px solid #B4E5D3}
+.xcount{flex:none;width:150px;background:linear-gradient(160deg,var(--deep),var(--deep-3));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 10px;text-align:center}
+.xcount b{font-family:var(--head);font-weight:400;font-size:52px;line-height:1;color:var(--mint)}
+.xcount span{font-weight:700;font-size:16px;margin-top:4px}
+.xcount small{font-size:12.5px;color:#C9DEDA}
+.xcard.hot .xcount{background:linear-gradient(160deg,#8A2A1F,#5E1A13)}.xcard.hot .xcount b{color:#FFD9D3}
+.xbody{flex:1;padding:16px 18px 12px 0;min-width:0}
+html[dir=ltr] .xbody{padding:16px 0 12px 18px}
+.xbody h2{margin:0 0 10px;font-size:22px;color:var(--deep)}
+.xlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 18px}
+.xlist li{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.xlist .xi{flex:none;width:30px;height:30px;border-radius:8px;background:var(--mint-soft);color:var(--teal-ink);display:grid;place-items:center}
+.xlist .xi svg{width:17px;height:17px}
+.xlist .xl{color:var(--mut)}
+.xsrc{font-size:12.5px;margin:10px 0 0}
+@media (max-width:560px){.xcard{flex-direction:column;gap:0}.xcount{width:auto;flex-direction:row;gap:8px;padding:12px}.xcount b{font-size:40px}.xbody{padding:14px 16px}html[dir=ltr] .xbody{padding:14px 16px}}

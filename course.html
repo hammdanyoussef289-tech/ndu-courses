@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208i">
+<link rel="stylesheet" href="css/site.css?v=20261208j">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208i"></script>
-<script src="js/plan.js?v=20261208i"></script>
+<script src="js/app.js?v=20261208j"></script>
+<script src="js/plan.js?v=20261208j"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -68,6 +68,9 @@
       document.getElementById('loading').remove();
       var main = document.getElementById('main');
       if (!bank) return noBank(main, info, plan);
+
+      /* the course exam: date, time, place and a countdown, shown until exam day is over */
+      if (info && info.exam) { var xc = examCard(info.exam); if (xc) main.appendChild(xc); }
 
       /* progress strip */
       var lastSec = st.lastSec ? st.bySec[st.lastSec] : null;
@@ -210,6 +213,28 @@
       main.appendChild(sec);
     });
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+
+  function examCard(X) {
+    var Pl = window.NDUPlan, t = Pl.today(), i = Pl.idx(X.date), n = i - t;
+    if (n < 0) return null;
+    var tm = function (h) { return ar ? fmt(h) : h; };
+    var big = n === 0 ? (ar ? 'اليوم' : 'Today') : n === 1 ? (ar ? 'غداً' : 'Tomorrow') : fmt(n);
+    var unit = n > 1 ? (ar ? (n <= 10 ? 'أيام' : 'يوماً') : 'days') : '';
+    var row = function (ic, l, v) { return el('li', null, [el('span', { class: 'xi', html: ic }), el('span', { class: 'xl', text: l }), el('b', { text: v })]); };
+    return el('section', { class: 'card raised xcard' + (n <= 3 ? ' hot' : ''), 'aria-labelledby': 'h-exam' }, [
+      el('div', { class: 'xcount' }, [el('b', { text: big }), unit ? el('span', { text: unit }) : null, n > 1 ? el('small', { text: ar ? 'على الاختبار' : 'to the exam' }) : null]),
+      el('div', { class: 'xbody' }, [
+        el('h2', { class: 'h-font', id: 'h-exam', text: ar ? 'موعد اختبار المقرر' : 'Course exam' }),
+        el('ul', { class: 'xlist' }, [
+          row(N.ICON.cal, ar ? 'اليوم' : 'Date', Pl.fdate(i, 'long') + (ar ? '، ' : ' · ') + Pl.fhijri(X.dateH)),
+          row(N.ICON.clock, ar ? 'الوقت' : 'Time', ar ? 'من ' + tm(X.from) + ' إلى ' + tm(X.to) + ' صباحاً' : X.from + '–' + X.to + ' am'),
+          row(N.ICON.home, ar ? 'المكان' : 'Place', ar ? X.place.ar : X.place.en),
+          row(N.ICON.user, ar ? 'الدخول' : 'Entry', ar ? 'إلى القاعات قبل ' + tm(X.entry) : 'Be in the hall by ' + X.entry)
+        ]),
+        el('p', { class: 'xsrc muted', text: (ar ? 'المصدر: ' : 'Source: ') + (ar ? X.src.ar : X.src.en) })
+      ])
+    ]);
+  }
 
   /* a course with no question bank (graduation research): deadlines, then about, then files */
   function noBank(main, info, plan) {

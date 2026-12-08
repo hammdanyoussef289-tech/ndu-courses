@@ -7,6 +7,9 @@
     "ar": "يتناول المقرر الفن والتصميم العملياتي في خمسة فصول من كراس المقرر: يبدأ بتطور مفهوم الفن العملياتي، ثم يقدّم الفن والتصميم العملياتي ودور القائد في بناء النهج العملياتي، وينتقل إلى تصور البيئة العملياتية وتحديد المعاضل، ثم عناصر التصميم العملياتي كالهدف والحالة النهائية ومركز الثقل وخطوط العمليات، ويختم بمنهجية التصميم العملياتي وتطبيقها على دراسات حالة لمعارك تاريخية.",
     "en": "The course covers operational art and design across the five chapters of the course booklet: how operational art evolved; operational art and design and the commander's role in building the operational approach; understanding the operational environment and defining the problem; the elements of operational design, such as the objective, end state, center of gravity and lines of operation; and the operational design methodology, applied to case studies of historical battles. The materials are in Arabic."
   },
+  "exam": {"date": "2026-12-15", "dateH": "06/07/1448", "w": 17, "from": "07:30", "to": "09:10", "entry": "07:10",
+           "place": {"ar": "القاعات الدراسية", "en": "The study halls"},
+           "src": {"ar": "البرنامج الأسبوعي للأسبوع ١٧ (الفصل الأكاديمي الثالث)", "en": "Week 17 weekly programme (academic semester 3)"}},
   "assessment": [
     {"k": "exam", "pct": 60, "ar": "الاختبار التحريري", "en": "Written exam",
      "note": {"ar": "أسئلته اختيار من متعدد وصح وخطأ، وبنك الأسئلة في هذه الصفحة يدرّبك عليه.", "en": "Multiple-choice and true-or-false questions; the question bank on this page trains you for it."}},
