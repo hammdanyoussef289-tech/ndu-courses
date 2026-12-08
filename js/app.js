@@ -90,6 +90,7 @@
     return n;
   }
   var ICON = {
+    note: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
     user: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     fwd: '<svg aria-hidden="true" class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
     back: '<svg aria-hidden="true" class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
@@ -285,7 +286,8 @@
           link('plan.html', ICON.cal, A ? 'الخطة الأكاديمية والتقويم' : 'Academic plan and calendar', active === 'plan'),
           link('gpa.html', ICON.gpa, A ? 'حاسبة المعدل' : 'GPA calculator', active === 'gpa'),
           link('handbook.html', ICON.book, A ? 'دليل الدارس' : 'Student handbook', active === 'handbook'),
-          link('progress.html', ICON.user, t('progress'), active === 'progress')
+          link('progress.html', ICON.user, t('progress'), active === 'progress'),
+          link('feedback.html', ICON.note, A ? 'أرسل ملاحظة' : 'Send a note', active === 'feedback')
         ]), true)
       ]),
       el('div', { class: 'mfoot' }, [

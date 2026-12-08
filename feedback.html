@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A4644">
+<title>أرسل ملاحظة — مكتبة المقررات</title>
+<meta name="description" content="أرسل ملاحظتك أو اقتراحك أو خطأً لاحظته في الموقع إلى معدّ المحتوى مباشرة.">
+<link rel="icon" href="assets/img/crest-color.png">
+<link rel="stylesheet" href="css/site.css?v=20261208o">
+<script src="js/config.js"></script>
+<script src="js/supabase.umd.js"></script>
+<script src="js/app.js?v=20261208o"></script>
+<style>
+.fb{max-width:620px}
+.fb .field select,.fb .field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #C9D3D8;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.fb .field select{min-height:48px}
+.fb .field textarea{min-height:170px;resize:vertical;line-height:1.7}
+.fb .kinds{display:flex;gap:8px;flex-wrap:wrap}
+.fb .kinds label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #C9D3D8;border-radius:999px;background:#fff;cursor:pointer;font-weight:600;font-size:15px}
+.fb .kinds input{accent-color:#008272;width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;appearance:auto;border:0}
+.fb .kinds label{white-space:nowrap}
+.fb .kinds label:has(input:checked){border-color:#008272;background:#E3F6F1}
+.fb .cnt{font-size:13px;color:var(--mut);text-align:end;margin-top:4px}
+.fb{position:relative}.fb .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
+.fb .done{text-align:center;padding:28px 10px}
+.fb .done b{display:block;font-size:22px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<section class="hero short">
+  <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
+  <div class="wrap" id="phero"></div>
+</section>
+<main class="page wrap" id="main"></main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', sb = N.sb();
+  N.header('feedback');
+  var T = ar ? {
+    title: 'أرسل ملاحظة', crumb: 'أرسل ملاحظة', pill: 'تصل إلى معدّ المحتوى وحده',
+    lead: 'اقتراح، أو خطأ في سؤال أو ملخص، أو أي ملاحظة على الموقع. تصل ملاحظتك إلى معدّ المحتوى وحده، ولا يراها أحد غيره.',
+    kind: 'نوع الملاحظة', k: { idea: 'اقتراح', error: 'خطأ في المحتوى', other: 'أخرى' },
+    body: 'ملاحظتك', bodyHint: 'إن كانت عن سؤال فاذكر المقرر ورقم السؤال.', name: 'اسمك (اختياري)', mail: 'بريدك للرد عليك (اختياري)',
+    send: 'أرسل الملاحظة', sending: 'جارٍ الإرسال…', short: 'اكتب ملاحظتك أولاً (خمسة أحرف على الأقل).', bad: 'البريد غير صحيح، أو اتركه فارغاً.',
+    fail: 'لم تُرسل الملاحظة الآن. حاول بعد قليل.', many: 'وصلت ملاحظات كثيرة في الدقائق الأخيرة. حاول بعد عشر دقائق.',
+    okH: 'وصلت ملاحظتك، شكراً لك.', okP: 'سيطّلع عليها معدّ المحتوى.', again: 'أرسل ملاحظة أخرى', home: 'الصفحة الرئيسية',
+    off: 'إرسال الملاحظات غير متاح الآن.', page: 'من صفحة: '
+  } : {
+    title: 'Send a note', crumb: 'Send a note', pill: 'Only the author sees it',
+    lead: 'A suggestion, a mistake in a question or summary, or anything about the site. Your note goes to the content author alone; nobody else can see it.',
+    kind: 'Type of note', k: { idea: 'Suggestion', error: 'Content mistake', other: 'Other' },
+    body: 'Your note', bodyHint: 'If it is about a question, give the course and question number.', name: 'Your name (optional)', mail: 'Your email, for a reply (optional)',
+    send: 'Send the note', sending: 'Sending…', short: 'Write your note first (at least five characters).', bad: 'That email is not valid; correct it or leave it empty.',
+    fail: 'The note could not be sent right now. Please try again shortly.', many: 'Many notes arrived in the last few minutes. Try again in ten minutes.',
+    okH: 'Your note arrived. Thank you.', okP: 'The content author will read it.', again: 'Send another note', home: 'Home page',
+    off: 'Sending notes is not available right now.', page: 'From page: '
+  };
+  document.title = T.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
+  var ph = document.getElementById('phero');
+  ph.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
+    el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
+    el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
+  ]));
+  ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
+  ph.appendChild(el('h1', { class: 'h-font', text: T.title }));
+  ph.appendChild(el('p', { class: 'lead', text: T.lead }));
+
+  var main = document.getElementById('main'), box = el('div', { class: 'card fb' });
+  main.appendChild(box);
+  // the page the student came from (only a page of this site, kept short)
+  var from = N.qs('from') || '';
+  if (!/^[a-z-]+\.html(\?[\w=&%.-]*)?$/i.test(from)) {
+    try { var r = new URL(document.referrer); from = r.origin === location.origin ? r.pathname.split('/').pop() + r.search : ''; } catch (e) { from = ''; }
+    if (!/^[a-z-]+\.html(\?[\w=&%.-]*)?$/i.test(from)) from = '';
+  }
+  if (!sb) { box.appendChild(el('p', { class: 'msg err', text: T.off })); return; }
+
+  function msg(text, ok) { [].forEach.call(box.querySelectorAll('.msg'), function (n) { n.remove(); }); if (text) box.insertBefore(el('p', { class: 'msg ' + (ok ? 'ok' : 'err'), role: ok ? 'status' : 'alert', text: text }), box.firstChild); }
+  function form() {
+    box.innerHTML = '';
+    var kinds = el('div', { class: 'kinds', role: 'radiogroup', 'aria-label': T.kind });
+    ['idea', 'error', 'other'].forEach(function (k, i) {
+      kinds.appendChild(el('label', null, [el('input', { type: 'radio', name: 'kind', value: k, checked: i === 0 ? true : null }), T.k[k]]));
+    });
+    var body = el('textarea', { id: 'body', name: 'body', maxlength: '2000', required: true, 'aria-describedby': 'bodyHint' });
+    var cnt = el('div', { class: 'cnt', text: N.fmt(0) + ' / ' + N.fmt(2000) });
+    body.addEventListener('input', function () { cnt.textContent = N.fmt(body.value.length) + ' / ' + N.fmt(2000); });
+    var name = el('input', { id: 'name', name: 'name', type: 'text', maxlength: '80', autocomplete: 'name' });
+    var mail = el('input', { id: 'mail', name: 'mail', type: 'email', dir: 'ltr', maxlength: '120', autocomplete: 'email', inputmode: 'email' });
+    var trap = el('input', { name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' });
+    var btn = el('button', { type: 'submit', class: 'btn pri big', style: 'width:100%', text: T.send });
+    var f = el('form', { novalidate: true }, [
+      el('div', { class: 'field' }, [el('label', { text: T.kind }), kinds]),
+      el('div', { class: 'field' }, [el('label', { for: 'body', text: T.body }), body, el('div', { class: 'hint', id: 'bodyHint', text: T.bodyHint }), cnt]),
+      el('div', { class: 'field' }, [el('label', { for: 'name', text: T.name }), name]),
+      el('div', { class: 'field' }, [el('label', { for: 'mail', text: T.mail }), mail]),
+      el('div', { class: 'hp', 'aria-hidden': 'true' }, [trap]),
+      from ? el('p', { class: 'muted', style: 'font-size:13.5px;margin:0 0 12px', text: T.page + from }) : null,
+      btn
+    ]);
+    box.appendChild(f);
+    N.user().then(function (u) { if (u && u.email && !mail.value) mail.value = u.email; });
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (trap.value) { done(); return; } // a bot filled the hidden field
+      var text = body.value.trim(), m = mail.value.trim();
+      if (text.length < 5) { msg(T.short); body.focus(); return; }
+      if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { msg(T.bad); mail.focus(); return; }
+      btn.disabled = true; btn.textContent = T.sending; msg('');
+      var kind = (f.querySelector('input[name=kind]:checked') || {}).value || 'other';
+      sb.from('feedback').insert({ kind: kind, page: from || null, name: name.value.trim() || null, reply_to: m || null, body: text }).then(function (r) {
+        if (r.error) throw r.error;
+        done();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = T.send;
+        msg(/too many/i.test(e && e.message || '') ? T.many : T.fail);
+      });
+    });
+  }
+  function done() {
+    box.innerHTML = '';
+    box.appendChild(el('div', { class: 'done', role: 'status' }, [el('b', { text: T.okH }), el('p', { class: 'muted', text: T.okP })]));
+    box.appendChild(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center' }, [
+      el('button', { type: 'button', class: 'btn pri', text: T.again, onclick: form }),
+      el('a', { class: 'btn', href: 'index.html', text: T.home })
+    ]));
+  }
+  form();
+})();
+</script>
+</body>
+</html>
