@@ -788,3 +788,7 @@ html[lang=en] .mhead b{font-family:var(--body);font-weight:800;font-size:18px}
 .showpw{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:-4px 0 14px;cursor:pointer}
 .showpw input{width:18px;height:18px;accent-color:var(--teal)}
 .fpw-lead{font-size:14.5px;margin:6px 0 14px}
+/* last year's exam questions inside a chapter's topic list */
+.topics a.past{background:var(--cream);border-color:var(--cream-line)}
+.topics a.past .tn{font-weight:700;color:var(--gold-ink)}
+.ptag{display:inline-block;margin-inline-start:8px;font-size:12px;font-weight:700;color:#fff;background:var(--gold-ink);border-radius:99px;padding:1px 9px;vertical-align:middle}

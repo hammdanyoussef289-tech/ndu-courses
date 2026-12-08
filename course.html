@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208h">
+<link rel="stylesheet" href="css/site.css?v=20261208i">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208h"></script>
-<script src="js/plan.js?v=20261208h"></script>
+<script src="js/app.js?v=20261208i"></script>
+<script src="js/plan.js?v=20261208i"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -118,8 +118,8 @@
         var topics = el('ul', { class: 'topics' });
         bank.sections.filter(function (s) { return s.ch === +k; }).forEach(function (s) {
           var x = st.bySec[s.id];
-          topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id }, [
-            el('span', { class: 'tn', lang: 'ar', text: s.title }),
+          topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, class: s.past ? 'past' : null }, [
+            el('span', { class: 'tn', lang: 'ar' }, [s.title, s.past ? el('span', { class: 'ptag', text: ar ? 'تحديد اختبار الدورة (٥٢)' : 'Course 52 exam' }) : null]),
             el('span', { class: 'tc' + (x.done === x.total ? ' done' : ''), text: fmt(x.done) + ' / ' + fmt(x.total) })
           ])]));
         });

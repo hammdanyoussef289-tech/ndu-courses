@@ -714,6 +714,18 @@
      "shape": "portrait"
     },
     {
+     "key": "past",
+     "ar": "أسئلة العام الماضي",
+     "en": "Last year's exam questions",
+     "dar": "١٢٠ سؤالاً على النقاط المحددة لاختبار الدورة (٥٢): ٥٥ صح وخطأ و٦٥ اختيار من متعدد، مع المفاتيح وتعليلها وصفحاتها في الطبعة الحالية.",
+     "den": "120 questions on the points set for the Course 52 exam: 55 true/false and 65 multiple choice, with keys, reasons and pages in the current edition.",
+     "href": "files/od/past-exam-questions.pdf",
+     "thumb": "assets/img/thumb-past-exam.webp",
+     "pages": 29,
+     "mb": 1.17,
+     "shape": "portrait"
+    },
+    {
      "key": "osara",
      "ar": "العصارة",
      "en": "Distilled notes",
