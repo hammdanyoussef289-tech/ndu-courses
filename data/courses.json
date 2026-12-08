@@ -209,7 +209,164 @@
    "ar": "الدراسات العامة",
    "en": "General Studies",
    "h": 3,
-   "s": 1
+   "s": 1,
+   "slug": "gs",
+   "code": "MMS-GS-715",
+   "book": {
+    "ar": "أربعة كراسات: الإدارة العامة، والإعلام العسكري، والاقتصاد، والقانون الدولي الإنساني — طبعات محرم ١٤٤٨هـ",
+    "en": "Four booklets: Public Administration, Military Media, Economics and International Humanitarian Law, Muharram 1448 AH editions"
+   },
+   "bookWord": {
+    "ar": "الكراسات",
+    "en": "booklets"
+   },
+   "bank": "data/gs-bank.json",
+   "searchEx": {
+    "ar": "مثل: التضخم",
+    "en": "e.g. التضخم (inflation)"
+   },
+   "bankNote": {
+    "ar": "الفصول مرتبة على كراسات المقرر الأربعة: الإدارة العامة (MMS-GS-715-1)، والإعلام العسكري (-2)، والاقتصاد (-3)، والقانون الدولي الإنساني (-4). وفي البنك نوعان من الأسئلة: صح وخطأ، واختيار من متعدد.",
+    "en": "The chapters follow the course’s four booklets: Public Administration (MMS-GS-715-1), Military Media (-2), Economics (-3) and International Humanitarian Law (-4). The bank has true/false and multiple-choice questions."
+   },
+   "chaptersEn": {
+    "1": "Introduction to the study of administration",
+    "2": "Stages of the administrative process",
+    "3": "Media",
+    "4": "Military media: concepts and foundations",
+    "5": "Military media in peace and war",
+    "6": "Principles of economic analysis",
+    "7": "Theories of supply and demand",
+    "8": "Macroeconomics",
+    "9": "Central banks",
+    "10": "Unemployment",
+    "11": "Inflation",
+    "12": "International trade",
+    "13": "General concepts",
+    "14": "General rules of war",
+    "15": "Rules of land warfare",
+    "16": "Rules of naval warfare",
+    "17": "Rules of air warfare",
+    "18": "Rules of wartime neutrality"
+   },
+   "chLabelEn": {
+    "1": "Public Admin., Ch. 1",
+    "2": "Public Admin., Ch. 2",
+    "3": "Military Media, Ch. 1",
+    "4": "Military Media, Ch. 2",
+    "5": "Military Media, Ch. 3",
+    "6": "Economics, Ch. 1",
+    "7": "Economics, Ch. 2",
+    "8": "Economics, Ch. 3",
+    "9": "Economics, Ch. 4",
+    "10": "Economics, Ch. 5",
+    "11": "Economics, Ch. 6",
+    "12": "Economics, Ch. 7",
+    "13": "IHL, Ch. 1",
+    "14": "IHL, Ch. 2",
+    "15": "IHL, Ch. 3",
+    "16": "IHL, Ch. 4",
+    "17": "IHL, Ch. 5",
+    "18": "IHL, Ch. 6"
+   },
+   "files": [
+    {
+     "key": "sum-pa",
+     "ar": "دليل مراجعة الإدارة العامة",
+     "en": "Public Administration: review guide",
+     "dar": "كراس «الإدارة العامة» فصلاً وفقرة: مدخل لدراسة الإدارة ومراحل العملية الإدارية.",
+     "den": "The Public Administration booklet chapter by chapter and paragraph by paragraph: the introduction to administration and the stages of the administrative process.",
+     "href": "files/gs/summary-public-admin.pdf",
+     "thumb": "assets/img/gs-thumb-summary-public-admin.webp",
+     "pages": 19,
+     "mb": 1.5,
+     "shape": "portrait"
+    },
+    {
+     "key": "sum-mm",
+     "ar": "دليل مراجعة الإعلام العسكري",
+     "en": "Military Media: review guide",
+     "dar": "كراس «الإعلام العسكري» فصلاً وفقرة: الإعلام، ومفاهيم الإعلام العسكري وأسسه، والإعلام العسكري سلماً وحرباً.",
+     "den": "The Military Media booklet chapter by chapter and paragraph by paragraph: media, the concepts and foundations of military media, and military media in peace and war.",
+     "href": "files/gs/summary-military-media.pdf",
+     "thumb": "assets/img/gs-thumb-summary-military-media.webp",
+     "pages": 16,
+     "mb": 1.6,
+     "shape": "portrait"
+    },
+    {
+     "key": "sum-ec",
+     "ar": "دليل مراجعة الاقتصاد",
+     "en": "Economics: review guide",
+     "dar": "كراس «الاقتصاد» فصلاً وفقرة: الفصول السبعة من مبادئ التحليل الاقتصادي إلى التجارة الدولية.",
+     "den": "The Economics booklet chapter by chapter and paragraph by paragraph: all seven chapters, from the principles of economic analysis to international trade.",
+     "href": "files/gs/summary-economics.pdf",
+     "thumb": "assets/img/gs-thumb-summary-economics.webp",
+     "pages": 20,
+     "mb": 2.0,
+     "shape": "portrait"
+    },
+    {
+     "key": "sum-ih",
+     "ar": "دليل مراجعة القانون الدولي الإنساني",
+     "en": "International Humanitarian Law: review guide",
+     "dar": "كراس «القانون الدولي الإنساني» فصلاً وفقرة: الفصول الستة من المفاهيم العامة إلى أحكام الحياد الحربي.",
+     "den": "The International Humanitarian Law booklet chapter by chapter and paragraph by paragraph: all six chapters, from general concepts to the rules of wartime neutrality.",
+     "href": "files/gs/summary-ihl.pdf",
+     "thumb": "assets/img/gs-thumb-summary-ihl.webp",
+     "pages": 26,
+     "mb": 2.2,
+     "shape": "portrait"
+    },
+    {
+     "key": "ess-pa",
+     "ar": "عصارة الإدارة العامة",
+     "en": "Public Administration: each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «الإدارة العامة».",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of Public Administration.",
+     "href": "files/gs/essence-public-admin.pdf",
+     "thumb": "assets/img/gs-thumb-essence-public-admin.webp",
+     "pages": 5,
+     "mb": 0.5,
+     "shape": "landscape"
+    },
+    {
+     "key": "ess-mm",
+     "ar": "عصارة الإعلام العسكري",
+     "en": "Military Media: each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «الإعلام العسكري».",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of Military Media.",
+     "href": "files/gs/essence-military-media.pdf",
+     "thumb": "assets/img/gs-thumb-essence-military-media.webp",
+     "pages": 5,
+     "mb": 0.48,
+     "shape": "landscape"
+    },
+    {
+     "key": "ess-ec",
+     "ar": "عصارة الاقتصاد",
+     "en": "Economics: each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «الاقتصاد».",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of Economics.",
+     "href": "files/gs/essence-economics.pdf",
+     "thumb": "assets/img/gs-thumb-essence-economics.webp",
+     "pages": 9,
+     "mb": 0.69,
+     "shape": "landscape"
+    },
+    {
+     "key": "ess-ih",
+     "ar": "عصارة القانون الدولي الإنساني",
+     "en": "International Humanitarian Law: each chapter in brief",
+     "dar": "المصطلحات المتقاربة وما يميز كلاً منها بلفظ الكراس، لفصول «القانون الدولي الإنساني».",
+     "den": "Terms that are easily confused and what sets each apart, in the booklet’s own words, for every chapter of International Humanitarian Law.",
+     "href": "files/gs/essence-ihl.pdf",
+     "thumb": "assets/img/gs-thumb-essence-ihl.webp",
+     "pages": 8,
+     "mb": 0.71,
+     "shape": "landscape"
+    }
+   ]
   },
   {
    "id": "c06",
