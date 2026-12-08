@@ -1,0 +1,93 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر الإدارة الدفاعية للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وكراس المقرر MMS-DM-750 (الطبعة الأولى، محرم ١٤٤٨هـ).",
+  "en": "Defence Management course guidelines for the academic year 1448 AH (2026–2027), and course booklet MMS-DM-750 (1st edition, Muharram 1448 AH)."
+ },
+ "about": {
+  "ar": "الإدارة الدفاعية من مقررات الفصل الأكاديمي الثاني في برنامج ماجستير العلوم العسكرية، ويتدرج في ثلاث وحدات من فهم الإدارة الدفاعية وأبعادها المؤسسية، إلى التخطيط الدفاعي وآلياته، ثم بناء القدرات العسكرية ومتطلبات استدامتها؛ ليمكّن الدارس من استيعاب كيف تتحول التوجهات الإستراتيجية للدولة إلى قدرات عسكرية فاعلة. وتتناول الوحدة الثالثة إدارة الموارد والاستحواذ العسكري، والإدارة المالية الدفاعية ونظام التخطيط والبرمجة والميزانية (PPBE)، والإدارة الإستراتيجية للموردين وسلاسل الإمداد.",
+  "en": "Defence Management is a Semester 2 course of the Master of Military Sciences programme. Its three units move from understanding defence management and its institutional dimensions, to defence planning and its mechanisms, and then to building military capabilities and sustaining them, so you can see how the state’s strategic direction becomes effective military capability. Unit 3 covers resource management and military acquisition, defence financial management and the planning, programming, budgeting and execution system (PPBE), and strategic supplier management and supply chains. The materials are in Arabic."
+ },
+ "assessment": [
+  {
+   "k": "exam",
+   "pct": 60,
+   "ar": "الاختبار التحريري",
+   "en": "Written exam",
+   "note": {
+    "ar": "يقيس المعرفة والفهم في وحدات كراس المقرر الثلاث. بنك الأسئلة في هذه الصفحة يغطي فصولها الأحد عشر.",
+    "en": "It measures knowledge and understanding of the booklet’s three units. The question bank on this page covers their eleven chapters."
+   }
+  },
+  {
+   "k": "disc",
+   "pct": 40,
+   "ar": "النقاش",
+   "en": "Discussion",
+   "note": {
+    "ar": "يُقيَّم في ٩ ساعات نقاش فعلية، بقدرتك على استنباط الدروس المستفادة في المجال الدفاعي، وربط مفردات المحاضرات ومحاور النقاش بالقراءات، وجودة التحليل والطرح ودقة الاستنتاج.",
+    "en": "Assessed over 9 actual discussion hours, by how well you draw lessons for defence, link the lecture terms and discussion points to the readings, and the quality of your analysis, points and conclusions."
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "٢١ ساعة فعلية من ساعات المقرر الثلاثين: ١٣ للمعلم الرئيسي و٨ لمحاضرين خارجيين، وهي كلها تعادل ساعتين أكاديميتين في الفصل الثاني.",
+    "en": "21 of the course’s 30 actual hours: 13 with the main instructor and 8 with guest lecturers. Together they count as 2 academic hours in Semester 2."
+   }
+  },
+  {
+   "ar": "حلقات النقاش",
+   "en": "Discussion sessions",
+   "d": {
+    "ar": "٩ ساعات فعلية في الوحدات الثلاث، والكراس هو القراءة الأساسية لها مع مجلد قراءات المقرر.",
+    "en": "9 actual hours across the three units; the booklet is the core reading, with the course readings folder."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الوحدات",
+  "en": "Units"
+ },
+ "unitsTitle": {
+  "ar": "وحدات المقرر وساعاتها",
+  "en": "Course units and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر، ومجموعها ٣٠ ساعة فعلية: ١٣ محاضرة للمعلم الرئيسي، و٨ لمحاضر خارجي، و٩ نقاش.",
+  "en": "Hours from Table 1 of the course guidelines; 30 actual hours in total: 13 lecture with the main instructor, 8 with guest lecturers and 9 discussion."
+ },
+ "units": [
+  {
+   "n": 1,
+   "ar": "الوحدة الأولى: مقدمة في الإدارة الدفاعية (مفاهيمها العامة، وأبعادها الوظيفية والإستراتيجية، وهيكلها)",
+   "en": "Unit 1: Introduction to defence management (general concepts, functional and strategic dimensions, structure)",
+   "h": {
+    "lec": 3,
+    "disc": 2
+   }
+  },
+  {
+   "n": 2,
+   "ar": "الوحدة الثانية: التخطيط الدفاعي (مفاهيمه، وعلاقته بالإستراتيجيات الوطنية، والبيئة الأمنية المستقبلية، ومستوياته وأنواعه)",
+   "en": "Unit 2: Defence planning (concepts, link to the national strategies, the future security environment, levels and types)",
+   "h": {
+    "lec": 5,
+    "ext": 2,
+    "disc": 3
+   }
+  },
+  {
+   "n": 3,
+   "ar": "الوحدة الثالثة: بناء القدرات العسكرية (مقدمته، وإدارة الموارد والاستحواذ، والإدارة المالية، والإدارة الإستراتيجية للموردين)",
+   "en": "Unit 3: Building military capabilities (introduction, resource management and acquisition, financial management, strategic supplier management)",
+   "h": {
+    "lec": 5,
+    "ext": 6,
+    "disc": 4
+   }
+  }
+ ]
+}

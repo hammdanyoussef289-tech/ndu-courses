@@ -601,7 +601,83 @@
    "ar": "الإدارة الدفاعية",
    "en": "Defense Management",
    "h": 2,
-   "s": 2
+   "s": 2,
+   "slug": "dm",
+   "code": "MMS-DM-750",
+   "book": {
+    "ar": "كراس «الإدارة الدفاعية» — الطبعة الأولى، محرم ١٤٤٨هـ",
+    "en": "Booklet: Defence Management, 1st edition, Muharram 1448 AH"
+   },
+   "bank": "data/dm-bank.json",
+   "info": "data/dm-info.json",
+   "searchEx": {
+    "ar": "مثل: الاستحواذ",
+    "en": "e.g. الاستحواذ (acquisition)"
+   },
+   "chaptersEn": {
+    "1": "General concepts in defence management",
+    "2": "Functional and strategic dimensions of defence management",
+    "3": "The structure of defence management",
+    "4": "General concepts in defence planning",
+    "5": "Defence planning and the national strategies",
+    "6": "The future security environment",
+    "7": "Levels and types of planning",
+    "8": "Introduction to building military capabilities",
+    "9": "Resource management and military acquisition",
+    "10": "Financial management in the military",
+    "11": "Strategic supplier management"
+   },
+   "chLabelEn": {
+    "1": "Unit 1, Ch. 1",
+    "2": "Unit 1, Ch. 2",
+    "3": "Unit 1, Ch. 3",
+    "4": "Unit 2, Ch. 1",
+    "5": "Unit 2, Ch. 2",
+    "6": "Unit 2, Ch. 3",
+    "7": "Unit 2, Ch. 4",
+    "8": "Unit 3, Ch. 1",
+    "9": "Unit 3, Ch. 2",
+    "10": "Unit 3, Ch. 3",
+    "11": "Unit 3, Ch. 4"
+   },
+   "files": [
+    {
+     "key": "guide",
+     "ar": "دليل المراجعة",
+     "en": "Review guide",
+     "dar": "الكراس كاملاً، الوحدات الثلاث فصلاً وفقرة.",
+     "den": "The whole booklet, all three units, chapter by chapter and paragraph by paragraph.",
+     "href": "files/dm/review-guide.pdf",
+     "thumb": "assets/img/dm-thumb-review-guide.webp",
+     "pages": 57,
+     "mb": 2.2,
+     "shape": "portrait"
+    },
+    {
+     "key": "bridge",
+     "ar": "جسر الربط",
+     "en": "Linking bridge",
+     "dar": "المقرر كله على جسر واحد يربط فصوله من الهيكل إلى التخطيط إلى بناء القوة.",
+     "den": "The whole course on one bridge linking its chapters, from structure to planning to force building.",
+     "href": "files/dm/linking-bridge.pdf",
+     "thumb": "assets/img/dm-thumb-linking-bridge.webp",
+     "pages": 20,
+     "mb": 1.6,
+     "shape": "landscape"
+    },
+    {
+     "key": "guidelines",
+     "ar": "توجيهات المقرر",
+     "en": "Course guidelines",
+     "dar": "أهداف المقرر وتنظيمه في ثلاث وحدات، وتوجيهات الدروس ومحاور النقاش، وطريقة التقييم.",
+     "den": "The course objectives and its three units, the lesson guidance and discussion points, and how you are assessed.",
+     "href": "files/dm/course-guidelines.pdf",
+     "thumb": "assets/img/dm-thumb-course-guidelines.webp",
+     "pages": 28,
+     "mb": 0.51,
+     "shape": "portrait"
+    }
+   ]
   },
   {
    "id": "c09",

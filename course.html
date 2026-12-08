@@ -246,7 +246,7 @@
       items.appendChild(el('li', null, kids));
     });
     var right = el('article', { class: 'card about-assess' }, [el('h3', { class: 'h-font', text: ar ? 'توزيع التقييم' : 'How you are assessed' }), bar, items]);
-    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']]
+    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['ext', ar ? 'محاضر خارجي' : 'Guest lecturer'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']]
       .filter(function (h) { return I.units.some(function (u) { return u.h[h[0]]; }); }); // only the kinds of hour this course has
     var hasCh = I.units.some(function (u) { return u.ch; }); // and the book column only when a row names a chapter
     var tbl = el('table', { class: 'utbl' }, [
