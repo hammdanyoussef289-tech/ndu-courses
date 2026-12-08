@@ -535,6 +535,56 @@
     });
 
     /* ── update ── */
+    /* ── projection: where the student stands against the "excellent" line (90), and what the courses still to come need ── */
+    var GOAL = 90;
+    function paintProj(R) {
+      var box = $('proj');
+      box.hidden = !R; if (!R) return;
+      clear(box);
+      var e = el0, nf = function (x) { return fmt((Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '')); };
+      var remN = COURSES.length - R.n, need = R.remH ? (GOAL * TOTAL - R.mid * R.H) / R.remH : null;
+      var needLo = R.remH ? (GOAL * TOTAL - R.hi * R.H) / R.remH : null, needHi = R.remH ? (GOAL * TOTAL - R.lo * R.H) / R.remH : null;
+      var best = (R.mid * R.H + 100 * R.remH) / TOTAL, gap = R.mid - GOAL;
+      var st = !R.remH ? (R.mid >= GOAL ? 'ok' : 'no') : need <= Math.min(R.mid, GOAL) ? 'ok' : need <= 100 ? 'up' : 'no';
+      var verdict = ar
+        ? { ok: 'على المسار نحو الامتياز', up: 'الامتياز ممكن، ويحتاج رفع مستواك', no: R.remH ? 'الامتياز لم يعد ممكناً حسابياً' : 'دون الامتياز' }[st]
+        : { ok: 'On track for excellent', up: 'Excellent is within reach if you raise your level', no: R.remH ? 'Excellent is no longer reachable' : 'Below excellent' }[st];
+      if (!R.remH && R.mid >= GOAL) verdict = ar ? 'معدلك النهائي ممتاز' : 'Your final GPA is excellent';
+      box.className = 'card proj ' + st;
+      box.appendChild(e('div', { class: 'proj-h' }, [
+        e('h3', { class: 'h-font', text: ar ? 'نحو الامتياز (٩٠ من ١٠٠)' : 'Towards excellent (90 of 100)' }),
+        e('span', { class: 'proj-v', text: verdict })
+      ]));
+      // a bar from 70 to 100: the goal line, your GPA, and its range when grades are not exact
+      var pos = function (v) { return Math.max(0, Math.min(100, (v - 70) / 30 * 100)); };
+      var bar = e('div', { class: 'proj-bar', 'aria-hidden': 'true' }, [
+        e('i', { class: 'pb-goal', style: 'inset-inline-start:' + pos(GOAL) + '%' }),
+        R.hi > R.lo ? e('i', { class: 'pb-band', style: 'inset-inline-start:' + pos(R.lo) + '%;width:' + (pos(R.hi) - pos(R.lo)) + '%' }) : null,
+        e('i', { class: 'pb-you', style: 'inset-inline-start:' + pos(R.mid) + '%' }),
+        R.remH ? e('i', { class: 'pb-best', style: 'inset-inline-start:' + pos(best) + '%' }) : null
+      ]);
+      box.appendChild(bar);
+      box.appendChild(e('div', { class: 'proj-ax', 'aria-hidden': 'true' }, [e('span', { text: fmt(70) }), e('span', { text: fmt(80) }), e('span', { text: fmt(90) }), e('span', { text: fmt(100) })]));
+      var ul = e('ul', { class: 'proj-l' });
+      function li(k, v) { ul.appendChild(e('li', null, [e('span', { class: 'pk', text: k }), e('b', null, v)])); }
+      li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(R.mid) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap >= 0 ? (ar ? 'أعلى من ٩٠ بـ ' : 'above 90 by ') + nf(gap) : (ar ? 'أقل من ٩٠ بـ ' : 'below 90 by ') + nf(-gap) })]);
+      if (R.remH) {
+        var ng = classify(Math.max(0, need));
+        li(ar ? 'المطلوب في الباقي' : 'Needed in the rest',
+          need > 100 ? [ar ? 'أكثر من ١٠٠، أي غير ممكن' : 'more than 100: not possible']
+          : [(ar ? 'متوسط ' : 'an average of ') + nf(Math.max(0, need)) + (need > 0 ? ' (' + L(ng) + ')' : '') + (ar ? ' في ' + fmt(remN) + ' مقررات باقية (' + fmt(R.remH) + ' ساعة)' : ' over the ' + remN + ' remaining courses (' + R.remH + ' hours)')]);
+        if (!R.exactAll && needHi - needLo > 0.05 && need <= 100) li(ar ? 'بحسب درجاتك الفعلية' : 'Depending on your exact marks', [(ar ? 'بين ' : 'between ') + nf(Math.max(0, needLo)) + (ar ? ' و' : ' and ') + nf(Math.min(100, needHi))]);
+        li(ar ? 'إن حافظت على مستواك' : 'If you keep your level', [(ar ? 'تتخرج بمعدل ' : 'you graduate with ') + nf(R.mid) + ' (' + D(R.gMid) + ')']);
+        li(ar ? 'أعلى ما يمكن' : 'Best possible', [nf(best) + (ar ? ' إن حصلت على ١٠٠ في كل ما بقي' : ' with 100 in everything left')]);
+      } else {
+        li(ar ? 'النتيجة' : 'Result', [ar ? 'كل المقررات مُدخلة، وهذا معدلك النهائي' : 'Every course is in: this is your final GPA']);
+      }
+      box.appendChild(ul);
+      box.appendChild(e('p', { class: 'proj-n', text: ar
+        ? 'يُحسب على درجات المقررات التي أدخلتها وساعاتها في الخطة الأكاديمية (٥). الحد ٩٠ بداية تقدير «ممتاز» في سلم الخطة.'
+        : 'Worked out from the courses you entered and their hours in academic plan v5. 90 is where "Excellent" starts on the plan\'s scale.' }));
+    }
+
     function update(persist) {
       COURSES.forEach(paintRow);
       SEMS.forEach(function (S) {
@@ -545,7 +595,7 @@
       });
       var R = compute(sel, marks);
       lastR = R;
-      paintHero(R); paintMap(); paintRange(R); paintDock(R);
+      paintHero(R); paintProj(R); paintMap(); paintRange(R); paintDock(R);
       resetBtn.hidden = !R; if (!R) disarm();
       $('live').textContent = !R ? '' : R.exactAll ? T.liveExact(f2(R.mid), L(R.gMid) + ' ' + D(R.gMid)) : T.live(f2(R.mid), rangeText(R), L(R.gMid) + ' ' + D(R.gMid));
       if (persist) { save(sel); saveMarks(marks); }
