@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>تسجيل الدخول — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261208g">
+<link rel="stylesheet" href="css/site.css?v=20261208h">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261208g"></script>
+<script src="js/app.js?v=20261208h"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -29,7 +29,7 @@
     why: 'الحساب يحفظ تقدّمك في بنوك الأسئلة، فتجده على الجوال والحاسب. يكفي أي بريد إلكتروني.',
     off: 'الحسابات تُفعَّل بعد ربط قاعدة البيانات. إلى ذلك الحين تعمل الأسئلة ويُحفظ تقدّمك على هذا الجهاز.',
     checkMail: 'أُرسل رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.', signedIn: 'أنت مسجّل الدخول بالبريد:',
-    errCred: 'البريد أو كلمة المرور غير صحيحة.', errExists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول به.', errShort: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', errGen: 'تعذّر إكمال العملية. حاول مرة أخرى.', errRate: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', noReset: 'استعادة كلمة المرور بالبريد غير متاحة حالياً. تواصل مع مسؤول الموقع ليعيد تعيينها لك.', back: 'إلى الرئيسية'
+    errCred: 'البريد أو كلمة المرور غير صحيحة.', errExists: 'هذا البريد مسجّل مسبقاً، سجّل الدخول به.', errShort: 'كلمة المرور قصيرة: ٨ أحرف على الأقل.', errGen: 'تعذّر إكمال العملية. حاول مرة أخرى.', errRate: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', mailFail: 'تعذّر إرسال رسالة الاستعادة الآن. حاول بعد دقائق.', back: 'إلى الرئيسية'
   } : {
     title: 'Your account', inTab: 'Sign in', upTab: 'New account', email: 'Email', pass: 'Password', name: 'Name (optional)',
     passHint: 'At least 8 characters', go: 'Sign in', create: 'Create account', forgot: 'Forgot your password?', sendReset: 'Email me the link', fLead: 'Type the email you registered with and you will get a link to set a new password. If it is not there within a few minutes, check your junk folder.', backIn: 'Back to sign in',
@@ -37,7 +37,7 @@
     why: 'An account keeps your question-bank progress so you find it on your phone and computer. Any email works.',
     off: 'Accounts switch on once the database is connected. Until then the questions work and your progress is saved on this device.',
     checkMail: 'A confirmation link was sent to your email. Open it, then sign in.', signedIn: 'You are signed in as:',
-    errCred: 'The email or password is wrong.', errExists: 'This email is already registered; sign in with it.', errShort: 'The password is too short: at least 8 characters.', errGen: 'That did not work. Please try again.', errRate: 'Too many attempts. Wait a little and try again.', noReset: 'Password reset by email is not available yet. Contact the site admin to have it reset for you.', back: 'Go to the home page'
+    errCred: 'The email or password is wrong.', errExists: 'This email is already registered; sign in with it.', errShort: 'The password is too short: at least 8 characters.', errGen: 'That did not work. Please try again.', errRate: 'Too many attempts. Wait a little and try again.', mailFail: 'The reset email could not be sent right now. Try again in a few minutes.', back: 'Go to the home page'
   };
   document.title = L.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
   var ret = N.qs('next') || 'index.html';
@@ -58,7 +58,7 @@
       extra && extra.hint ? el('div', { class: 'hint', text: extra.hint }) : null
     ]);
   }
-  function msg(text, ok) { var m = box.querySelector('.msg'); if (m) m.remove(); if (text) box.insertBefore(el('p', { class: 'msg ' + (ok ? 'ok' : 'err'), role: ok ? 'status' : 'alert', text: text }), box.querySelector('form')); }
+  function msg(text, ok) { [].forEach.call(box.querySelectorAll('.msg,.tech'), function (n) { n.remove(); }); if (text) box.insertBefore(el('p', { class: 'msg ' + (ok ? 'ok' : 'err'), role: ok ? 'status' : 'alert', text: text }), box.querySelector('form')); }
 
   box.appendChild(el('h1', { class: 'h-font', text: L.title }));
   if (!sb) { box.appendChild(el('p', { class: 'msg ok', text: L.off })); box.appendChild(el('a', { class: 'btn pri big', href: 'index.html', text: L.back })); return; }
@@ -112,10 +112,13 @@
       sb.auth.resetPasswordForEmail(email, { redirectTo: to }).then(function (r) {
         b.disabled = false;
         if (!r.error) return msg(L.resetSent, true);
-        // Without a mail service of its own, the project can only email its owner, so students get this message instead.
+        // a mail-service failure says so, with Supabase's own words underneath so the cause can be found
         var m = (r.error.message || '').toLowerCase();
-        msg(m.indexOf('not authorized') > -1 || m.indexOf('smtp') > -1 || m.indexOf('sending') > -1 ? L.noReset : errText(r.error));
-      }).catch(function () { b.disabled = false; msg(L.noReset); });
+        if (m.indexOf('rate') > -1 || m.indexOf('too many') > -1 || r.error.status === 429) return msg(L.errRate);
+        msg(L.mailFail);
+        var tech = el('p', { class: 'muted tech', dir: 'ltr', style: 'font-size:12.5px;margin:-6px 0 14px;text-align:start', text: (r.error.status ? r.error.status + ' · ' : '') + (r.error.message || '') });
+        box.insertBefore(tech, form);
+      }).catch(function () { b.disabled = false; msg(L.mailFail); });
     });
     box.appendChild(form);
     box.appendChild(el('button', { type: 'button', class: 'linkbtn', text: L.backIn, onclick: function () { tab = 'in'; render(); } }));
