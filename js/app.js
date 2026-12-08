@@ -41,6 +41,18 @@
   function t(k) { return STR[LANG][k]; }
   function setLang(l) { try { localStorage.setItem('ndu.lang', l); } catch (e) {} location.reload(); }
   var AR = '٠١٢٣٤٥٦٧٨٩';
+  // Arabic counted nouns: 1 and 2 as words, 3–10 plural, 11–99 accusative singular, round hundreds singular
+  var FORMS = {
+    q: { one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالاً', k: 'سؤال' },
+    topic: { one: 'موضوع واحد', two: 'موضوعان', few: 'مواضيع', many: 'موضوعاً', k: 'موضوع' },
+    ch: { one: 'فصل واحد', two: 'فصلان', few: 'فصول', many: 'فصلاً', k: 'فصل' }
+  };
+  function countAr(n, f) {
+    f = typeof f === 'string' ? FORMS[f] : f;
+    if (n === 1) return f.one; if (n === 2) return f.two;
+    var r = n % 100;
+    return fmt(n) + ' ' + (r >= 3 && r <= 10 ? f.few : r >= 11 ? f.many : f.k);
+  }
   function fmt(x) { var s = String(x); return LANG === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR.charAt(+d); }).replace(/\./g, '٫') : s; }
   function pct(x) { return fmt(Math.round(x)) + (LANG === 'ar' ? '٪' : '%'); }
   /* Course weights use two decimals and the same rounding everywhere (home, course page, GPA calculator).
@@ -52,18 +64,23 @@
   function pick(o, base) { return LANG === 'en' ? (o[base + 'en'] || o.en || o[base + 'ar'] || o.ar) : (o[base + 'ar'] || o.ar); }
 
   /* ── tiny DOM helper: text only, never HTML from data ── */
+  // In Arabic a middle dot beside an Arabic-Indic digit reads as a zero (١ · ٥ looks like ١٠٥), so it becomes a comma there
+  function sep(v) {
+    return LANG === 'ar' && typeof v === 'string' && v.indexOf('·') > -1
+      ? v.replace(/([٠-٩٪])\s*·\s*/g, '$1، ').replace(/\s*·\s*([٠-٩])/g, '، $1') : v;
+  }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
       var v = attrs[k];
       if (v == null || v === false) return;
       if (k === 'class') n.className = v;
-      else if (k === 'text') n.textContent = v;
+      else if (k === 'text') n.textContent = sep(v);
       else if (k === 'html') n.innerHTML = v; /* static icon markup only */
       else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
       else n.setAttribute(k, v === true ? '' : v);
     });
-    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(sep(c)) : c); });
     return n;
   }
   var ICON = {
@@ -205,7 +222,7 @@
     var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
       el('button', { type: 'button', class: 'nbtn ghost', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
       el('a', { href: 'search.html', class: 'nbtn ghost icon' + (active === 'search' ? ' on' : ''), 'aria-label': t('search'), title: t('search'), 'aria-current': active === 'search' ? 'page' : null, html: ICON.search }),
-      el('a', { href: 'progress.html?c=od', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
+      el('a', { href: 'progress.html', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
     ]);
     var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
     var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost' + (active === 'login' ? ' on' : ''), text: t('signIn') });
@@ -246,7 +263,7 @@
   }
 
   window.NDU = {
-    LANG: LANG, t: t, fmt: fmt, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
+    LANG: LANG, t: t, fmt: fmt, countAr: countAr, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     header: header, footer: footer, localNote: localNote

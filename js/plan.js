@@ -17,7 +17,7 @@
     due: 'أقرب تسليم للبحث', tomorrow: 'غداً', key: 'أقرب موعد مهم', day: 'أقرب يوم دارس أو باحث', todayK: 'اليوم:',
     semStart: function (S) { return 'بداية ' + S; }, progEnd: 'نهاية البرنامج',
     left: 'باقي', done: 'انتهى', cur: 'الحالي', running: 'جارٍ', nowOn: 'الآن', today: 'اليوم',
-    starts: function (d) { return 'يبدأ ' + d; }, week: 'الأسبوع ', weeks: 'الأسبوع ',
+    starts: function (d) { return 'يبدأ ' + d; }, started: function (d) { return 'بدأ ' + d; }, week: 'الأسبوع ', weeks: 'الأسبوع ',
     semLen: function (n) { return n === 1 ? 'أسبوع واحد' : n === 2 ? 'أسبوعان' : (n <= 10 ? fmt(n) + ' أسابيع' : fmt(n) + ' أسبوعاً'); },
     unit: 'وحدة '
   } : {
@@ -30,7 +30,7 @@
     due: 'Next research deadline', tomorrow: 'Tomorrow', key: 'Next key date', day: 'Next study or research day', todayK: 'Today:',
     semStart: function (S) { return S + ' starts'; }, progEnd: 'Program ends',
     left: '', done: 'Done', cur: 'Current', running: 'Running', nowOn: 'Under way', today: 'Today',
-    starts: function (d) { return 'starts ' + d; }, week: 'Week ', weeks: 'Weeks ',
+    starts: function (d) { return 'starts ' + d; }, started: function (d) { return 'started ' + d; }, week: 'Week ', weeks: 'Weeks ',
     semLen: function (n) { return n + (n === 1 ? ' week' : ' weeks'); },
     unit: 'Unit: '
   };

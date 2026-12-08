@@ -131,6 +131,7 @@ html[lang=en] .bank-h h3{font-size:22px}
 .bank-h p{margin:0;font-size:14px;color:#E3F6F2}
 .bank-h .grow{flex:1 1 220px;min-width:0}
 .bank .intro{margin:0;padding:14px 20px 4px;font-size:14.5px;color:var(--mut)}
+.bank .intro.bnote{padding-top:4px;font-size:13px}
 .chlist{list-style:none;margin:0;padding:0 20px}
 .chlist>li{border-bottom:1px solid var(--line-2)}
 .chlist>li:last-child{border-bottom:0}
@@ -425,6 +426,9 @@ details.units[open] summary .caret{transform:rotate(180deg)}
 .utbl td{padding:8px 10px;border-top:1px solid var(--line-2);vertical-align:top}
 .utbl .n{text-align:center;font-weight:800;color:var(--deep);white-space:nowrap}
 .utbl .pg{font-size:13px;color:var(--mut);white-space:nowrap}
+.utbl th.n{color:#fff}
+.utbl .pg-m{display:none}
+@media (max-width:560px){.utbl th.pgh,.utbl td.pg{display:none}.utbl .pg-m{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}}
 .utbl .un{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;background:var(--mint-soft);color:var(--teal-ink);font-size:12px;font-weight:800}
 .unote{margin:8px 18px 14px;font-size:12.5px;color:var(--mut)}
 .about .src{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
@@ -528,4 +532,8 @@ details.units[open] summary .caret{transform:rotate(180deg)}
 .spr{margin-top:12px}
 .smore{margin-top:14px}
 mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
-
+/* progress: switch between courses */
+.cswitch{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
+.cswitch a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--teal-ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.cswitch a:hover{border-color:var(--teal)}
+.cswitch a[aria-current=page]{background:var(--deep);border-color:var(--deep);color:#fff}

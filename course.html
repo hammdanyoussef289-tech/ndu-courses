@@ -23,13 +23,17 @@
 <script>
 (function () {
   var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, pct = N.pct;
-  var slug = N.qs('c') || 'od', CUR = null;
+  var slug = N.qs('c') || 'od', CUR = null, BW = null;
+  // nouns after "X of Y": 3–10 take the plural, 11 and up the accusative singular
+  var qNoun = function (n) { var r = n % 100; return r >= 3 && r <= 10 ? 'أسئلة' : r >= 11 ? 'سؤالاً' : 'سؤال'; };
+  var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
   N.header('course');
   document.getElementById('loading').textContent = N.t('loading');
 
   Promise.all([N.courseBySlug(slug), N.courseBySlug(slug).then(function (c) { return N.getJSON(c.meta.bank); })]).then(function (r) {
     var C = r[0], M = C.meta, bank = r[1].questions ? r[1] : r[1][0];
-    CUR = M;
+    CUR = M; BW = M.bookWord || { ar: 'الكراس', en: 'booklet' };
+    try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) { /* private mode */ }
     var sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
     document.title = (ar ? M.ar : M.en) + (ar ? ' — مكتبة المقررات' : ' — Course Library');
     var chName = function (k) { return ar ? bank.chapters[k] : N.t('chapter') + ' ' + k + ' — ' + (M.chaptersEn[k] || bank.chapters[k]); };
@@ -48,7 +52,7 @@
     hero.appendChild(el('ul', { class: 'chips' }, [
       el('li', { text: N.t('hoursAcad')(M.h) }),
       el('li', { text: N.pct2(M.h / C.total * 100) + ' ' + N.t('ofGpa') }),
-      el('li', { text: ar ? fmt(nCh) + ' فصول · ' + fmt(nTopics) + ' موضوعاً' : nCh + ' chapters · ' + nTopics + ' topics' }),
+      el('li', { text: ar ? N.countAr(nCh, 'ch') + ' · ' + N.countAr(nTopics, 'topic') : nCh + ' chapters · ' + nTopics + ' topics' }),
       el('li', { text: ar ? M.book.ar : M.book.en })
     ]));
 
@@ -68,7 +72,7 @@
       var strip = el('section', { class: 'card raised pstrip', 'aria-labelledby': 'h-progress' }, [
         el('div', { class: 'main' }, [
           el('h2', { id: 'h-progress', text: ar ? 'تقدّمك في المقرر' : 'Your progress in this course' }),
-          el('p', { class: 'bignum' }, [el('b', { text: fmt(st.done) }), el('span', { class: 'muted', text: (ar ? 'من ' + fmt(st.total) + ' سؤال · ' : 'of ' + st.total + ' questions · ') + pct(st.done / st.total * 100) })]),
+          el('p', { class: 'bignum' }, [el('b', { text: fmt(st.done) }), el('span', { class: 'muted', text: (ar ? 'من ' + fmt(st.total) + ' ' + qNoun(st.total) + ' · ' : 'of ' + st.total + ' questions · ') + pct(st.done / st.total * 100) })]),
           el('div', { class: 'bar', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (st.done / st.total * 100) + '%' })])
         ]),
         el('div', { class: 'tiles' }, [
@@ -118,12 +122,12 @@
           ])]));
         });
         topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + k, style: 'background:#F2FAF8;font-weight:700;color:#005E55' }, [
-          el('span', { text: ar ? 'اختبار الفصل كاملاً' : 'Full chapter test' }), el('span', { class: 'tc', text: fmt(c.total) + ' ' + (ar ? 'سؤالاً' : 'questions') })
+          el('span', { text: ar ? 'اختبار الفصل كاملاً' : 'Full chapter test' }), el('span', { class: 'tc', text: fmt(c.total) + ' ' + (ar ? qNoun(c.total) : 'questions') })
         ])]));
         chl.appendChild(el('li', null, [el('details', null, [
           el('summary', null, [
             el('div', { class: 'chrow' }, [el('span', { class: 'n', text: chName(k) }), el('span', { class: 'st ' + state, text: stText })]),
-            el('div', { class: 'chmeta', html: N.ICON.caret }, [ar ? fmt(c.topics) + ' مواضيع · ' + fmt(c.done) + ' من ' + fmt(c.total) + ' سؤالاً' : c.topics + ' topics · ' + c.done + ' of ' + c.total + ' questions']),
+            el('div', { class: 'chmeta', html: N.ICON.caret }, [ar ? N.countAr(c.topics, 'topic') + ' · ' + fmt(c.done) + ' من ' + fmt(c.total) + ' ' + qNoun(c.total) : c.topics + ' topics · ' + c.done + ' of ' + c.total + ' questions']),
             el('div', { class: 'bar thin', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (c.done / c.total * 100) + '%' })])
           ]),
           topics
@@ -142,11 +146,13 @@
           el('span', { class: 'ic', html: N.ICON.bank }),
           el('div', { class: 'grow' }, [
             el('h3', { class: 'h-font', id: 'h-bank', text: ar ? 'بنك الأسئلة التفاعلي' : 'Interactive question bank' }),
-            el('p', { text: ar ? fmt(bank.questions.length) + ' سؤال · ' + fmt(mc) + ' اختيار من متعدد · ' + fmt(tf) + ' صح وخطأ' : bank.questions.length + ' questions · ' + mc + ' multiple choice · ' + tf + ' true or false' })
+            el('p', { text: ar ? N.countAr(bank.questions.length, 'q') + (tf ? ' · ' + fmt(mc) + ' اختيار من متعدد · ' + fmt(tf) + ' صح وخطأ' : ' · كلها اختيار من متعدد')
+              : bank.questions.length + ' questions · ' + (tf ? mc + ' multiple choice · ' + tf + ' true or false' : 'all multiple choice') })
           ]),
           el('a', { class: 'btn white', href: 'quiz.html?c=' + slug + '&mode=continue', text: ar ? 'ابدأ التدريب' : 'Start practising' })
         ]),
-        el('p', { class: 'intro', text: ar ? 'افتح الفصل لترى مواضيعه. بعد كل إجابة يظهر الصواب وتعليله وموضعه في الكراس.' : 'Open a chapter to see its topics. After each answer you see the right choice, the reason, and where it is in the booklet.' }),
+        el('p', { class: 'intro', text: ar ? 'افتح الفصل لترى مواضيعه. بعد كل إجابة يظهر الصواب وتعليله وموضعه في ' + BW.ar + '.' : 'Open a chapter to see its topics. After each answer you see the right choice, the reason, and where it is in the ' + BW.en + '.' }),
+        M.bankNote ? el('p', { class: 'intro bnote', text: ar ? M.bankNote.ar : M.bankNote.en }) : null,
         chl,
         el('div', { class: 'modes' }, [
           el('div', { class: 'lbl', text: ar ? 'طرق أخرى للتدريب' : 'Other ways to practise' }),
@@ -154,9 +160,9 @@
             bigMode('quiz.html?c=' + slug + '&mode=exam', N.ICON.clock, ar ? 'محاكاة الاختبار' : 'Exam simulation',
               ar ? 'بمؤقت، والنتيجة في النهاية' : 'Timed; results at the end'),
             bigMode('quiz.html?c=' + slug + '&mode=mistakes', N.ICON.redo, ar ? 'مراجعة الأخطاء' : 'Mistakes review',
-              openN ? (ar ? fmt(openN) + ' ' + (openN === 1 ? 'سؤال' : openN === 2 ? 'سؤالان' : openN <= 10 ? 'أسئلة' : 'سؤالاً') + ' تنتظر المراجعة' : openN + ' waiting for review') : (ar ? 'لا شيء ينتظر المراجعة' : 'Nothing waiting'), openN),
+              openN ? (ar ? N.countAr(openN, 'q') + (openN === 1 ? ' ينتظر' : openN === 2 ? ' ينتظران' : ' تنتظر') + ' المراجعة' : openN + ' waiting for review') : (ar ? 'لا شيء ينتظر المراجعة' : 'Nothing waiting'), openN),
             bigMode('search.html?c=' + slug, N.ICON.search, ar ? 'ابحث في الأسئلة' : 'Search the questions',
-              ar ? 'مثل: مركز الثقل' : 'e.g. center of gravity')
+              M.searchEx ? (ar ? M.searchEx.ar : M.searchEx.en) : (ar ? 'مثل: مركز الثقل' : 'e.g. center of gravity'))
           ]),
           el('div', { class: 'row' }, [
             mode('quiz.html?c=' + slug + '&mode=sample', ar ? 'عيّنة متوازنة (٢٠ سؤالاً)' : 'Balanced sample (20)', true),
@@ -188,7 +194,7 @@
         sec.appendChild(el('article', { class: 'card map', 'aria-labelledby': 'h-map' }, [
           el('div', { class: 'txt' }, [
             el('h3', { class: 'h-font', id: 'h-map', text: ar ? 'الخريطة الذهنية' : 'Mind map' }),
-            el('p', { text: ar ? 'صفحة واحدة تربط مفاهيم الفصول الخمسة، من دليل المراجعة (ص ٣).' : 'One page linking the concepts of all five chapters, from the review guide (p. 3).' }),
+            el('p', { text: ar ? M.mindmap.dar : M.mindmap.den }),
             el('div', { class: 'acts' }, [
               el('a', { class: 'btn pri', href: M.mindmap.view, target: '_blank', rel: 'noopener', html: N.ICON.expand }, [ar ? 'عرض بالحجم الكامل' : 'View full size']),
               el('a', { class: 'btn', href: M.mindmap.download, download: '', text: ar ? 'تنزيل صورة' : 'Download image' })
@@ -207,8 +213,9 @@
     var Pl = window.NDUPlan, L = function (o) { return ar ? o.ar : o.en; };
     var facts = [];
     var pc = P && P.courses.filter(function (x) { return x.id === CUR.id; })[0];
-    if (pc && pc.w && pc.date) facts.push(Pl.weeks(pc.w[0], pc.w[1]) + ' · ' + Pl.W.starts(Pl.fdate(Pl.idx(pc.date), 'long')));
-    facts.push(ar ? 'الكراس ' + CUR.code + ' قراءة أساسية' : 'Booklet ' + CUR.code + ' is the core reading');
+    // an Arabic comma here: a middle dot after a digit reads like a zero
+    if (pc && pc.w && pc.date) facts.push(Pl.weeks(pc.w[0], pc.w[1]) + (ar ? '، ' : ' · ') + (Pl.idx(pc.date) <= Pl.today() ? Pl.W.started : Pl.W.starts)(Pl.fdate(Pl.idx(pc.date), 'long')));
+    facts.push(ar ? BW.ar + ' ' + CUR.code + ' قراءة أساسية' : cap(BW.en) + ' ' + CUR.code + ' is the core reading');
     var left = el('article', { class: 'card about-main' }, [
       el('h3', { class: 'h-font', text: ar ? 'نبذة' : 'Overview' }),
       el('p', { class: 'about-p', text: L(I.about) }),
@@ -239,13 +246,15 @@
       items.appendChild(el('li', null, kids));
     });
     var right = el('article', { class: 'card about-assess' }, [el('h3', { class: 'h-font', text: ar ? 'توزيع التقييم' : 'How you are assessed' }), bar, items]);
-    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']];
+    var HK = [['lec', ar ? 'محاضرة' : 'Lecture'], ['disc', ar ? 'نقاش' : 'Discussion'], ['app', ar ? 'تطبيق' : 'Application'], ['brief', ar ? 'إيجاز' : 'Briefing']]
+      .filter(function (h) { return I.units.some(function (u) { return u.h[h[0]]; }); }); // only the kinds of hour this course has
     var tbl = el('table', { class: 'utbl' }, [
-      el('thead', null, [el('tr', null, [el('th', { text: ar ? 'الوحدة' : 'Unit' }), el('th', { text: ar ? 'من الكراس' : 'Booklet' })].concat(HK.map(function (h) { return el('th', { class: 'n', text: h[1] }); })))]),
+      el('thead', null, [el('tr', null, [el('th', { text: I.unitLabel ? L(I.unitLabel) : (ar ? 'الوحدة' : 'Unit') }), el('th', { class: 'pgh', text: ar ? 'من ' + BW.ar : cap(BW.en) })].concat(HK.map(function (h) { return el('th', { class: 'n', text: h[1] }); })))]),
       el('tbody', null, I.units.map(function (u) {
+        var pgText = u.ch ? (ar ? 'الفصل ' + fmt(u.ch) + (u.pages ? ' · ص ' + fmt(u.pages) : '') : 'Ch. ' + u.ch + (u.pages ? ' · pp. ' + u.pages : '')) : '—';
         return el('tr', null, [
-          el('td', null, [el('span', { class: 'un', text: fmt(u.n) }), el('span', { text: L(u) })]),
-          el('td', { class: 'pg', text: u.ch ? (ar ? 'الفصل ' + fmt(u.ch) + ' · ص ' + fmt(u.pages) : 'Ch. ' + u.ch + ' · pp. ' + u.pages) : '—' })
+          el('td', null, [el('span', { class: 'un', text: fmt(u.n) }), el('span', { text: L(u) }), u.ch ? el('span', { class: 'pg-m', text: pgText }) : null]),
+          el('td', { class: 'pg', text: pgText })
         ].concat(HK.map(function (h) { return el('td', { class: 'n', text: u.h[h[0]] ? fmt(u.h[h[0]]) : '' }); })));
       }))
     ]);
@@ -253,9 +262,9 @@
       el('h2', { class: 'h-font', id: 'h-about', text: ar ? 'عن المقرر' : 'About the course' }),
       el('div', { class: 'about-grid' }, [left, right]),
       el('details', { class: 'card units' }, [
-        el('summary', null, [el('span', { text: ar ? 'وحدات المقرر وساعاتها' : 'Course units and their hours' }), el('span', { class: 'caret', html: N.ICON.caret })]),
+        el('summary', null, [el('span', { text: I.unitsTitle ? L(I.unitsTitle) : (ar ? 'وحدات المقرر وساعاتها' : 'Course units and their hours') }), el('span', { class: 'caret', html: N.ICON.caret })]),
         el('div', { class: 'tblwrap' }, [tbl]),
-        el('p', { class: 'unote', text: ar ? 'الساعات من الجدول رقم (١) في توجيهات المقرر.' : 'Hours from Table 1 of the course guidelines.' })
+        el('p', { class: 'unote', text: I.unitsNote ? L(I.unitsNote) : (ar ? 'الساعات من الجدول رقم (١) في توجيهات المقرر.' : 'Hours from Table 1 of the course guidelines.') })
       ]),
       el('p', { class: 'src', text: (ar ? 'المصدر: ' : 'Source: ') + L(I.source) })
     ]);

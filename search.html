@@ -27,24 +27,25 @@
   function iso(t) { return '\u2068' + t + '\u2069'; } // keeps a typed term in its own direction inside the sentence
   var T = ar ? {
     title: 'البحث في الأسئلة', alt: 'Search the questions', crumb: 'البحث',
-    lead: 'ابحث عن مصطلح أو فكرة في أسئلة المقررات وخياراتها وتعليلها من الكراس.',
+    lead: 'ابحث عن مصطلح أو فكرة في أسئلة المقررات وخياراتها وتعليلها.',
     ph: 'مثل: مركز الثقل', go: 'ابحث', all: 'كل المقررات', label: 'كلمة البحث', inCourse: 'المقرر',
     try: 'جرّب:', none: function (q) { return 'لا توجد أسئلة تذكر «' + iso(q) + '». جرّب كلمة أقصر أو مرادفاً.'; },
-    found: function (n, q) { return (n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : fmt(n) + (n <= 10 ? ' أسئلة' : ' سؤالاً')) + ' تذكر «' + iso(q) + '»'; },
-    more: 'عرض المزيد', why: 'التعليل من الكراس', practise: 'تدرّب على هذا الموضوع', right: 'الإجابة الصحيحة',
+    found: function (n, q) { return N.countAr(n, 'q') + ' تذكر «' + iso(q) + '»'; },
+    more: 'عرض المزيد', practise: 'تدرّب على هذا الموضوع', right: 'الإجابة الصحيحة',
     tf: 'صح أم خطأ', mc: 'اختيار من متعدد', t: 'صح', f: 'خطأ', short: 'اكتب حرفين على الأقل.'
   } : {
     title: 'Search the questions', alt: 'البحث في الأسئلة', crumb: 'Search',
-    lead: 'Find a term or idea in the course questions, their options and the booklet explanations. The questions are in Arabic.',
+    lead: 'Find a term or idea in the course questions, their options and their explanations. The questions are in Arabic.',
     ph: 'e.g. مركز الثقل', go: 'Search', all: 'All courses', label: 'Search term', inCourse: 'Course',
     try: 'Try:', none: function (q) { return 'No questions mention “' + iso(q) + '”. Try a shorter word or another term.'; },
     found: function (n, q) { return n + (n === 1 ? ' question mentions' : ' questions mention') + ' “' + iso(q) + '”'; },
-    more: 'Show more', why: 'Explanation from the booklet', practise: 'Practise this topic', right: 'Right answer',
+    more: 'Show more', practise: 'Practise this topic', right: 'Right answer',
     tf: 'True or false', mc: 'Multiple choice', t: 'صح', f: 'خطأ', short: 'Type at least two letters.'
   };
   document.title = T.title + (ar ? ' — مكتبة المقررات' : ' — Course Library');
   var LET = ['أ', 'ب', 'ج', 'د', 'هـ'];
-  var EXAMPLES = ['مركز الثقل', 'الحالة النهائية', 'خطوط العمليات', 'النهج العملياتي', 'الذروة', 'المعضلة'];
+  // example searches per course; with no course chosen, a few from each
+  var EXAMPLES = { od: ['مركز الثقل', 'الحالة النهائية', 'خطوط العمليات', 'النهج العملياتي', 'الذروة', 'المعضلة'], sr: ['الفروض', 'العينة', 'الاقتباس', 'المنهج الوصفي', 'خطة البحث', 'الهوامش'] };
 
   /* ── Arabic-aware matching: ignores diacritics and tatweel, and treats أ إ آ ا, ى ي, ة ه, ؤ و alike ── */
   var MARKS = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]';
@@ -113,7 +114,8 @@
         var secs = {}; b.sections.forEach(function (s) { secs[s.id] = s; });
         b.questions.forEach(function (q) {
           var s = secs[q.s];
-          DATA.push({ c: c, q: q, s: s, ch: b.chapters[s.ch], blob: norm([q.q, (q.o || []).join(' '), q.e, s.title].join(' ')) });
+          DATA.push({ c: c, q: q, s: s, ch: b.chapters[s.ch], why: b.why ? { ar: b.why, en: 'Explanation' } : { ar: 'التعليل من الكراس', en: 'Explanation from the booklet' },
+            blob: norm([q.q, (q.o || []).join(' '), q.e, s.title].join(' ')) });
         });
       });
     }));
@@ -129,7 +131,9 @@
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 
   function examples() {
-    return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(EXAMPLES.map(function (w) {
+    var keys = Object.keys(EXAMPLES).filter(function (k) { return [].some.call(cSel.options, function (o) { return o.value === k; }); });
+    var words = cSel.value && EXAMPLES[cSel.value] ? EXAMPLES[cSel.value] : [].concat.apply([], keys.map(function (k) { return EXAMPLES[k].slice(0, keys.length > 1 ? 3 : 6); }));
+    return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(words.map(function (w) {
       return el('button', { type: 'button', class: 'chip-btn', lang: 'ar', text: w, onclick: function () { qIn.value = w; run(true); } });
     })));
   }
@@ -184,7 +188,7 @@
       ]),
       el('p', { class: 'sq-t' }, [hl(q.q, res)]),
       ul,
-      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: T.why }), el('p', null, [hl(q.e, res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
+      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e, res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
       el('a', { class: 'btn soft spr', href: 'quiz.html?c=' + x.c.slug + '&mode=topic&s=' + x.s.id, dir: ar ? 'rtl' : 'ltr', text: T.practise })
     ]);
   }

@@ -1,0 +1,145 @@
+{
+ "source": {
+  "ar": "توجيهات مقرر البحث العلمي للعام الأكاديمي ١٤٤٨هـ (٢٠٢٦–٢٠٢٧م)، وبنية كتاب «البحث العلمي» MMS-SR-705 (الطبعة العشرون، صفر ١٤٤٨هـ).",
+  "en": "Scientific Research course guidelines for the academic year 1448 AH (2026–2027), and the structure of the course book MMS-SR-705 (20th edition, Safar 1448 AH)."
+ },
+ "about": {
+  "ar": "البحث العلمي أحد مقررات تطبيقات القائد والأركان في البرنامج، وغرضه تأهيل الدارسين للبحث والتحليل والمقارنة، وإكسابهم المعارف والمهارات المرتبطة بالاتجاهات الحديثة في القيادة ومهارات التفكير والتحليل. يُقدَّم في ثلاثة فصول من كتاب المقرر: مبادئ ومفاهيم عامة في كتابة البحث العلمي (تعريفه وخصائصه، والباحث والإشراف، وأنواع البحوث ومناهجها وأدواتها)، ثم الأسس العلمية في بناء البحث (اختيار الموضوع والعنوان، والخطة والفروض، والمصادر وتدوين المعلومات، والاقتباس والهوامش والتوثيق، والعلامات الإملائية)، ثم كتابة البحث وتنظيمه من المسودة والمقدمة إلى الخلاصة والاستنتاجات والتوصيات والملاحق وقائمة المراجع والمراجعة النهائية.",
+  "en": "Scientific Research is one of the leader-and-staff application courses of the programme. It prepares you to research, analyse and compare, and gives you the knowledge and skills tied to modern trends in leadership and to thinking and analysis. It is taught in three chapters of the course book: general principles and concepts of writing scientific research (definition and characteristics, the researcher and supervision, and the types, methods and tools of research); the scientific foundations of building research (choosing the topic and title, the plan and hypotheses, sources and note-taking, quotation, footnotes and documentation, and punctuation); and writing and organising the research, from the draft and introduction to the summary, conclusions and recommendations, appendices, reference list and final review."
+ },
+ "assessment": [
+  {
+   "k": "exam",
+   "pct": 100,
+   "ar": "الاختبار التحريري",
+   "en": "Written exam",
+   "note": {
+    "ar": "التقييم كله بالاختبار التحريري، ويقيس مستوى المعرفة والفهم لدى الدارس. بنك الأسئلة في هذه الصفحة يدرّبك عليه.",
+    "en": "The whole grade is the written exam, which measures your knowledge and understanding. The question bank on this page trains you for it."
+   }
+  }
+ ],
+ "methods": [
+  {
+   "ar": "المحاضرات",
+   "en": "Lectures",
+   "d": {
+    "ar": "١١ ساعة فعلية من ساعات المقرر الخمس عشرة، وهي كلها تعادل ساعة أكاديمية واحدة. مواضيعها وساعاتها في الجدول أدناه.",
+    "en": "11 of the course’s 15 actual hours, which together count as one academic hour. The table below lists the topics and hours."
+   }
+  },
+  {
+   "ar": "حلقات النقاش",
+   "en": "Discussion sessions",
+   "d": {
+    "ar": "٤ ساعات فعلية في الفصل الثاني: ساعتان لاختيار موضوع البحث (مشكلة البحث) وصياغة عنوانه، وساعتان لعناصر الخطة: العنوان والمشكلة والأهمية والأهداف، ثم المنهجية والدراسات السابقة والحدود المكانية والزمانية وقائمة المراجع.",
+    "en": "4 actual hours in Chapter 2: two on choosing the research topic (the research problem) and wording its title, and two on the elements of the plan: title, problem, significance and objectives, then methodology, previous studies, spatial and temporal limits, and the reference list."
+   }
+  },
+  {
+   "ar": "التحضير المسبق",
+   "en": "Preparation",
+   "d": {
+    "ar": "يُطلب منك التحضير لكل درس بقراءة فصله من الكتاب، والمشاركة بفاعلية في الفرق الأكاديمية، والاستعداد بوقت كافٍ للاختبار التحريري.",
+    "en": "You prepare each lesson by reading its chapter of the book, take an active part in the academic teams, and leave enough time to prepare for the written exam."
+   }
+  }
+ ],
+ "unitLabel": {
+  "ar": "الموضوع",
+  "en": "Topic"
+ },
+ "unitsTitle": {
+  "ar": "مواضيع المقرر وساعاتها",
+  "en": "Course topics and their hours"
+ },
+ "unitsNote": {
+  "ar": "الساعات من الجدول رقم (١) في توجيهات المقرر، ومجموعها ١٥ ساعة فعلية.",
+  "en": "Hours from Table 1 of the course guidelines; 15 actual hours in total."
+ },
+ "units": [
+  {
+   "n": 1,
+   "ar": "البحث: تعريفه وخصائصه وأهميته في تقديم المعارف",
+   "en": "Research: definition, characteristics and its role in advancing knowledge",
+   "ch": 1,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 2,
+   "ar": "الباحث وموهبة البحث، والإشراف العلمي وضرورته",
+   "en": "The researcher and research talent; academic supervision and why it matters",
+   "ch": 1,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 3,
+   "ar": "أنواع البحوث والرسائل الجامعية، ومناهج البحث العلمي وأساليبه",
+   "en": "Types of research and university theses; research methods and approaches",
+   "ch": 1,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 4,
+   "ar": "أدوات البحث العلمي",
+   "en": "Research tools",
+   "ch": 1,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 5,
+   "ar": "اختيار موضوع البحث، وصياغة عنوانه",
+   "en": "Choosing the research topic and wording its title",
+   "ch": 2,
+   "h": {
+    "lec": 2,
+    "disc": 2
+   }
+  },
+  {
+   "n": 6,
+   "ar": "خطة البحث، وفروضه، ومصادره",
+   "en": "The research plan, hypotheses and sources",
+   "ch": 2,
+   "h": {
+    "lec": 1,
+    "disc": 2
+   }
+  },
+  {
+   "n": 7,
+   "ar": "الاقتباس والهوامش، والتوثيق، والعلامات الإملائية",
+   "en": "Quotation and footnotes, documentation, punctuation",
+   "ch": 2,
+   "h": {
+    "lec": 1
+   }
+  },
+  {
+   "n": 8,
+   "ar": "كتابة مسودة البحث، وتنقيحها، ومقدمة البحث",
+   "en": "Writing the draft, revising it, and the introduction",
+   "ch": 3,
+   "h": {
+    "lec": 2
+   }
+  },
+  {
+   "n": 9,
+   "ar": "الخلاصة والاستنتاجات والملاحق، وقائمة المراجع والمصادر، ومراجعة البحث",
+   "en": "Summary, conclusions and appendices; the reference list; reviewing the research",
+   "ch": 3,
+   "h": {
+    "lec": 1
+   }
+  }
+ ]
+}
