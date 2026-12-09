@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209q">
+<link rel="stylesheet" href="css/site.css?v=20261209r">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209q"></script>
+<script src="js/app.js?v=20261209r"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -177,10 +177,9 @@
         btns.forEach(function (b, j) {
           b.disabled = true;
           if (j === ansIdx) { b.classList.add('good'); b.appendChild(el('span', { class: 'tg', text: j === k ? 'إجابتك صحيحة' : 'الإجابة الصحيحة' })); }
-          else if (j === k) {
-            b.classList.add('bad'); b.appendChild(el('span', { class: 'tg', text: 'إجابتك' }));
-            if (!tf && q.n && q.n[j]) b.parentNode.appendChild(el('p', { class: 'onote', text: q.n[j] }));
-          }
+          else if (j === k) { b.classList.add('bad'); b.appendChild(el('span', { class: 'tg', text: 'إجابتك' })); }
+          // every wrong option shows why it is wrong, whichever one was picked
+          if (j !== ansIdx && !tf && q.n && q.n[j]) b.parentNode.appendChild(el('p', { class: 'onote' + (j === k ? ' mine' : ''), text: q.n[j] }));
         });
         if (ok) right++; else { wrong++; if (wrongList.indexOf(q) < 0) wrongList.push(q); }
         N.record(slug, q.id, tf ? String(k === 0) : String(k), ok);
