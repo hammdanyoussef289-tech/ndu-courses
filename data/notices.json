@@ -5,5 +5,6 @@
   { "date": "2026-12-08", "course": "od", "type": "bank", "file": "course.html?c=od" },
   { "date": "2026-12-08", "course": "od", "type": "past", "file": "files/od/past-exam-questions.pdf" },
   { "date": "2026-12-08", "course": "od", "type": "exam", "file": "course.html?c=od" },
-  { "date": "2026-12-08", "type": "schedule", "text": { "ar": "أُضيف للموقع مع الحصة الحالية والوقت المتبقي", "en": "now on the site, with the current class and time left" }, "file": "schedule.html" }
+  { "date": "2026-12-08", "type": "schedule", "text": { "ar": "أُضيف للموقع مع الحصة الحالية والوقت المتبقي", "en": "now on the site, with the current class and time left" }, "file": "schedule.html" },
+  { "date": "2026-12-09", "course": "od", "type": "summary", "file": "files/od/line-of-operations.pdf" }
 ]

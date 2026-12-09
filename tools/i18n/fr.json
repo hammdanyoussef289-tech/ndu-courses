@@ -1014,5 +1014,9 @@
 "multiple choice": "choix multiple",
 "of the overall GPA": "de la moyenne générale",
 "Show more": "Afficher plus",
-"para. {0}/e ({1}) and ({2})": "par. {0}/e ({1}) et ({2})"
+"para. {0}/e ({1}) and ({2})": "par. {0}/e ({1}) et ({2})",
+"Preparing the file…": "Préparation du fichier…",
+"Tap to save": "Touchez pour enregistrer",
+"Line of operations": "Ligne d'opérations",
+"The whole course as one line of operations, from the current state to the desired end state: the concept matrix, the links between concepts, each chapter as a decisive point, then what is easily confused, the numbers and the sequences.": "Tout le cours sur une seule ligne d'opérations, de la situation actuelle à l'état final recherché : la matrice des concepts, les liens entre eux, chaque chapitre comme point décisif, puis ce qui prête à confusion, les nombres et les séquences."
 }

@@ -744,6 +744,18 @@
      "shape": "landscape"
     },
     {
+     "key": "line",
+     "ar": "خط العمليات",
+     "en": "Line of operations",
+     "dar": "المقرر كله خط عمليات واحد من الحالة الراهنة إلى الحالة النهائية المرغوبة: مصفوفة المفاهيم وصلاتها، وكل فصل نقطة حاسمة، ثم ما قد يلتبس والأعداد والتسلسلات.",
+     "den": "The whole course as one line of operations, from the current state to the desired end state: the concept matrix, the links between concepts, each chapter as a decisive point, then what is easily confused, the numbers and the sequences.",
+     "href": "files/od/line-of-operations.pdf",
+     "thumb": "assets/img/thumb-line-of-operations.webp",
+     "pages": 25,
+     "mb": 1.22,
+     "shape": "landscape"
+    },
+    {
      "key": "disc",
      "ar": "متطلبات حلقات النقاش",
      "en": "Discussion seminar requirements",
