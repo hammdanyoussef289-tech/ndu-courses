@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209i">
+<link rel="stylesheet" href="css/site.css?v=20261209j">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209i"></script>
+<script src="js/app.js?v=20261209j"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -263,13 +263,17 @@
           ]));
         }
         box.appendChild(el('p', { class: 'xlead', text: ar ? 'أسئلة من فصول المقرر كلها بنسبة حجمها، بين اختيار من متعدد وصح وخطأ. لكل سؤال دقيقة، ولا تظهر الإجابات إلا بعد التسليم.' : 'Questions from every chapter in proportion to its size, multiple choice and true or false. One minute per question; answers appear only after you hand in.' }));
-        var sizes = [20, 40, 60], pickN = 40;
+        // question counts are set per course in courses.json (examSizes); courses from Operational Art and Design on use 20, 40, 100.
+        // A count above the bank's size becomes the whole bank, so a short bank still offers a full-length exam.
+        var total = bank.questions.length, sizes = [];
+        (M.examSizes || [20, 40, 100]).forEach(function (n) { n = Math.min(n, total); if (sizes.indexOf(n) < 0) sizes.push(n); });
+        var pickN = sizes.indexOf(40) >= 0 ? 40 : sizes[Math.min(1, sizes.length - 1)];
         var fs = el('fieldset', { class: 'xsizes' }, [el('legend', { text: ar ? 'عدد الأسئلة' : 'Number of questions' })]);
         sizes.forEach(function (n) {
           var id = 'xs' + n;
           var inp = el('input', { type: 'radio', name: 'xsize', id: id, value: String(n), onchange: function () { pickN = n; } });
           if (n === pickN) inp.checked = true;
-          fs.appendChild(el('label', { for: id, class: 'xsize' }, [inp, el('b', { text: fmt(n) }), el('span', { text: ar ? 'سؤالاً · ' + mins(n) : 'questions · ' + mins(n) })]));
+          fs.appendChild(el('label', { for: id, class: 'xsize' }, [inp, el('b', { text: fmt(n) }), el('span', { text: ar ? (n % 100 >= 3 && n % 100 <= 10 ? 'أسئلة' : n % 100 >= 11 ? 'سؤالاً' : 'سؤال') + ' · ' + mins(n) : 'questions · ' + mins(n) })]));
         });
         box.appendChild(fs);
         box.appendChild(el('div', { class: 'acts' }, [fwd(el('button', { type: 'button', class: 'btn pri big', dir: ar ? 'rtl' : 'ltr', onclick: function () {

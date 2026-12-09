@@ -45,6 +45,7 @@
     "en": "book"
    },
    "bank": "data/sr-bank.json",
+   "examSizes": [20, 40, 60],
    "info": "data/sr-info.json",
    "searchEx": {
     "ar": "مثل: الفروض",
@@ -122,6 +123,7 @@
     "en": "book"
    },
    "bank": "data/ml-bank.json",
+   "examSizes": [20, 40, 60],
    "info": "data/ml-info.json",
    "searchEx": {
     "ar": "مثل: السيطرة العملياتية",
@@ -221,6 +223,7 @@
     "en": "booklets"
    },
    "bank": "data/gs-bank.json",
+   "examSizes": [20, 40, 60],
    "searchEx": {
     "ar": "مثل: التضخم",
     "en": "e.g. التضخم (inflation)"
@@ -394,6 +397,7 @@
     "en": "Booklet: Theories of War, 3rd edition, Rabi al-Awwal 1448 AH"
    },
    "bank": "data/tw-bank.json",
+   "examSizes": [20, 40, 60],
    "info": "data/tw-info.json",
    "searchEx": {
     "ar": "مثل: الحرب الخاطفة",
@@ -518,6 +522,7 @@
     "en": "Booklet: Strategy and Military Doctrine, 7th edition, 1448 AH"
    },
    "bank": "data/sd-bank.json",
+   "examSizes": [20, 40, 60],
    "info": "data/sd-info.json",
    "searchEx": {
     "ar": "مثل: المصالح الوطنية",
@@ -609,6 +614,7 @@
     "en": "Booklet: Defence Management, 1st edition, Muharram 1448 AH"
    },
    "bank": "data/dm-bank.json",
+   "examSizes": [20, 40, 60],
    "info": "data/dm-info.json",
    "searchEx": {
     "ar": "مثل: الاستحواذ",
