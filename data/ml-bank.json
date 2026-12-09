@@ -24,7 +24,9 @@
    "title": "الاتصال وعناصره، والاستماع والتحدث والحوار",
    "mc": 19,
    "tf": 0,
-   "para": "١–٢٠"
+   "para": "١–٢٠",
+   "en": "Communication and its elements; listening, speaking and dialogue",
+   "fr": "La communication et ses éléments ; écoute, prise de parole et dialogue"
   },
   {
    "id": "S2",
@@ -32,7 +34,9 @@
    "title": "أنواع الإيجاز وأساليب تقديمه والعرض الفعال",
    "mc": 11,
    "tf": 0,
-   "para": "١–١١"
+   "para": "١–١١",
+   "en": "Types of briefing, ways of delivering them, and effective presentation",
+   "fr": "Les types de briefing, leurs modes de présentation et la présentation efficace"
   },
   {
    "id": "S3",
@@ -40,7 +44,9 @@
    "title": "الكتابة العسكرية: مميزاتها وخطواتها",
    "mc": 8,
    "tf": 0,
-   "para": "١–٦"
+   "para": "١–٦",
+   "en": "Military writing: its features and steps",
+   "fr": "La rédaction militaire : caractéristiques et étapes"
   },
   {
    "id": "S4",
@@ -48,7 +54,9 @@
    "title": "التواصل المؤسسي والاجتماعات",
    "mc": 10,
    "tf": 0,
-   "para": "١–٦"
+   "para": "١–٦",
+   "en": "Institutional communication and meetings",
+   "fr": "La communication institutionnelle et les réunions"
   },
   {
    "id": "S5",
@@ -56,7 +64,9 @@
    "title": "الأوامر والسجلات والتقارير ودراسة الأركان",
    "mc": 19,
    "tf": 0,
-   "para": "١–١٠"
+   "para": "١–١٠",
+   "en": "Orders, records, reports and the staff study",
+   "fr": "Ordres, registres, comptes rendus et étude d'état-major"
   },
   {
    "id": "S6",
@@ -64,7 +74,9 @@
    "title": "التسلسل القيادي والسلطة وعلاقات القيادة والإسناد",
    "mc": 17,
    "tf": 0,
-   "para": "١–١١"
+   "para": "١–١١",
+   "en": "Chain of command, authority, and command and support relationships",
+   "fr": "Chaîne de commandement, autorité, et relations de commandement et de soutien"
   },
   {
    "id": "S7",
@@ -72,7 +84,9 @@
    "title": "تنظيم الأركان وأنواعها والتنسيق والإشراف",
    "mc": 8,
    "tf": 0,
-   "para": "١–١٠"
+   "para": "١–١٠",
+   "en": "Staff organisation and types, coordination and supervision",
+   "fr": "Organisation et types d'états-majors, coordination et supervision"
   },
   {
    "id": "S8",
@@ -80,7 +94,9 @@
    "title": "قيادة القوات المشتركة وهيئاتها",
    "mc": 9,
    "tf": 0,
-   "para": "١–٨"
+   "para": "١–٨",
+   "en": "Command of joint forces and its bodies",
+   "fr": "Le commandement des forces interarmées et ses organes"
   },
   {
    "id": "S9",
@@ -88,7 +104,9 @@
    "title": "قوة الواجب المشتركة وتنظيماتها وإداراتها",
    "mc": 14,
    "tf": 0,
-   "para": "١–٤"
+   "para": "١–٤",
+   "en": "The joint task force, its organisations and directorates",
+   "fr": "La force opérationnelle interarmées, ses organisations et ses directions"
   }
  ],
  "questions": [

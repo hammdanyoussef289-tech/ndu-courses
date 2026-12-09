@@ -39,42 +39,58 @@
   "fiqh": {
    "ar": "العقيدة والفقه والسلوك",
    "id": "c05",
-   "color": "#7A5A1E"
+   "color": "#7A5A1E",
+   "en": "Creed, Jurisprudence and Conduct",
+   "fr": "Croyance, jurisprudence et conduite"
   },
   "jcap": {
    "ar": "القدرات العسكرية في العمليات المشتركة",
    "id": "c10",
-   "color": "#00703B"
+   "color": "#00703B",
+   "en": "Military Capabilities in Joint Operations",
+   "fr": "Capacités militaires dans les opérations interarmées"
   },
   "air": {
    "ar": "القدرات العسكرية للقوات الجوية",
    "id": "c10",
-   "color": "#1F5FA8"
+   "color": "#1F5FA8",
+   "en": "Air Force Military Capabilities",
+   "fr": "Capacités militaires de l'armée de l'air"
   },
   "ad": {
    "ar": "القدرات العسكرية لقوات الدفاع الجوي",
    "id": "c10",
-   "color": "#6B3FA0"
+   "color": "#6B3FA0",
+   "en": "Air Defence Forces Military Capabilities",
+   "fr": "Capacités militaires des forces de défense aérienne"
   },
   "gr": {
    "ar": "بحث التخرج",
    "id": "c04",
    "slug": "gr",
-   "color": "#008272"
+   "color": "#008272",
+   "en": "Graduation Research",
+   "fr": "Mémoire de fin d'études"
   },
   "od": {
    "ar": "الفن والتصميم العملياتي",
    "id": "c09",
    "slug": "od",
-   "color": "#B3261E"
+   "color": "#B3261E",
+   "en": "Operational Art and Design",
+   "fr": "Art opératif et design opérationnel"
   },
   "adv": {
    "ar": "إرشاد أكاديمي",
-   "color": "#4A545C"
+   "color": "#4A545C",
+   "en": "Academic advising",
+   "fr": "Conseil pédagogique"
   },
   "guest": {
    "ar": "ضيف محاضر",
-   "color": "#A0522D"
+   "color": "#A0522D",
+   "en": "Guest lecturer",
+   "fr": "Conférencier invité"
   }
  },
  "days": [
@@ -394,5 +410,136 @@
     }
    ]
   }
- ]
+ ],
+ "i18n": {
+  "العقيد البحري الركن/ منصور المزيد": {
+   "en": "Staff Captain (Navy) Mansour Al-Mazyad",
+   "fr": "Capitaine de vaisseau d'état-major Mansour Al-Mazyad"
+  },
+  "العقيد الركن/ سعد العتيبي": {
+   "en": "Staff Colonel Saad Al-Otaibi",
+   "fr": "Colonel d'état-major Saad Al-Otaibi"
+  },
+  "العقيد الطيار الركن/ عايض عسيري": {
+   "en": "Staff Colonel (Pilot) Ayedh Asiri",
+   "fr": "Colonel pilote d'état-major Ayedh Asiri"
+  },
+  "العقيد الطيران الركن/ عبدالرحمن القحطاني": {
+   "en": "Staff Colonel (Air) Abdulrahman Al-Qahtani",
+   "fr": "Colonel (air) d'état-major Abdulrahman Al-Qahtani"
+  },
+  "العميد الركن/ تركي الدوسري": {
+   "en": "Staff Brigadier General Turki Al-Dosari",
+   "fr": "Général de brigade d'état-major Turki Al-Dosari"
+  },
+  "العميد الطيران الركن/ علي العمري": {
+   "en": "Staff Brigadier General (Air) Ali Al-Omari",
+   "fr": "Général de brigade aérienne d'état-major Ali Al-Omari"
+  },
+  "الدرعية": {
+   "en": "Diriyah hall",
+   "fr": "Salle Diriyah"
+  },
+  "الفرق الأكاديمية": {
+   "en": "Academic teams",
+   "fr": "Équipes pédagogiques"
+  },
+  "القاعات الدراسية": {
+   "en": "Classrooms",
+   "fr": "Salles de cours"
+  },
+  "تعلّم ذاتي": {
+   "en": "Self-study",
+   "fr": "Travail personnel"
+  },
+  "دخول القاعات ليس بعد الساعة ٠٧:١٠": {
+   "en": "Be in the hall by 07:10",
+   "fr": "Entrée dans les salles au plus tard à 07:10"
+  },
+  "أمر المهام الجوي": {
+   "en": "The air tasking order",
+   "fr": "L'ordre de mission aérienne (ATO)"
+  },
+  "اختبار مقرر الفن والتصميم العملياتي": {
+   "en": "Operational Art and Design exam",
+   "fr": "Examen d'art opératif et design opérationnel"
+  },
+  "اعتبارات التخطيط والتنفيذ للعمليات الجوية": {
+   "en": "Planning and execution considerations for air operations",
+   "fr": "Considérations de planification et de conduite des opérations aériennes"
+  },
+  "الاستهداف في العمليات الجوية المشتركة": {
+   "en": "Targeting in joint air operations",
+   "fr": "Le ciblage dans les opérations aériennes interarmées"
+  },
+  "الاستهداف في العمليات الجوية المشتركة، وأمر المهام الجوي": {
+   "en": "Targeting in joint air operations, and the air tasking order",
+   "fr": "Le ciblage dans les opérations aériennes interarmées, et l'ordre de mission aérienne"
+  },
+  "العمليات الجوية": {
+   "en": "Air operations",
+   "fr": "Les opérations aériennes"
+  },
+  "الفصل الثالث": {
+   "en": "Chapter 3",
+   "fr": "Chapitre 3"
+  },
+  "القواعد الفقهية وتطبيقاتها العسكرية": {
+   "en": "Jurisprudential maxims and their military applications",
+   "fr": "Les maximes juridiques et leurs applications militaires"
+  },
+  "القيادة والسيطرة في العمليات المشتركة": {
+   "en": "Command and control in joint operations",
+   "fr": "Commandement et contrôle dans les opérations interarmées"
+  },
+  "النهج العملياتي (إيجاز)": {
+   "en": "The operational approach (briefing)",
+   "fr": "L'approche opérationnelle (briefing)"
+  },
+  "تطبيقات المقرر (إيجاز دراسة الحالة)": {
+   "en": "Course applications (case study briefing)",
+   "fr": "Applications du cours (briefing d'étude de cas)"
+  },
+  "تقديم المقرر": {
+   "en": "Course introduction",
+   "fr": "Présentation du cours"
+  },
+  "ضيف محاضر": {
+   "en": "Guest lecturer",
+   "fr": "Conférencier invité"
+  },
+  "لقاء جماعي (المرشدون الأكاديميون)": {
+   "en": "Group meeting (academic advisers)",
+   "fr": "Réunion collective (conseillers pédagogiques)"
+  },
+  "مركز عمليات القوة الجوية": {
+   "en": "The air operations centre",
+   "fr": "Le centre d'opérations aériennes"
+  },
+  "مفاهيم جوية عامة، وأسس استخدام القوة الجوية": {
+   "en": "General air concepts, and the principles of employing air power",
+   "fr": "Notions aériennes générales, et principes d'emploi de la puissance aérienne"
+  },
+  "مفاهيم عامة لقوات الدفاع الجوي، واستخدام قوات الدفاع الجوي": {
+   "en": "General concepts of air defence forces, and their employment",
+   "fr": "Notions générales sur les forces de défense aérienne, et leur emploi"
+  },
+  "مفهوم العمليات الجوية، والقيادة والسيطرة في العمليات الجوية المشتركة": {
+   "en": "The concept of air operations, and command and control in joint air operations",
+   "fr": "Le concept des opérations aériennes, et le commandement et contrôle dans les opérations aériennes interarmées"
+  },
+  "منهجية التصميم العملياتي (تعلم تعاوني)": {
+   "en": "Operational design methodology (collaborative learning)",
+   "fr": "Méthodologie du design opérationnel (apprentissage collaboratif)"
+  },
+  "استبانة مقرر الفن والتصميم العملياتي": {
+   "en": "Operational Art and Design course survey",
+   "fr": "Questionnaire d'évaluation du cours d'art opératif et design opérationnel"
+  },
+  "البرنامج الأسبوعي لبرنامج ماجستير العلوم العسكرية (٥٣)، الفصل الأكاديمي الثالث، الأسبوع ١٧؛ ويضاف إليه يوم الأربعاء ٩ ديسمبر من برنامج الأسبوع ١٦ (الفصل الثاني)": {
+   "en": "Weekly programme of the Master of Military Sciences (53), semester 3, week 17; plus Wednesday 9 December from the week-16 programme (semester 2)",
+   "fr": "Programme hebdomadaire du master en sciences militaires (53), semestre 3, semaine 17 ; plus le mercredi 9 décembre, tiré du programme de la semaine 16 (semestre 2)"
+  }
+ },
+ "_i18nNote": "Each Arabic text shown in the schedule (topic, lecturer, hall, note, source) needs a line here with its English and French; a missing line falls back to Arabic."
 }

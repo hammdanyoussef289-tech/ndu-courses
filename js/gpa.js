@@ -158,7 +158,7 @@
     ]));
     ph.appendChild(el0('div', { class: 'eyebrow' }, [el0('span', { class: 'pill-mint', text: T.pill }), el0('span', { class: 'code', text: N.t('program') })]));
     ph.appendChild(el0('h1', { class: 'h-font', text: T.title }));
-    ph.appendChild(ar ? el0('p', { class: 'alt', lang: 'en', text: T.alt }) : el0('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+    if (ar) ph.appendChild(el0('p', { class: 'alt', lang: 'en', text: T.alt }));
     ph.appendChild(el0('p', { class: 'lead' }, rich(T.lede(TOTAL))));
     ph.appendChild(el0('ul', { class: 'chips' }, [
       el0('li', { text: N.t('courses')(COURSES.length) }),

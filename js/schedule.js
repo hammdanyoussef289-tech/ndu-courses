@@ -2,7 +2,7 @@
    Data: data/schedule.json, one file per study week, replaced each week from the official programme.
    Times are Riyadh time whatever the device's zone. ?now=2026-12-15T08:40 shows any moment. */
 (function () {
-  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt;
+  var N = window.NDU, el = N.el, ar = N.LANG === 'ar', fmt = N.fmt, LA = ar ? 'ar' : null;
   var TZ = 'Asia/Riyadh';
   var DAY = ar ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MON = ar ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -24,7 +24,7 @@
   function gdate(i, noDay) { var d = new Date(i * 864e5); return (noDay ? '' : DAY[d.getUTCDay()] + ' ') + fmt(d.getUTCDate()) + ' ' + MON[d.getUTCMonth()] + ' ' + fmt(d.getUTCFullYear()); }
   function hijri(i) {
     try {
-      return new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-islamic-umalqura-nu-arab' : 'en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(i * 864e5 + 43200000));
+      return new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-islamic-umalqura-nu-arab' : N.UI + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(i * 864e5 + 43200000));
     } catch (e) { return ''; }
   }
   function hm(m) { var h = Math.floor(m / 60), x = m % 60, s = (h < 10 ? '0' : '') + h + ':' + (x < 10 ? '0' : '') + x; return ar ? fmt(s) : s; }
@@ -48,6 +48,17 @@
   // each day's items with real start and end minutes
   function prep(S) {
     var P = {}; S.periods.forEach(function (p) { P[p.n] = p; });
+    // English and French: the week's Arabic texts are swapped for their lines in S.i18n (a missing line stays Arabic)
+    if (!ar && !S.local) {
+      var tr = function (v) { var x = v && S.i18n && S.i18n[v]; return x ? (N.UI === 'fr' ? x.fr || x.en : x.en) || v : v; };
+      Object.keys(S.courses).forEach(function (k) { var c = S.courses[k]; c.ar = N.tx(c); });
+      S.source = tr(S.source);
+      S.days.forEach(function (D) {
+        if (D.allDay) D.allDay.t = tr(D.allDay.t);
+        D.items.forEach(function (it) { ['t', 'by', 'note', 'hall'].forEach(function (k) { if (it[k]) it[k] = tr(it[k]); }); });
+      });
+      S.local = true;
+    }
     S.days.forEach(function (D) {
       D.i = idx(D.date);
       D.items.forEach(function (it) {
@@ -112,10 +123,10 @@
           var C = it.C, link = C.slug ? 'course.html?c=' + C.slug : null;
           return el('div', { class: 'nit' + (it.kind === 'exam' ? ' ex' : ''), style: '--cc:' + C.color }, [
             lab ? el('span', { class: 'nl', text: lab }) : null,
-            link ? el('a', { class: 'nc', href: link, lang: 'ar', text: C.ar }) : el('b', { class: 'nc', lang: 'ar', text: C.ar }),
-            it.t && it.t !== C.ar ? el('span', { class: 'nt', lang: 'ar', text: it.t }) : null,
+            link ? el('a', { class: 'nc', href: link, lang: LA, text: C.ar }) : el('b', { class: 'nc', lang: LA, text: C.ar }),
+            it.t && it.t !== C.ar ? el('span', { class: 'nt', lang: LA, text: it.t }) : null,
             el('span', { class: 'nm' }, [span2(it.a, it.b), it.hall ? ' · ' + it.hall : '', it.by ? ' · ' + it.by : '']),
-            it.note ? el('span', { class: 'nn', lang: 'ar', text: it.note }) : null
+            it.note ? el('span', { class: 'nn', lang: LA, text: it.note }) : null
           ]);
         }
         if (st.ph === 'now' || st.ph === 'before' || st.ph === 'break') {
@@ -126,7 +137,7 @@
           body.appendChild(rg);
           var lab = st.ph === 'now' ? (focus.kind === 'exam' ? (ar ? 'الاختبار جارٍ' : 'Exam in progress') : pnames(focus)) : st.ph === 'before' ? (focus.kind === 'exam' ? (ar ? 'اليوم اختبار' : 'Exam today') : (ar ? 'أول حصة اليوم' : 'First class today')) : (ar ? 'الحصة التالية' : 'Next class');
           var col = el('div', { class: 'ncol' }, [item(focus, lab)]);
-          if (st.ph === 'now' && st.next) col.appendChild(el('div', { class: 'nnext' }, [el('span', { class: 'nl', text: ar ? 'بعدها' : 'Then' }), el('span', { lang: 'ar', text: st.next.C.ar + (st.next.t && st.next.t !== st.next.C.ar ? ' · ' + st.next.t : '') }), el('span', { class: 'nm', text: hm(st.next.a) })]));
+          if (st.ph === 'now' && st.next) col.appendChild(el('div', { class: 'nnext' }, [el('span', { class: 'nl', text: ar ? 'بعدها' : 'Then' }), el('span', { lang: LA, text: st.next.C.ar + (st.next.t && st.next.t !== st.next.C.ar ? ' · ' + st.next.t : '') }), el('span', { class: 'nm', text: hm(st.next.a) })]));
           if (st.ph === 'now' && !st.next) col.appendChild(el('div', { class: 'nnext' }, [el('span', { class: 'nl', text: ar ? 'آخر حصة اليوم' : 'Last class today' })]));
           body.appendChild(col);
         } else if (st.ph === 'done' || st.ph === 'off') {
@@ -142,7 +153,7 @@
           body.appendChild(el('div', { class: 'nidle' }, [el('b', { text: ar ? 'لم يُنشر جدول هذا الأسبوع بعد' : 'This week\'s schedule is not up yet' }), el('span', { text: ar ? 'يظهر هنا حين يُضاف.' : 'It will show here once added.' })]));
         }
         var D = st.D;
-        if (D && D.allDay) card.appendChild(el('p', { class: 'nall', lang: 'ar' }, [el('b', { text: ar ? 'طوال اليوم: ' : 'All day: ' }), D.allDay.t + ' (' + span2(mins(D.allDay.from), mins(D.allDay.to)) + ')']));
+        if (D && D.allDay) card.appendChild(el('p', { class: 'nall', lang: LA }, [el('b', { text: ar ? 'طوال اليوم: ' : 'All day: ' }), D.allDay.t + ' (' + span2(mins(D.allDay.from), mins(D.allDay.to)) + ')']));
         card.appendChild(el('a', { class: 'nmore', href: 'schedule.html' }, [ar ? 'جدول الأسبوع كاملاً' : 'The whole week', el('span', { html: N.ICON.fwd })]));
       }
       // the ring is ~96px inside on phones: smaller type for long readings (h:mm:ss)
@@ -178,7 +189,7 @@
       var panel = el('div', { class: 'wpanel', role: 'tabpanel' });
       var legend = el('ul', { class: 'wlegend' });
       var seen = {};
-      S.days.forEach(function (D) { D.items.forEach(function (it) { if (!seen[it.c]) { seen[it.c] = 1; legend.appendChild(el('li', { style: '--cc:' + it.C.color, lang: 'ar', text: it.C.ar })); } }); });
+      S.days.forEach(function (D) { D.items.forEach(function (it) { if (!seen[it.c]) { seen[it.c] = 1; legend.appendChild(el('li', { style: '--cc:' + it.C.color, lang: LA, text: it.C.ar })); } }); });
       S.days.forEach(function (D, k) {
         tabs.appendChild(el('button', { type: 'button', role: 'tab', class: 'wtab' + (D.i === T.d ? ' today' : ''), onclick: function () { show(k); } }, [
           el('b', { text: DAY[wday(D.i)] }), el('span', { text: gdate(D.i, true).replace(/ [^ ]+$/, '') }), D.i === T.d ? el('i', { text: ar ? 'اليوم' : 'Today' }) : null
@@ -195,7 +206,7 @@
         [].forEach.call(tabs.children, function (b, j) { b.setAttribute('aria-selected', String(j === k)); });
         panel.innerHTML = ''; nowLine = null;
         panel.appendChild(el('div', { class: 'wday' }, [el('h2', { class: 'h-font', text: gdate(D.i) }), el('span', { text: hijri(D.i) })]));
-        if (D.allDay) panel.appendChild(el('p', { class: 'nall', lang: 'ar' }, [el('b', { text: ar ? 'طوال اليوم: ' : 'All day: ' }), D.allDay.t + ' (' + span2(mins(D.allDay.from), mins(D.allDay.to)) + ')']));
+        if (D.allDay) panel.appendChild(el('p', { class: 'nall', lang: LA }, [el('b', { text: ar ? 'طوال اليوم: ' : 'All day: ' }), D.allDay.t + ' (' + span2(mins(D.allDay.from), mins(D.allDay.to)) + ')']));
         var ol = el('ol', { class: 'wline' });
         D.items.forEach(function (it, j) {
           var prev = D.items[j - 1];
@@ -205,11 +216,11 @@
             el('div', { class: 'wtime' }, [el('b', { text: hm(it.a) }), el('span', { text: hm(it.b) })]),
             el('div', { class: 'wcd' }, [
               el('span', { class: 'wp', text: pnames(it) }),
-              link ? el('a', { class: 'wc', href: link, lang: 'ar', text: C.ar }) : el('b', { class: 'wc', lang: 'ar', text: C.ar }),
-              it.t && it.t !== C.ar ? el('span', { class: 'wt', lang: 'ar', text: it.t }) : null,
-              it.by ? el('span', { class: 'wby', lang: 'ar', text: it.by }) : null,
-              it.note ? el('span', { class: 'wnote', lang: 'ar', text: it.note }) : null,
-              it.hall ? el('span', { class: 'whall', lang: 'ar', text: it.hall }) : null,
+              link ? el('a', { class: 'wc', href: link, lang: LA, text: C.ar }) : el('b', { class: 'wc', lang: LA, text: C.ar }),
+              it.t && it.t !== C.ar ? el('span', { class: 'wt', lang: LA, text: it.t }) : null,
+              it.by ? el('span', { class: 'wby', lang: LA, text: it.by }) : null,
+              it.note ? el('span', { class: 'wnote', lang: LA, text: it.note }) : null,
+              it.hall ? el('span', { class: 'whall', lang: LA, text: it.hall }) : null,
               el('i', { class: 'wbar' })
             ])
           ]));

@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0A4644">
 <title>مكتبة المقررات — ماجستير العلوم العسكرية</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209h">
+<link rel="stylesheet" href="css/site.css?v=20261209i">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209h"></script>
-<script src="js/schedule.js?v=20261209h"></script>
-<script src="js/plan.js?v=20261209h"></script>
+<script src="js/app.js?v=20261209i"></script>
+<script src="js/schedule.js?v=20261209i"></script>
+<script src="js/plan.js?v=20261209i"></script>
 </head>
 <body class="home">
 <header id="top"></header>
@@ -63,7 +63,7 @@
     el('button', { type: 'submit', class: 'btn pri sgo' }, [T.go])
   ]));
   hh.appendChild(el('p', { class: 'sex hex' }, [el('span', { text: T.try })].concat(['الردع', 'مركز الثقل', 'كلاوزفيتز', 'هيئة الأركان', 'التضخم'].map(function (w) {
-    return el('a', { class: 'chip-btn', lang: 'ar', href: 'search.html?q=' + encodeURIComponent(w), text: w });
+    return el('a', { class: 'chip-btn', lang: ar ? 'ar' : null, title: ar ? null : w, href: 'search.html?q=' + encodeURIComponent(w), text: N.gloss(w) });
   }))));
   var stats = el('div', { class: 'hstats' });
   hh.appendChild(stats);
@@ -180,7 +180,6 @@
     var live = !!c.slug, s = S[c.slug] || {};
     if (!live) return el('div', { class: 'card ccard off' }, [
       el('span', { class: 'cn', text: ar ? c.ar : c.en }),
-      ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
       el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
       el('span', { class: 'cs' }, [el('span', { class: 'badge soon', text: T.soon })])
     ]);
@@ -188,7 +187,6 @@
     var k = [
       el('span', { class: 'ctop' }, [el('span', { class: 'code', text: c.code || '' }), el('span', { class: 'ar-ic', html: N.ICON.fwd })]),
       el('span', { class: 'cn', text: ar ? c.ar : c.en }),
-      ar ? null : el('span', { class: 'cm', lang: 'ar', text: c.ar }),
       el('span', { class: 'cm', text: N.courseMeta(c.h, d.totalHours) }),
       el('span', { class: 'cchips' }, [
         s.nq ? el('span', { class: 'cchip q', html: N.ICON.bank }, [T.qn(s.nq)]) : null,
