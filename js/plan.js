@@ -155,8 +155,8 @@
     return el('div', { class: 'card cd ' + cls }, [
       el('div', { class: 'cd-k', text: label }),
       n == null ? null : el('div', { class: 'cd-n' },
-        n === 0 ? [el('b', { text: W.today })]
-        : n === 1 ? [el('b', { text: W.tomorrow })]
+        n === 0 ? [el('b', { class: 'w', text: W.today })]
+        : n === 1 ? [el('b', { class: 'w', text: W.tomorrow })]
         : (ar && n === 2) ? [el('span', { class: 'l', text: W.left }), el('b', { text: 'يومان' })] // «٢ يومان» is not Arabic
         : [W.left ? el('span', { class: 'l', text: W.left }) : null, el('b', { text: c.n }), el('span', { text: c.u })]),
       title ? el('div', { class: 'cd-t', text: title }) : null,

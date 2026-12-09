@@ -890,3 +890,18 @@ html[dir=rtl] .wtime{align-items:flex-start}
 html[dir=rtl] .nclk{align-items:flex-start}
 .wclk{margin:0 0 8px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
 .wclk b{font-size:18px;color:var(--deep);font-variant-numeric:tabular-nums}
+/* layout audit 2026-12-09: phone fixes */
+.nbtn{white-space:nowrap}
+.cd-n b.w{font-size:clamp(24px,7.8vw,40px)}
+.wtabs{padding-top:10px;margin-top:-10px}
+@media (max-width:560px){
+  .sform:has(.sc) .sbox{flex-basis:100%}
+  .sform .sc,.sform.big .sc{flex:1 1 0;min-width:0}
+  .opt:has(.tg){flex-wrap:wrap;row-gap:2px}
+  .opt .tg{flex-basis:100%;padding-inline-start:44px}
+  .sopts li:has(.tg){flex-wrap:wrap;row-gap:0}
+  .sopts .tg{flex-basis:100%;padding-inline-start:36px;margin-top:0}
+  .pit:has(> .st){position:relative}
+  .pit > .st{position:absolute;top:9px;inset-inline-end:10px}
+  .pit:has(> .st) .tx > .n{padding-inline-end:84px}
+}
