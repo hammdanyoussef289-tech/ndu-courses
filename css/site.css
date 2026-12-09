@@ -315,7 +315,7 @@ a.ccard:hover{border-color:var(--teal);color:var(--ink)}
 .cd.cd-day{border-top-color:var(--leaf)}
 .cd-k{font-size:13px;font-weight:700;color:var(--mut)}
 .cd-n{margin-top:2px;display:flex;align-items:baseline;gap:6px;color:var(--deep)}
-.cd-n b{font-size:40px;font-weight:800;line-height:1.15}
+.cd-n b{font-size:40px;font-weight:800;line-height:1.4}
 .cd-n span{font-size:16px;font-weight:700}
 .cd-n .l{font-size:14px;font-weight:700;color:var(--mut)}
 .cd-t{margin-top:2px;font-weight:800;font-size:15.5px;line-height:1.5}
