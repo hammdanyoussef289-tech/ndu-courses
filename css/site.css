@@ -823,7 +823,8 @@ html[dir=rtl] .nring svg{transform:rotate(-90deg) scaleY(-1)}
 .nring .rt{fill:none;stroke:var(--line-2);stroke-width:8}
 .nring .rf{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
 .nring .ncd{position:relative;font-size:24px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:-6px}
-.nring .nsub{position:absolute;top:62%;font-size:11.5px;color:var(--mut)}
+.nring .nsub{position:absolute;top:62%;font-size:11.5px;color:var(--mut);max-width:76%;line-height:1.2;white-space:nowrap}
+.nring .ncd{max-width:78%;white-space:nowrap}.nring .ncd.long{font-size:20px}
 .ncol{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .nit{border-inline-start:5px solid var(--cc);background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .nit .nl{font-size:12.5px;font-weight:800;color:var(--cc)}

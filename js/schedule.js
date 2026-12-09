@@ -38,9 +38,16 @@
   }
   function inWords(sec) {
     var m = Math.ceil(sec / 60);
-    if (m < 60) return ar ? (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : fmt(m) + (m <= 10 ? ' دقائق' : ' دقيقة')) : m + ' min';
+    if (m < 60) return ar ? arMin(m) : m + ' min';
     var h = Math.floor(m / 60), r = m % 60;
-    return ar ? (h === 1 ? 'ساعة' : h === 2 ? 'ساعتان' : fmt(h) + ' ساعات') + (r ? ' و' + fmt(r) + ' دقيقة' : '') : h + ' h' + (r ? ' ' + r + ' min' : '');
+    return ar ? (h === 1 ? 'ساعة' : h === 2 ? 'ساعتان' : fmt(h) + (h <= 10 ? ' ساعات' : ' ساعة')) + (r ? ' و' + arMin(r) : '') : h + ' h' + (r ? ' ' + r + ' min' : '');
+  }
+  // Arabic counted noun: 1 دقيقة, 2 دقيقتان, 3-10 دقائق, 11+ دقيقة
+  function arMin(m) { return m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : fmt(m) + (m <= 10 ? ' دقائق' : ' دقيقة'); }
+  // compact h:mm for long waits inside the ring
+  function hmShort(sec) {
+    var m = Math.ceil(sec / 60), h = Math.floor(m / 60), x = m % 60, t = h + ':' + (x < 10 ? '0' : '') + x;
+    return ar ? fmt(t) : t;
   }
 
   // each day's items with real start and end minutes
@@ -143,17 +150,25 @@
         if (D && D.allDay) card.appendChild(el('p', { class: 'nall', lang: 'ar' }, [el('b', { text: ar ? 'طوال اليوم: ' : 'All day: ' }), D.allDay.t + ' (' + span2(mins(D.allDay.from), mins(D.allDay.to)) + ')']));
         card.appendChild(el('a', { class: 'nmore', href: 'schedule.html' }, [ar ? 'جدول الأسبوع كاملاً' : 'The whole week', el('span', { html: N.ICON.fwd })]));
       }
+      // the ring is ~96px inside on phones: smaller type for long readings (h:mm:ss)
+      function setCd(t, sec) {
+        cd.textContent = t;
+        cd.classList.toggle('long', t.length >= 7);
+        cd.setAttribute('aria-label', inWords(sec));
+      }
       function live(T, st) {
         if (clk) clk.textContent = hms(T.s);
         if (!cd) return;
         var m = T.s;
         if (st.ph === 'now') {
           var a = st.cur.a * 60, b = st.cur.b * 60, f = (m - a) / (b - a);
-          cd.textContent = clock(b - m); sub.textContent = ar ? 'متبقٍّ على النهاية' : 'left';
+          setCd(clock(b - m), b - m); sub.textContent = ar ? 'متبقٍّ على النهاية' : 'left';
           ring.setAttribute('stroke-dashoffset', (R * (1 - f)).toFixed(1));
         } else {
           var to = st.next.a * 60, from = st.ph === 'break' ? st.prev.b * 60 : to - 3600, g = Math.min(1, Math.max(0, (m - from) / (to - from)));
-          cd.textContent = to - m > 5400 ? inWords(to - m) : clock(to - m); sub.textContent = ar ? 'على البداية' : 'to start';
+          var far = to - m > 5400;
+          setCd(far ? hmShort(to - m) : clock(to - m), to - m);
+          sub.textContent = far ? (ar ? 'ساعة حتى البداية' : 'h to start') : (ar ? 'حتى البداية' : 'to start');
           ring.setAttribute('stroke-dashoffset', (R * (1 - g)).toFixed(1));
         }
       }
