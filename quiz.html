@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209s">
+<link rel="stylesheet" href="css/site.css?v=20261209t">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209s"></script>
+<script src="js/app.js?v=20261209t"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -63,7 +63,8 @@
     function heading(t, s2, isAr) {
       head.innerHTML = '';
       head.appendChild(el('div', { style: 'margin-top:6px' }, [
-        el('p', { class: 'muted', style: 'margin:0;font-size:14px', text: (ar ? M.ar : M.en) + (s2 ? ' · ' + s2 : '') }),
+        // the course name and the line under it, kept apart by a thin bar (the « · » dot was too small to see next to Arabic letters)
+        el('p', { class: 'muted hsub', style: 'margin:0;font-size:14px' }, s2 ? [ar ? M.ar : M.en, ' ', el('span', { class: 'hsep', 'aria-hidden': 'true' }), ' ', s2] : [ar ? M.ar : M.en]),
         el('h1', { class: 'h-font', lang: isAr ? 'ar' : null, style: 'margin:2px 0 0;font-size:34px;line-height:1.4;color:#0A4644', text: t })
       ]));
       document.title = t + (ar ? ' — بنك الأسئلة' : ' — Question bank');
@@ -109,25 +110,30 @@
     }
     heading(title, sub, mode === 'topic');
 
-    /* ── the «next» button on the result screen: where to go after this round, from the student's saved progress ── */
+    /* ── the «next» button on the result screen. It follows the course page order exactly: each chapter's topics,
+       its «last year's questions» topic, then its full chapter test, then the next chapter; after the last one, the exam simulation. ── */
     var seen = {}; // answered in this round (the saved progress may still be on its way)
     function isOpen(s) { return bySec[s.id].some(function (q) { return !map[q.id] && !seen[q.id]; }); }
-    // the first topic with unanswered questions, starting after the given one and wrapping round to the start
-    function nextOpen(afterId) {
-      var L = bank.sections, i0 = afterId ? L.findIndex(function (s) { return s.id === afterId; }) + 1 : 0;
-      for (var j = 0; j < L.length; j++) { var s = L[(i0 + j) % L.length]; if (s.id !== afterId && isOpen(s)) return s; }
-      return null;
+    var steps = [];
+    Object.keys(bank.chapters).sort(function (a, b) { return a - b; }).forEach(function (k) {
+      bank.sections.forEach(function (s) { if (s.ch === +k) steps.push({ sec: s }); });
+      steps.push({ ch: k });
+    });
+    function stepAt(f) { return steps.findIndex(f); }
+    function stepAct(x, cont) {
+      if (!x) return { href: 'quiz.html?c=' + slug + '&mode=exam', text: ar ? 'التالي: محاكاة الاختبار' : 'Next: exam simulation' };
+      if (x.ch) return { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + x.ch, text: ar ? 'التالي: اختبار ' + N.chNo(M, bank, x.ch) + ' كاملاً' : 'Next: full chapter test (' + N.chNo(M, bank, x.ch) + ')' };
+      var s = x.sec, lead = cont ? (ar ? 'أكمل: ' : 'Continue: ') : s.past ? (ar ? 'التالي: ' : 'Next: ') : (ar ? 'الموضوع التالي: ' : 'Next topic: ');
+      return { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, text: lead + N.secT(s) };
     }
-    function topicAct(s) { return { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + N.secT(s) }; }
-    function examAct() { return { href: 'quiz.html?c=' + slug + '&mode=exam', text: ar ? 'التالي: محاكاة الاختبار' : 'Next: exam simulation' }; }
     function nextAct() {
-      if (mode === 'chapter') {
-        var ks = Object.keys(bank.chapters).sort(function (a, b) { return a - b; }), nk = ks[ks.indexOf(String(curCh)) + 1];
-        return nk ? { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + nk, text: (ar ? 'اختبار الفصل التالي: ' : 'Next chapter test: ') + chTitle(nk) } : examAct();
-      }
-      // a topic: the next unfinished topic; when every topic is done, the next one in the course order, then the exam
-      var s = nextOpen(mode === 'topic' ? curSec : null) || (mode === 'topic' ? nextSec : null);
-      return s ? topicAct(s) : examAct();
+      if (mode === 'topic') return stepAct(steps[stepAt(function (x) { return x.sec && x.sec.id === curSec; }) + 1]);
+      if (mode === 'chapter') return stepAct(steps[stepAt(function (x) { return x.ch === String(curCh); }) + 1]);
+      // review, sample, random: carry on from where the student was in the course before this round
+      var at = st.lastSec ? stepAt(function (x) { return x.sec && x.sec.id === st.lastSec; }) : -1;
+      if (at < 0) return stepAct(steps[0]);
+      if (isOpen(steps[at].sec)) return stepAct(steps[at], true);
+      return stepAct(steps[at + 1]);
     }
     function nextBtn(a) { return fwd(el('a', { class: 'btn pri big next', dir: ar ? 'rtl' : 'ltr', href: a.href }, [el('span', { text: a.text })])); }
 

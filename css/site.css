@@ -924,3 +924,5 @@ html[dir=rtl] .cd-n b.w{padding-top:16px}
 .lrow .btn.on{background:var(--deep);border-color:var(--deep);color:#fff}
 /* the «next» button on a quiz result: a full row of its own, long topic names wrap inside it */
 .summary .acts .btn.next{flex:1 1 100%;flex-wrap:nowrap;padding:10px 22px;line-height:1.5;text-align:center}
+/* quiz heading: a thin bar between the course name and the line under it */
+.hsub .hsep{display:inline-block;width:1.5px;height:.95em;margin:0 6px;vertical-align:-.1em;background:currentColor;opacity:.55;border-radius:1px}
