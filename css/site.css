@@ -212,7 +212,8 @@ a.ccard:hover{border-color:var(--teal);color:var(--ink)}
 .opt.good .lt{background:var(--green);color:#fff}.opt.good .tg{color:var(--green)}
 .opt.bad{border-color:var(--bad);background:var(--bad-bg)}
 .opt.bad .lt{background:var(--bad);color:#fff}.opt.bad .tg{color:var(--bad)}
-.onote{margin:6px 0 0;padding:0 14px;font-size:14px;color:var(--bad-ink)}
+.onote{margin:6px 0 0;padding:0 14px;font-size:14px;line-height:1.7;color:var(--mut)}
+.onote.mine{color:var(--bad-ink)}
 .fb{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .fb .v{margin:0;font-size:18px;font-weight:800}
 .fb .v.ok{color:var(--green)}
