@@ -6,19 +6,18 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
-<script src="js/plan.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
+<script src="js/plan.js?v=20261209u"></script>
 </head>
 <body>
 <header id="top"></header>
-<section class="hero">
+<section class="hero wait" aria-labelledby="c-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="hero"></div>
 </section>
-<main class="page lift wrap" id="main"><div class="card raised loading" id="loading"></div></main>
+<main class="page lift wrap" id="main"></main>
 <footer id="foot"></footer>
 <script>
 (function () {
@@ -29,48 +28,78 @@
   var qNoun = function (n) { var r = n % 100; return r >= 3 && r <= 10 ? 'أسئلة' : r >= 11 ? 'سؤالاً' : 'سؤال'; };
   var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
   N.header('course');
-  document.getElementById('loading').textContent = N.t('loading');
-
-  Promise.all([N.courseBySlug(slug), N.courseBySlug(slug).then(function (c) { return c.meta.bank ? N.getJSON(c.meta.bank) : null; })]).then(function (r) {
-    var C = r[0], M = C.meta, bank = r[1] ? (r[1].questions ? r[1] : r[1][0]) : null; // a course can have files and no question bank
-    CUR = M; BW = M.bookWord || { ar: 'الكراس', en: 'booklet' };
-    try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) { /* private mode */ }
-    var sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
+  /* The hero is drawn as soon as the course list arrives, before the question bank; the page body follows in one
+     piece. Nothing already on screen moves: the loading line sits inside the hero, the chip for chapters and topics
+     keeps its place (unseen) until the bank gives its numbers, and the building drawing appears once the hero has
+     its final height. */
+  var hero = document.getElementById('hero'), heroSec = hero.parentNode, main = document.getElementById('main');
+  var hLoad = el('p', { class: 'hload', role: 'status', text: N.t('loading') });
+  hero.appendChild(hLoad);
+  var chips = null, bookChip = null, chChip = null;
+  var cP = N.courseBySlug(slug);
+  var bankP = cP.then(function (c) { return c.meta.bank ? N.getJSON(c.meta.bank) : null; });
+  cP.then(function (C) {
+    var M = C.meta, sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
     document.title = (ar ? M.ar : M.en) + (ar ? ' — مكتبة المقررات' : ' — Course Library');
-    var chName = function (k) { return ar ? bank.chapters[k] : N.chNo(M, bank, k) + ' — ' + (M.chaptersEn[k] || bank.chapters[k]); };
-
-    /* hero */
-    var hero = document.getElementById('hero');
+    hLoad.remove();
     hero.appendChild(el('nav', { class: 'crumbs', 'aria-label': ar ? 'مسار التصفح' : 'Breadcrumb' }, [
       el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
       el('span', { text: ar ? sem.ar : sem.en }), el('span', { 'aria-hidden': 'true', text: '›' }),
       el('span', { 'aria-current': 'page', style: 'color:#fff', text: ar ? M.ar : M.en })
     ]));
     hero.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: ar ? sem.ar : sem.en }), el('span', { class: 'code', dir: 'ltr', text: M.code })]));
-    hero.appendChild(el('h1', { class: 'h-font', text: ar ? M.ar : M.en }));
+    hero.appendChild(el('h1', { class: 'h-font', id: 'c-h1', text: ar ? M.ar : M.en }));
     if (ar) hero.appendChild(el('p', { class: 'alt', lang: 'en', text: M.en }));
-    var nTopics = bank ? bank.sections.length : 0, nCh = bank ? Object.keys(bank.chapters).length : 0;
-    hero.appendChild(el('ul', { class: 'chips' }, [
+    bookChip = el('li', { text: ar ? M.book.ar : M.book.en });
+    chips = el('ul', { class: 'chips' }, [
       el('li', { text: N.t('hoursAcad')(M.h) }),
       el('li', { text: N.pct2(M.h / C.total * 100) + ' ' + N.t('ofGpa') }),
-      bank ? el('li', { text: ar ? N.countAr(nCh, 'ch') + ' · ' + N.countAr(nTopics, 'topic') : nCh + ' chapters · ' + nTopics + ' topics' }) : null,
-      el('li', { text: ar ? M.book.ar : M.book.en })
-    ]));
+      bookChip
+    ]);
+    if (M.bank) {
+      // a stand-in of about the same width, so the row does not wrap differently when the real numbers come
+      var gCh = Object.keys(M.chaptersEn || {}).length || 5;
+      chChip = el('li', { class: 'ph', 'aria-hidden': 'true', text: ar ? N.countAr(gCh, 'ch') + ' · ' + N.countAr(30, 'topic') : gCh + ' chapters · 30 topics' });
+      chips.insertBefore(chChip, bookChip);
+    }
+    hero.appendChild(chips);
+    heroSec.classList.remove('wait'); // the drawing shows with the hero text (no fade: a fade delays the page's largest paint)
+  }).catch(function () {});
+
+  Promise.all([cP, bankP]).then(function (r) {
+    var C = r[0], M = C.meta, bank = r[1] ? (r[1].questions ? r[1] : r[1][0]) : null; // a course can have files and no question bank
+    CUR = M; BW = M.bookWord || { ar: 'الكراس', en: 'booklet' };
+    try { localStorage.setItem('ndu.lastCourse', slug); } catch (e) { /* private mode */ }
+    var chName = function (k) { return ar ? bank.chapters[k] : N.chNo(M, bank, k) + ' — ' + (M.chaptersEn[k] || bank.chapters[k]); };
+    var nTopics = bank ? bank.sections.length : 0, nCh = bank ? Object.keys(bank.chapters).length : 0;
+    if (chChip) {
+      if (bank) { chChip.textContent = ar ? N.countAr(nCh, 'ch') + ' · ' + N.countAr(nTopics, 'topic') : nCh + ' chapters · ' + nTopics + ' topics'; chChip.className = ''; chChip.removeAttribute('aria-hidden'); }
+      else chChip.remove();
+    }
+    // then a loading card while your progress arrives
+    var loading = el('div', { class: 'card raised loading', id: 'loading', role: 'status', text: N.t('loading') });
+    main.appendChild(loading);
 
     return Promise.all([
       bank ? N.answers(slug) : {}, bank ? N.review(slug) : null,
       M.info ? N.getJSON(M.info).catch(function () { return null; }) : null,
-      N.getJSON('data/plan.json').catch(function () { return null; })
+      N.getJSON('data/plan.json').catch(function () { return null; }),
+      bank ? N.flags(slug).catch(function () { return null; }) : null,
+      bank ? N.lastExam(slug).catch(function () { return null; }) : null
     ]).then(function (rr) {
-      var map = rr[0], R = rr[1], info = rr[2], plan = rr[3];
+      var map = rr[0], R = rr[1], info = rr[2], plan = rr[3], F = rr[4], LX = rr[5];
       var st = bank ? N.stats(bank, map) : null;
       var openN = bank ? bank.questions.filter(function (q) { return R.open(q.id); }).length : 0;
-      document.getElementById('loading').remove();
-      var main = document.getElementById('main');
+      var flagN = F ? F.ids().filter(function (id) { return bank.questions.some(function (q) { return q.id === id; }); }).length : 0;
+      loading.remove();
       if (!bank) return noBank(main, info, plan);
 
-      /* the course exam: date, time, place and a countdown, shown until exam day is over */
-      if (info && info.exam) { var xc = examCard(info.exam); if (xc) main.appendChild(xc); }
+      /* the course exam: date, time, place and a countdown, shown until exam day is over;
+         then, in the two weeks before it, how ready you are and what to do today */
+      if (info && info.exam) {
+        var xc = examCard(info.exam, M); if (xc) main.appendChild(xc);
+        var rc = readyCard(info.exam, bank, st, map, R, openN, flagN, LX); if (rc) main.appendChild(rc);
+      }
 
       /* progress strip */
       var lastSec = st.lastSec ? st.bySec[st.lastSec] : null;
@@ -139,11 +168,11 @@
         ])]));
       });
       var mode = function (href, label, soft) { return el('a', { class: 'btn' + (soft ? ' soft' : ''), href: href, text: label }); };
-      var bigMode = function (href, icon, label, sub, badge) {
+      var bigMode = function (href, icon, label, sub, badge, tone) {
         return el('a', { class: 'mcard', href: href }, [
           el('span', { class: 'mi', html: icon }),
           el('span', { class: 'mt' }, [el('b', { text: label }), el('span', { text: sub })]),
-          badge ? el('span', { class: 'mb', text: fmt(badge) }) : null
+          badge ? el('span', { class: 'mb' + (tone ? ' ' + tone : ''), text: fmt(badge) }) : null
         ]);
       };
       var bankCard = el('article', { class: 'card bank', 'aria-labelledby': 'h-bank' }, [
@@ -161,11 +190,13 @@
         chl,
         el('div', { class: 'modes' }, [
           el('div', { class: 'lbl', text: ar ? 'طرق أخرى للتدريب' : 'Other ways to practise' }),
-          el('div', { class: 'mgrid' }, [
+          el('div', { class: 'mgrid four' }, [
             bigMode('quiz.html?c=' + slug + '&mode=exam', N.ICON.clock, ar ? 'محاكاة الاختبار' : 'Exam simulation',
               ar ? 'بمؤقت، والنتيجة في النهاية' : 'Timed; results at the end'),
             bigMode('quiz.html?c=' + slug + '&mode=mistakes', N.ICON.redo, ar ? 'مراجعة الأخطاء' : 'Mistakes review',
               openN ? (ar ? N.countAr(openN, 'q') + (openN === 1 ? ' ينتظر' : openN === 2 ? ' ينتظران' : ' تنتظر') + ' المراجعة' : openN + ' waiting for review') : (ar ? 'لا شيء ينتظر المراجعة' : 'Nothing waiting'), openN),
+            bigMode('quiz.html?c=' + slug + '&mode=flagged', N.ICON.flag, ar ? 'أسئلتي المعلَّمة' : 'My flagged questions',
+              flagN ? (ar ? (flagN === 1 ? 'سؤال واحد علّمته لتعود إليه' : flagN === 2 ? 'سؤالان علّمتهما لتعود إليهما' : N.countAr(flagN, 'q') + ' علّمتها لتعود إليها') : flagN + (flagN === 1 ? ' question' : ' questions') + ' you flagged') : (ar ? 'علّم أي سؤال لتجده هنا' : 'Flag any question to find it here'), flagN, 'gold'),
             bigMode('search.html?c=' + slug, N.ICON.search, ar ? 'ابحث في الأسئلة' : 'Search the questions',
               M.searchEx ? (ar ? M.searchEx.ar : M.searchEx.en) : (ar ? 'مثل: مركز الثقل' : 'e.g. center of gravity'))
           ]),
@@ -212,9 +243,13 @@
       }
       main.appendChild(sec);
     });
-  }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+  }).catch(function () {
+    var l = document.getElementById('loading');
+    if (l) l.textContent = N.t('loadErr'); else hLoad.textContent = N.t('loadErr');
+    heroSec.classList.remove('wait');
+  });
 
-  function examCard(X) {
+  function examCard(X, M) {
     var Pl = window.NDUPlan, t = Pl.today(), i = Pl.idx(X.date), n = i - t;
     if (n < 0) return null;
     var tm = function (h) { return ar ? fmt(h) : h; };
@@ -231,8 +266,105 @@
           row(N.ICON.home, ar ? 'المكان' : 'Place', ar ? X.place.ar : X.place.en),
           row(N.ICON.user, ar ? 'الدخول' : 'Entry', ar ? 'إلى القاعات قبل ' + tm(X.entry) : 'Be in the hall by ' + X.entry)
         ]),
+        calAdd(X, M),
         el('p', { class: 'xsrc muted', text: (ar ? 'المصدر: ' : 'Source: ') + (ar ? X.src.ar : X.src.en) })
       ])
+    ]);
+  }
+
+  /* «Add to my calendar»: the exam as a calendar file (iPhone, Outlook, Samsung…) or straight into Google Calendar.
+     The files are built from the course info by tools/build-ics.py, with a reminder the evening before and one
+     hour before entry. */
+  function calAdd(X, M) {
+    var lang = ar ? 'ar' : 'en', name = ar ? M.ar : M.en;
+    var title = ar ? 'اختبار مقرر ' + name : name + ' exam';
+    var z = function (d, t) { var p = d.split('-'), h = t.split(':'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], +h[0] - 3, +h[1])).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+    var details = ar ? 'الدخول إلى القاعات قبل ' + X.entry + '. ' + X.place.ar + '.' : 'Be in the hall by ' + X.entry + '. ' + X.place.en + '.';
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + z(X.date, X.from) + '/' + z(X.date, X.to) +
+      '&details=' + encodeURIComponent(details) + '&location=' + encodeURIComponent(ar ? X.place.ar : X.place.en) + '&ctz=Asia/Riyadh';
+    return el('details', { class: 'calx' }, [
+      el('summary', { html: N.ICON.cal }, [ar ? 'أضف إلى تقويمي' : 'Add to my calendar', el('span', { html: N.ICON.caret })]),
+      el('div', { class: 'calm' }, [
+        el('a', { href: 'data/ics/' + slug + '-exam-' + lang + '.ics' }, [ar ? 'تقويم الجوال' : 'Phone calendar', el('span', { text: ar ? 'لآيفون أو Outlook أو غيرهما، مع تنبيه مساء اليوم السابق وقبل الدخول بساعة' : 'iPhone, Outlook and others, with a reminder the evening before and an hour before entry' })]),
+        el('a', { href: g, target: '_blank', rel: 'noopener' }, [ar ? 'تقويم Google' : 'Google Calendar', el('span', { text: ar ? 'يفتح الموعد جاهزاً للحفظ' : 'Opens the event ready to save' })])
+      ])
+    ]);
+  }
+
+  /* ── «my readiness for the exam»: in the two weeks before it. A guide, not a forecast of the mark: the site has
+     no data that links these numbers to real exam results. ── */
+  function readyCard(X, bank, st, map, R, openN, flagN, LX) {
+    var Pl = window.NDUPlan, n = Pl.idx(X.date) - Pl.today();
+    if (n < 0 || n > 14) return null;
+    var total = st.total, done = st.done, left = total - done;
+    var mastered = bank.questions.filter(function (q) { var a = map[q.id]; return a && a.c && !R.open(q.id); }).length;
+    var since = new Date(Date.now() - 14 * 864e5).toISOString(), dayStart = new Date(), rN = 0, rR = 0, todayN = 0;
+    dayStart.setHours(0, 0, 0, 0); dayStart = dayStart.toISOString();
+    bank.questions.forEach(function (q) { var a = map[q.id]; if (!a || !a.at) return; if (a.at >= since) { rN++; if (a.c) rR++; } if (a.at >= dayStart) todayN++; });
+    var P = Math.round(mastered / total * 100), C = 2 * Math.PI * 40;
+    var ring = '<svg viewBox="0 0 96 96" aria-hidden="true"><circle class="rt" cx="48" cy="48" r="40"/><circle class="rf" cx="48" cy="48" r="40" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - P / 100)).toFixed(1) + '"/></svg>';
+    var ago = function (iso) {
+      var d = Pl.today() - Math.round(Date.UTC(new Date(iso).getFullYear(), new Date(iso).getMonth(), new Date(iso).getDate()) / 864e5);
+      if (ar) return d <= 0 ? 'اليوم' : d === 1 ? 'أمس' : d === 2 ? 'قبل يومين' : 'قبل ' + fmt(d) + (d <= 10 ? ' أيام' : ' يوماً');
+      return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
+    };
+    var tile = function (l, v, s) { return el('div', { class: 'tile' }, [el('div', { class: 'l', text: l }), el('div', { class: 'v', text: v }), el('div', { class: 's', text: s })]); };
+    var nq = function (k) { return ar ? N.countAr(k, 'q') : k + (k === 1 ? ' question' : ' questions'); };
+    // Arabic counted nouns with the case each sentence needs
+    var r100 = function (k) { return k % 100; };
+    var newQ = function (k) { return k === 1 ? 'سؤال جديد' : k === 2 ? 'سؤالان جديدان' : fmt(k) + (r100(k) >= 3 && r100(k) <= 10 ? ' أسئلة جديدة' : r100(k) >= 11 ? ' سؤالاً جديداً' : ' سؤال جديد'); };
+    var aboutQ = function (k) { return k === 2 ? 'سؤالين' : N.countAr(k, 'q'); }; // after «عن»
+    var answersN = function (k) { return k === 1 ? 'إجابة واحدة' : k === 2 ? 'إجابتين' : fmt(k) + (r100(k) >= 3 && r100(k) <= 10 ? ' إجابات' : ' إجابة'); };
+    var minsN = function (k) { return k === 1 ? 'دقيقة واحدة' : k === 2 ? 'دقيقتين' : fmt(k) + (r100(k) >= 3 && r100(k) <= 10 ? ' دقائق' : ' دقيقة'); };
+
+    /* today's work: the questions not yet answered, spread over the days left before the exam (from three days
+       out, the last day is kept for review), the open mistakes (up to 20), and a 40-question simulation when the
+       last one is more than three days old */
+    var days = n >= 3 ? n - 1 : n, per = left && days ? Math.ceil(left / days) : 0;
+    var rev = Math.min(openN, 20), sim = n >= 1 && done / total >= 0.5 && (!LX || Date.now() - Date.parse(LX.at) > 3 * 864e5);
+    var mins = per + rev + (sim ? 40 : 0);
+    var items = [];
+    if (per) items.push(ar ? newQ(per) : per + (per === 1 ? ' new question' : ' new questions'));
+    if (rev) items.push(ar ? N.countAr(rev, 'q') + ' من أخطائك للمراجعة' : rev + (rev === 1 ? ' mistake to review' : ' mistakes to review'));
+    if (sim) items.push(ar ? 'محاكاة من ٤٠ سؤالاً' : 'A 40-question simulation');
+    var plan;
+    if (n === 0) plan = [el('span', { class: 'rh', text: ar ? 'اليوم يوم الاختبار' : 'The exam is today' }),
+      el('span', { class: 'rd', text: ar ? 'إن اتسع الوقت فراجع أسئلتك المعلَّمة وأخطاءك المفتوحة، وكن في القاعة قبل ' + fmt(X.entry) + '.' : 'If there is time, go over your flagged questions and open mistakes, and be in the hall by ' + X.entry + '.' })];
+    else if (!items.length) plan = [el('span', { class: 'rh', text: ar ? 'خطة اليوم' : 'Today\'s plan' }),
+      el('span', { class: 'rd', text: ar ? 'أجبت عن أسئلة البنك كلها ولا أخطاء تنتظر. محاكاة أخرى تُبقيك في الإيقاع.' : 'You have answered the whole bank and no mistakes are waiting. Another simulation keeps you in rhythm.' })];
+    else {
+      // when the bank will be finished at this pace (from three days out, the day before the exam stays free for review)
+      var on = Pl.fdate(Pl.today() + days - 1, 'long').replace(/ \S+$/, '');
+      var finish = !per || days < 2 ? '' : n >= 3
+        ? (ar ? 'بهذا الإيقاع تُكمل البنك يوم ' + on + '، ويبقى اليوم الذي يسبق الاختبار للمراجعة.' : 'At this pace you finish the bank on ' + on + ', with the day before the exam left for review.')
+        : (ar ? 'بهذا الإيقاع تُكمل البنك غداً.' : 'At this pace you finish the bank tomorrow.');
+      plan = [el('span', { class: 'rh', text: ar ? 'خطة اليوم' : 'Today\'s plan' }),
+        el('ul', { class: 'rlist' }, items.map(function (t) { return el('li', { text: t }); })),
+        el('span', { class: 'rd', text: ar ? 'في نحو ' + minsN(mins) + '.' : 'About ' + mins + ' minutes in all.' }),
+        finish ? el('span', { class: 'rd', text: finish }) : null,
+        todayN ? el('span', { class: 'rd', text: ar ? 'أجبت اليوم عن ' + aboutQ(todayN) + '.' : 'You answered ' + todayN + (todayN === 1 ? ' question' : ' questions') + ' today.' }) : null];
+    }
+    var go = left && per ? 'quiz.html?c=' + slug + '&mode=continue' : openN ? 'quiz.html?c=' + slug + '&mode=mistakes' : 'quiz.html?c=' + slug + '&mode=exam&n=40';
+    var acts = [el('a', { class: 'btn pri big', href: go, text: n === 0 ? (ar ? 'راجع الآن' : 'Review now') : (ar ? 'ابدأ خطة اليوم' : 'Start today\'s plan') })];
+    if (openN && go.indexOf('mistakes') < 0) acts.push(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: (ar ? 'راجع أخطائي (' : 'Review my mistakes (') + fmt(openN) + ')' }));
+    if (flagN) acts.push(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=flagged', text: (ar ? 'أسئلتي المعلَّمة (' : 'My flagged questions (') + fmt(flagN) + ')' }));
+    if (go.indexOf('exam') < 0 && n >= 1) acts.push(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=exam&n=40', text: ar ? 'محاكاة ٤٠ سؤالاً' : '40-question simulation' }));
+    return el('section', { class: 'card raised rcard', 'aria-labelledby': 'h-ready' }, [
+      el('div', { class: 'rtop' }, [
+        el('div', { class: 'rring', role: 'img', 'aria-label': (ar ? 'الجاهزية ' : 'Readiness ') + pct(P), html: ring }, [el('b', { text: pct(P) })]),
+        el('div', null, [
+          el('h2', { class: 'h-font', id: 'h-ready', text: ar ? 'جاهزيتي للاختبار' : 'My readiness for the exam' }),
+          el('p', { text: ar ? 'نسبة أسئلة البنك التي أجبت عنها صحيحاً ولا تنتظر مراجعة. مؤشر للتوجيه، لا يتنبأ بالدرجة.' : 'The share of the bank you answered right that is not waiting for review. A guide, not a forecast of your mark.' })
+        ])
+      ]),
+      el('div', { class: 'rtiles' }, [
+        tile(ar ? 'التغطية' : 'Coverage', pct(done / total * 100), ar ? fmt(done) + ' من ' + nq(total) : done + ' of ' + total + ' questions'),
+        tile(ar ? 'الدقة في آخر ١٤ يوماً' : 'Accuracy, last 14 days', rN ? pct(rR / rN * 100) : '—', rN ? (ar ? 'من ' + answersN(rN) : 'from ' + rN + (rN === 1 ? ' answer' : ' answers')) : (ar ? 'لا إجابات في هذه المدة' : 'No answers in this period')),
+        tile(ar ? 'آخر محاكاة' : 'Last simulation', LX ? pct(LX.right / LX.total * 100) : '—', LX ? (ar ? nq(LX.total) + '، ' + ago(LX.at) : LX.total + ' questions, ' + ago(LX.at)) : (ar ? 'لم تجرّبها بعد' : 'Not tried yet')),
+        tile(ar ? 'أخطاء تنتظر المراجعة' : 'Mistakes to review', fmt(openN), openN ? (ar ? 'يعود كل خطأ حتى تصيبه مرتين' : 'each returns until right twice') : (ar ? 'لا شيء ينتظر' : 'Nothing waiting'))
+      ]),
+      el('div', { class: 'rplan' }, plan),
+      el('div', { class: 'racts' }, acts)
     ]);
   }
 

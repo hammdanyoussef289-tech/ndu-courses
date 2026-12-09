@@ -6,17 +6,16 @@
 <meta name="theme-color" content="#0A4644">
 <title>مكتبة المقررات — ماجستير العلوم العسكرية</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
-<script src="js/schedule.js?v=20261209t"></script>
-<script src="js/plan.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
+<script src="js/schedule.js?v=20261209u"></script>
+<script src="js/plan.js?v=20261209u"></script>
 </head>
 <body class="home">
 <header id="top"></header>
-<div id="nbar"></div>
-<section class="hero home-hero">
+<aside id="nbar" hidden></aside>
+<section class="hero home-hero" aria-labelledby="hh-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="hh"></div>
 </section>
@@ -55,7 +54,7 @@
   /* ── hero: title, search, live numbers ── */
   var hh = document.getElementById('hh');
   hh.appendChild(el('p', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.eyebrow })]));
-  hh.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
+  hh.appendChild(el('h1', { class: 'h-font', id: 'hh-h1', text: T.h1 }));
   hh.appendChild(el('p', { class: 'lead', text: T.lead }));
   var qIn = el('input', { type: 'search', name: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': N.t('search') });
   hh.appendChild(el('form', { class: 'sform big', role: 'search', action: 'search.html', method: 'get' }, [
@@ -65,44 +64,67 @@
   hh.appendChild(el('p', { class: 'sex hex' }, [el('span', { text: T.try })].concat(['الردع', 'مركز الثقل', 'كلاوزفيتز', 'هيئة الأركان', 'التضخم'].map(function (w) {
     return el('a', { class: 'chip-btn', lang: ar ? 'ar' : null, title: ar ? null : w, href: 'search.html?q=' + encodeURIComponent(w), text: N.gloss(w) });
   }))));
+  // the four numbers are drawn at once with a dash, and filled in when the data arrives, so the hero never grows
   var stats = el('div', { class: 'hstats' });
   hh.appendChild(stats);
-  function stat(v, l) { return el('div', { class: 'hstat' }, [el('b', { text: v }), el('span', { text: l })]); }
+  var statB = [T.sCourses, T.sQ, T.sF, T.sP].map(function (l) {
+    var b = el('b', { text: '—' });
+    stats.appendChild(el('div', { class: 'hstat ph' }, [b, el('span', { text: l })]));
+    return b;
+  });
+  function stat(k, v) { statB[k].textContent = v; statB[k].parentNode.classList.remove('ph'); }
 
   /* ── new-file notice bar: reads data/notices.json, newest first; a closed notice stays closed on this device ── */
   (function () {
-    var TY = { summary: ['ملخص', 'Summary'], bank: ['بنك أسئلة', 'Question bank'], guide: ['دليل', 'Guide'], notes: ['مذكرة', 'Notes'], file: ['ملف', 'File'], past: ['أسئلة العام الماضي', "Last year's questions"], exam: ['موعد الاختبار', 'Exam date'], schedule: ['جدول الأسبوع', "This week's classes"] };
-    var KEY = 'ndu.noticesClosed', closed = [];
+    var TY = { summary: ['ملخص', 'Summary'], bank: ['بنك أسئلة', 'Question bank'], guide: ['دليل', 'Guide'], notes: ['مذكرة', 'Notes'], file: ['ملف', 'File'], past: ['أسئلة العام الماضي', "Last year's questions"], exam: ['موعد الاختبار', 'Exam date'], schedule: ['جدول الأسبوع', "This week's classes"], feature: ['جديد في الموقع', 'New on the site'] };
+    var KEY = 'ndu.noticesClosed', SEEN = 'ndu.noticeBar.' + N.UI, closed = [];
     try { closed = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
-    Promise.all([N.getJSON('data/notices.json?t=' + Date.now()), N.courses()]).then(function (r) {
-      var cs = {}; r[1].courses.forEach(function (c) { if (c.slug) cs[c.slug] = c; });
-      var cut = new Date(); cut.setDate(cut.getDate() - 30);
-      var list = (r[0] || []).map(function (n, i) { n.id = [n.date, n.course, n.type, n.file].join('|'); n.i = i; return n; })
-        .filter(function (n) { return closed.indexOf(n.id) < 0 && new Date(n.date) >= cut; })
-        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }); // newest date first; same date: the line added last first
-      if (!list.length) return;
-      var n = list[0], c = cs[n.course], ty = TY[n.type] || TY.file;
-      var cname = n.text ? (ar ? n.text.ar : n.text.en) : c ? (ar ? c.ar : c.en) : (n.course || '');
-      var d = new Date(n.date + 'T12:00:00');
-      var ds = d.toLocaleDateString(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'long' });
-      var more = list.length - 1;
-      var host = document.getElementById('nbar');
+    var host = document.getElementById('nbar');
+    host.setAttribute('aria-label', ar ? 'إشعار بالجديد' : 'What is new');
+    var cut = new Date(); cut.setDate(cut.getDate() - 30);
+    function fresh(v) { return v && v.ids && v.date && new Date(v.date) >= cut && v.ids.every(function (id) { return closed.indexOf(id) < 0; }); }
+    // v: what the bar shows, kept on this device so the next visit draws it before the page is painted (no jump)
+    function draw(v) {
+      host.innerHTML = '';
+      if (!v) { host.hidden = true; return; }
       var bar = el('div', { class: 'nbar', role: 'status' }, [
         el('div', { class: 'wrap nb-in' }, [
-          el('a', { class: 'nb-a', href: n.file || (c ? 'course.html?c=' + c.slug : 'index.html') }, [
+          el('a', { class: 'nb-a', href: v.href }, [
             el('span', { class: 'nb-new', text: ar ? 'جديد' : 'New' }),
-            el('span', { class: 'nb-t' }, [el('b', { text: ar ? ty[0] : ty[1] }), (cname ? ' · ' + cname : '')]),
-            el('span', { class: 'nb-d', text: ds + (more ? (ar ? ' · و' + fmt(more) + ' غيره' : ' · and ' + more + ' more') : '') }),
+            el('span', { class: 'nb-t' }, [el('b', { text: v.ty }), (v.name ? ' · ' + v.name : '')]),
+            el('span', { class: 'nb-d', text: v.ds }),
             el('span', { class: 'nb-go', html: N.ICON.fwd })
           ]),
           el('button', { type: 'button', class: 'nb-x', 'aria-label': ar ? 'إغلاق الإشعار' : 'Close notice', html: N.ICON.close, onclick: function () {
-            list.forEach(function (x) { closed.push(x.id); });
-            try { localStorage.setItem(KEY, JSON.stringify(closed.slice(-200))); } catch (e) {}
-            bar.remove();
+            v.ids.forEach(function (id) { closed.push(id); });
+            try { localStorage.setItem(KEY, JSON.stringify(closed.slice(-200))); localStorage.removeItem(SEEN); } catch (e) {}
+            draw(null);
           } })
         ])
       ]);
       host.appendChild(bar);
+      host.hidden = false;
+    }
+    var kept = null;
+    try { kept = JSON.parse(localStorage.getItem(SEEN) || 'null'); } catch (e) {}
+    if (fresh(kept)) draw(kept);
+    Promise.all([N.getJSON('data/notices.json?t=' + Date.now()), N.courses()]).then(function (r) {
+      var cs = {}; r[1].courses.forEach(function (c) { if (c.slug) cs[c.slug] = c; });
+      var list = (r[0] || []).map(function (n, i) { n.id = [n.date, n.course, n.type, n.file].join('|'); n.i = i; return n; })
+        .filter(function (n) { return closed.indexOf(n.id) < 0 && new Date(n.date) >= cut; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i; }); // newest date first; same date: the line added last first
+      if (!list.length) { try { localStorage.removeItem(SEEN); } catch (e) {} draw(null); return; }
+      var n = list[0], c = cs[n.course], ty = TY[n.type] || TY.file;
+      var d = new Date(n.date + 'T12:00:00');
+      var ds = d.toLocaleDateString(ar ? 'ar-SA-u-ca-gregory-nu-arab' : 'en-GB', { day: 'numeric', month: 'long' });
+      var more = list.length - 1;
+      var v = {
+        ids: list.map(function (x) { return x.id; }), date: n.date, href: n.file || (c ? 'course.html?c=' + c.slug : 'index.html'),
+        ty: ar ? ty[0] : ty[1], name: n.text ? (ar ? n.text.ar : n.text.en) : c ? (ar ? c.ar : c.en) : (n.course || ''),
+        ds: ds + (more ? (ar ? ' · و' + fmt(more) + ' غيره' : ' · and ' + more + ' more') : '')
+      };
+      try { localStorage.setItem(SEEN, JSON.stringify(v)); } catch (e) {}
+      if (JSON.stringify(v) !== JSON.stringify(kept)) draw(v);
     }).catch(function () {});
   })();
 
@@ -110,21 +132,22 @@
   document.getElementById('loading').textContent = N.t('loading');
   var nowHost = el('div');
   main.appendChild(nowHost);
-  if (window.NDUSched) window.NDUSched.nowCard(nowHost);
-  var contHost = el('div');
-  main.appendChild(contHost);
-  N.localNote(main);
+  var nowP = window.NDUSched ? window.NDUSched.nowCard(nowHost) : null;
+  var contHost = el('div'), noteHost = el('div', { class: 'nhost' });
+  main.appendChild(contHost); main.appendChild(noteHost);
 
-  Promise.all([N.courses(), N.getJSON('data/search/summary.json').catch(function () { return {}; })]).then(function (r) {
+  // the rest of the page waits for the class card above it, so nothing already on screen is pushed down
+  Promise.all([N.courses(), N.getJSON('data/search/summary.json').catch(function () { return {}; }), nowP && nowP.catch(function () {})]).then(function (r) {
     var d = r[0], S = r[1];
     document.getElementById('loading').remove();
+    N.localNote(noteHost);
     var live = d.courses.filter(function (c) { return c.slug; });
     var tq = 0, tf = 0, tp = 0;
     live.forEach(function (c) { var s = S[c.slug] || {}; tq += s.nq || 0; tf += (c.files || []).length; tp += s.np || 0; });
-    stats.appendChild(stat(fmt(live.length) + (ar ? ' من ' : ' / ') + fmt(d.courses.length), T.sCourses));
-    stats.appendChild(stat(fmt(tq.toLocaleString('en').replace(/,/g, ar ? '٬' : ',')), T.sQ));
-    stats.appendChild(stat(fmt(tf), T.sF));
-    stats.appendChild(stat(fmt(tp), T.sP));
+    stat(0, fmt(live.length) + (ar ? ' من ' : ' / ') + fmt(d.courses.length));
+    stat(1, fmt(tq.toLocaleString('en').replace(/,/g, ar ? '٬' : ',')));
+    stat(2, fmt(tf));
+    stat(3, fmt(tp));
 
     // the last course opened on this device
     var last = null; try { last = localStorage.getItem('ndu.lastCourse'); } catch (e) {}

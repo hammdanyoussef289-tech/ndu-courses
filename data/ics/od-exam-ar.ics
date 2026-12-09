@@ -1,0 +1,35 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ndu-courses//Course Library//AR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:اختبار مقرر الفن والتصميم العمليا
+ تي
+X-WR-TIMEZONE:Asia/Riyadh
+BEGIN:VEVENT
+UID:od-exam-20261215@ndu-courses
+DTSTAMP:20261208T000000Z
+DTSTART:20261215T043000Z
+DTEND:20261215T061000Z
+SUMMARY:اختبار مقرر الفن والتصميم العملياتي
+LOCATION:القاعات الدراسية
+DESCRIPTION:من ٠٧:٣٠ إلى ٠٩:١٠ صباحاً في القاعا
+ ت الدراسية. الدخول إلى القاعات قبل ٠٧:١٠.\
+ nالمصدر: البرنامج الأسبوعي للأسبوع ١٧ (ال
+ فصل الأكاديمي الثالث).\nمن مكتبة المقررات
+ ، ماجستير العلوم العسكرية، الدورة (٥٣).
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10H30M
+DESCRIPTION:غداً اختبار مقرر الفن والتصميم الع
+ ملياتي الساعة ٠٧:٣٠ صباحاً، والدخول قبل 
+ ٠٧:١٠.
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT1H20M
+DESCRIPTION:اختبار مقرر الفن والتصميم العمليا
+ تي: الدخول إلى القاعات قبل ٠٧:١٠.
+END:VALARM
+END:VEVENT
+END:VCALENDAR

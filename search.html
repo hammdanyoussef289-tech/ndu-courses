@@ -7,14 +7,13 @@
 <title>البحث في المقررات — مكتبة المقررات</title>
 <meta name="description" content="ابحث عن أي كلمة في أسئلة مقررات ماجستير العلوم العسكرية وملخصاتها.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
 </head>
 <body>
 <header id="top"></header>
-<section class="hero short">
+<section class="hero short" aria-labelledby="p-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="phero"></div>
 </section>
@@ -119,7 +118,7 @@
     el('a', { href: 'index.html', text: N.t('home') }), el('span', { 'aria-hidden': 'true', text: '›' }),
     el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
   ]));
-  ph.appendChild(el('h1', { class: 'h-font', text: T.title }));
+  ph.appendChild(el('h1', { class: 'h-font', id: 'p-h1', text: T.title }));
   if (ar) ph.appendChild(el('p', { class: 'alt', lang: 'en', text: T.alt }));
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
   var qIn = el('input', { type: 'search', name: 'q', id: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': T.label });

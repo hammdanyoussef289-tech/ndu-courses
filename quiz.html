@@ -6,17 +6,16 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
 </head>
 <body>
 <header id="top"></header>
 <main class="page wrap narrow" id="main" style="padding-top:18px;padding-bottom:56px">
   <a class="back" id="back" href="course.html?c=od"></a>
-  <div id="head"></div>
-  <div id="stage"><p class="loading" id="loading"></p></div>
+  <div id="head"><p class="loading" id="loading"></p></div>
+  <div id="stage"></div>
 </main>
 <footer id="foot"></footer>
 <script>
@@ -36,9 +35,11 @@
   function nQ(n) { return ar ? N.countAr(n, 'q') : n + (n === 1 ? ' question' : ' questions'); }
 
   N.courseBySlug(slug).then(function (C) {
-    return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug), N.review(slug)]);
+    return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug), N.review(slug), N.flags(slug).catch(function () { return null; })]);
   }).then(function (r) {
     var C = r[0], M = C.meta, bank = r[1], map = r[2], R = r[3];
+    // flags: a mark the student puts on a question to come back to it (kept with their progress)
+    var F = r[4] || { has: function () { return false; }, ids: function () { return []; }, set: function () { return Promise.resolve(); } };
     var secById = {}; bank.sections.forEach(function (s) { secById[s.id] = s; });
     var qById = {}; bank.questions.forEach(function (q) { qById[q.id] = q; });
     var bySec = {}; bank.questions.forEach(function (q) { (bySec[q.s] = bySec[q.s] || []).push(q); });
@@ -70,6 +71,38 @@
       document.title = t + (ar ? ' — بنك الأسئلة' : ' — Question bank');
     }
 
+    /* ── flag and report, at the top of every question ── */
+    function repHref(q, k) {
+      return 'feedback.html?kind=error&c=' + slug + '&q=' + q.id + (k != null ? '&a=' + k : '') + '&from=' + encodeURIComponent('quiz.html?c=' + slug + '&q=' + q.id);
+    }
+    function qtools(q, withReport, onFlag) {
+      var fb = el('button', { type: 'button', class: 'qtool', html: N.ICON.flag }, [el('span')]);
+      function paint() {
+        var on = F.has(q.id);
+        fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        fb.lastChild.textContent = on ? (ar ? 'معلَّم' : 'Flagged') : (ar ? 'علّم' : 'Flag');
+        fb.title = on ? (ar ? 'أزل العلامة' : 'Remove the flag') : (ar ? 'علّمه لتجده في «أسئلتي المعلَّمة»' : 'Flag it to find it under My flagged questions');
+      }
+      fb.addEventListener('click', function () { F.set(q.id, !F.has(q.id)); paint(); if (onFlag) onFlag(); });
+      paint();
+      var kids = [fb];
+      if (withReport) kids.push(el('a', { class: 'qtool rep', href: repHref(q, null), target: '_blank', rel: 'noopener', html: N.ICON.report }, [el('span', { text: ar ? 'أبلغ عن خطأ' : 'Report an error' })]));
+      return el('div', { class: 'qtools', lang: N.UI }, kids); // labels in the reader's language, inside the Arabic card
+    }
+    /* ── the keyboard: 1 to 4 (or ١ to ٤) choose an option, Enter goes on ── */
+    var keyH = null;
+    document.addEventListener('keydown', function (e) {
+      if (!keyH || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      keyH(e);
+    });
+    function digit(e) { var k = '١٢٣٤٥'.indexOf(e.key); return k >= 0 ? k : '12345'.indexOf(e.key); }
+    function onControl(e) { var tg = e.target && e.target.tagName; return tg === 'BUTTON' || tg === 'A' || tg === 'SUMMARY'; } // a focused control answers its own Enter
+    function khint(n, nextLabel) {
+      return el('p', { class: 'khint', lang: N.UI, dir: ar ? 'rtl' : 'ltr' }, [ar ? 'من لوحة المفاتيح: ' : 'Keyboard: ', el('kbd', { text: fmt(1) }), '–', el('kbd', { text: fmt(n) }), ar ? ' للاختيار، و' : ' to choose, ', el('kbd', { dir: 'ltr', text: 'Enter' }), ' ' + nextLabel]);
+    }
+
     if (mode === 'exam') { exam(); return; }
 
     if (mode === 'continue') {
@@ -98,6 +131,10 @@
       queue.forEach(function (q) { rv.streak[q.id] = R.streak(q.id); });
       title = ar ? 'مراجعة الأخطاء' : 'Mistakes review';
       sub = ar ? 'يعود كل سؤال حتى تجيب عنه إجابتين صحيحتين متتاليتين' : 'Each question comes back until you answer it right twice in a row';
+    } else if (mode === 'flagged') {
+      queue = bank.questions.filter(function (q) { return F.has(q.id); });
+      title = ar ? 'أسئلتي المعلَّمة' : 'My flagged questions';
+      sub = ar ? 'الأسئلة التي علّمتها لتعود إليها، بترتيب البنك' : 'The questions you flagged to come back to, in bank order';
     } else {
       queue = shuffle(bank.questions); mode = 'random';
       title = ar ? 'ترتيب عشوائي' : 'Random order'; sub = ar ? 'أسئلة المقرر كلها بترتيب عشوائي' : 'All the course questions in random order';
@@ -139,9 +176,10 @@
 
     if (!queue.length) {
       stage.innerHTML = '';
+      var fl = mode === 'flagged';
       stage.appendChild(el('div', { class: 'card summary' }, [
-        el('p', { style: 'margin:0;font-size:18px;font-weight:700', text: ar ? 'لا توجد أسئلة تنتظر المراجعة. أحسنت.' : 'Nothing is waiting for review. Well done.' }),
-        el('p', { class: 'muted', style: 'margin:6px 0 0', text: ar ? 'كل سؤال تخطئ فيه يُضاف هنا تلقائياً.' : 'Every question you get wrong is added here automatically.' }),
+        el('p', { style: 'margin:0;font-size:18px;font-weight:700', text: fl ? (ar ? 'لم تعلّم أي سؤال بعد.' : 'You have not flagged any question yet.') : (ar ? 'لا توجد أسئلة تنتظر المراجعة. أحسنت.' : 'Nothing is waiting for review. Well done.') }),
+        el('p', { class: 'muted', style: 'margin:6px 0 0', text: fl ? (ar ? 'اضغط «علّم» أعلى أي سؤال، وتجده هنا متى عدت.' : 'Press the Flag button at the top of any question and you will find it here.') : (ar ? 'كل سؤال تخطئ فيه يُضاف هنا تلقائياً.' : 'Every question you get wrong is added here automatically.') }),
         el('div', { class: 'acts' }, [nextBtn(nextAct()), el('a', { class: 'btn big', href: 'course.html?c=' + slug, text: N.t('backCourse') })])
       ]));
       return;
@@ -183,7 +221,8 @@
       var tags = [el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: qKind(tf) }), mode === 'topic' ? null : el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(s) })];
       if (s && s.past) tags.push(pastTag());
       if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', lang: N.UI, dir: 'auto', text: ar ? 'أجبت عنه صحيحاً مرة، بقيت مرة' : 'Answered right once, one more to go' }));
-      card.appendChild(el('div', null, tags));
+      var tools = qtools(q, true);
+      card.appendChild(el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, tags), tools]));
       card.appendChild(el('h2', { id: 'qtext', text: q.q }));
       var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
       var btns = [];
@@ -196,12 +235,21 @@
         list.appendChild(el('li', null, [b]));
       });
       card.appendChild(list);
+      if (i === 0) card.appendChild(khint(opts.length, ar ? 'للسؤال التالي' : 'for the next question'));
       var after = el('div');
       card.appendChild(after);
       btns[0].focus({ preventScroll: true });
+      var goNext = null;
+      keyH = function (e) {
+        var k = digit(e);
+        if (!goNext && k >= 0 && k < opts.length) { e.preventDefault(); answer(k); }
+        else if (goNext && e.key === 'Enter' && !onControl(e)) { e.preventDefault(); goNext(); }
+      };
 
       function answer(k) {
+        if (goNext) return;
         var ok = k === ansIdx;
+        var rep = tools.querySelector('.rep'); if (rep) rep.href = repHref(q, k); // the report carries the option chosen
         btns.forEach(function (b, j) {
           b.disabled = true;
           if (j === ansIdx) { b.classList.add('good'); b.appendChild(el('span', { class: 'tg', text: j === k ? 'إجابتك صحيحة' : 'الإجابة الصحيحة' })); }
@@ -232,8 +280,10 @@
           el('p', { class: 'ref', html: N.ICON.book }, [q.r])
         ]));
         var last = i === queue.length - 1;
-        var nextBtn = fwd(el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', onclick: function () { if (last) finish(); else { i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, [last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question')]));
-        after.appendChild(el('div', { class: 'qacts' }, [nextBtn]));
+        goNext = function () { if (last) { keyH = null; finish(); } else { i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+        var nextBtn = fwd(el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', onclick: function () { goNext(); } }, [last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question')]));
+        // a bar of its own at the end of the card: on a phone it stays at the bottom of the screen while you read the explanation
+        card.appendChild(el('div', { class: 'qacts stick', lang: N.UI }, [nextBtn]));
         counter();
         if (!rv) topBox.querySelector('.bar i').style.width = ((queue.prior || 0) + i + 1) / (queue.topicTotal || queue.length) * 100 + '%';
         nextBtn.focus({ preventScroll: true });
@@ -300,6 +350,7 @@
         var total = bank.questions.length, sizes = [];
         (M.examSizes || [20, 40, 100]).forEach(function (n) { n = Math.min(n, total); if (sizes.indexOf(n) < 0) sizes.push(n); });
         var pickN = sizes.indexOf(40) >= 0 ? 40 : sizes[Math.min(1, sizes.length - 1)];
+        if (sizes.indexOf(+N.qs('n')) >= 0) pickN = +N.qs('n'); // a link can ask for a size: &n=40
         var fs = el('fieldset', { class: 'xsizes' }, [el('legend', { text: ar ? 'عدد الأسئلة' : 'Number of questions' })]);
         sizes.forEach(function (n) {
           var id = 'xs' + n;
@@ -322,8 +373,13 @@
         var qbox = el('section', { class: 'card qcard', dir: 'rtl', lang: 'ar' });
         var nav = el('div', { class: 'xnav' });
         var pal = el('div', { class: 'xpal', role: 'navigation', 'aria-label': ar ? 'أرقام الأسئلة' : 'Question numbers' });
+        var legend = el('p', { class: 'xlegend' }, [
+          el('span', null, [el('i', { class: 'd', 'aria-hidden': 'true' }), ar ? 'أجبت عنه' : 'Answered']),
+          el('span', null, [el('i', { class: 'f', 'aria-hidden': 'true' }), ar ? 'علّمته لتعود إليه' : 'Flagged to come back to'])
+        ]);
         var confirmBox = el('div', { class: 'xconfirm', hidden: true });
-        stage.appendChild(bar); stage.appendChild(qbox); stage.appendChild(nav); stage.appendChild(confirmBox); stage.appendChild(pal);
+        stage.appendChild(bar); stage.appendChild(qbox); stage.appendChild(nav); stage.appendChild(confirmBox); stage.appendChild(pal); stage.appendChild(legend);
+        stage.appendChild(khint(4, ar ? 'للسؤال التالي' : 'for the next question'));
         var tEl = el('span', { class: 'xt', role: 'timer' }), cEl = el('span', { class: 'xc' });
         bar.appendChild(el('span', { class: 'xi', html: N.ICON.clock })); bar.appendChild(tEl); bar.appendChild(cEl);
         bar.appendChild(el('button', { type: 'button', class: 'btn xend', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
@@ -338,18 +394,19 @@
         function palette() {
           pal.innerHTML = '';
           x.ids.forEach(function (id, j) {
-            pal.appendChild(el('button', { type: 'button', class: 'xp' + (x.ans[j] != null ? ' done' : '') + (j === x.i ? ' cur' : ''), 'aria-label': (ar ? 'السؤال ' : 'Question ') + fmt(j + 1), 'aria-current': j === x.i ? 'true' : null, text: fmt(j + 1), onclick: function () { go(j); } }));
+            var fl = F.has(id);
+            pal.appendChild(el('button', { type: 'button', class: 'xp' + (x.ans[j] != null ? ' done' : '') + (j === x.i ? ' cur' : '') + (fl ? ' flag' : ''), 'aria-label': (ar ? 'السؤال ' : 'Question ') + fmt(j + 1) + (fl ? (ar ? '، معلَّم' : ', flagged') : ''), 'aria-current': j === x.i ? 'true' : null, text: fmt(j + 1), onclick: function () { go(j); } }));
           });
         }
         function go(j) { x.i = Math.max(0, Math.min(x.ids.length - 1, j)); saveX(x); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function draw() {
           var q = qById[x.ids[x.i]], tf = q.t === 'tf', opts = tf ? ['صح', 'خطأ'] : q.o;
           qbox.innerHTML = '';
-          qbox.appendChild(el('div', null, [
+          qbox.appendChild(el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, [
             el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + qKind(tf) }),
             el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) }),
             secById[q.s] && secById[q.s].past ? pastTag() : null
-          ]));
+          ]), qtools(q, false, palette)]));
           qbox.appendChild(el('h2', { id: 'qtext', text: q.q }));
           var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
           opts.forEach(function (text, k) {
@@ -364,6 +421,11 @@
           if (x.i < x.ids.length - 1) nav.appendChild(fwd(el('button', { type: 'button', class: 'btn pri', dir: ar ? 'rtl' : 'ltr', onclick: function () { go(x.i + 1); } }, [ar ? 'التالي' : 'Next'])));
           else nav.appendChild(el('button', { type: 'button', class: 'btn pri', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
           counts(); palette();
+          keyH = function (e) {
+            var k = digit(e);
+            if (k >= 0 && k < opts.length) { e.preventDefault(); x.ans[x.i] = k; saveX(x); draw(); }
+            else if (e.key === 'Enter' && !onControl(e)) { e.preventDefault(); if (x.i < x.ids.length - 1) go(x.i + 1); else askEnd(); }
+          };
         }
         function askEnd() {
           var miss = x.ids.length - answeredCount(x);
@@ -380,7 +442,7 @@
       }
 
       function submit(x, timeUp) {
-        clearInterval(timer); dropX();
+        clearInterval(timer); dropX(); keyH = null;
         var total = x.ids.length, right = 0, byCh = {}, missed = [];
         x.ids.forEach(function (id, j) {
           var q = qById[id], k = x.ans[j], ok = k === rightIndex(q), ch = secById[q.s].ch;
@@ -389,13 +451,14 @@
           if (k != null) N.record(slug, q.id, q.t === 'tf' ? String(k === 0) : String(k), ok); // answered questions count towards progress and review
         });
         var v = right / total * 100, used = Math.min(x.end, Date.now()) - x.start;
+        N.saveExam(slug, right, total); // «my readiness» on the course page shows the last simulation
         stage.innerHTML = '';
         window.scrollTo({ top: 0 });
         var g = grade(v);
         var res = el('section', { class: 'card summary', 'aria-live': 'polite' }, [
           el('p', { class: 'muted', style: 'margin:0', text: timeUp ? (ar ? 'انتهى الوقت وسُلّم الاختبار تلقائياً' : 'Time is up; the exam was handed in') : (ar ? 'نتيجة محاكاة الاختبار' : 'Exam simulation result') }),
           el('div', { class: 'score', text: pct(v) }),
-          el('p', { style: 'margin:4px 0 0', text: ar ? fmt(right) + ' صحيحة من ' + fmt(total) + ' · يعادل «' + g + '» في سلّم التقديرات' : right + ' right out of ' + total + ' · equal to ' + g + ' on the grade scale' }),
+          el('p', { style: 'margin:4px 0 0', text: ar ? fmt(right) + ' صحيحة من ' + fmt(total) + ' · يعادل «' + g + '» في سلّم التقديرات' : right + ' right out of ' + total + ' · equal to “' + g + '” on the grade scale' }),
           el('p', { class: 'muted', style: 'margin:4px 0 0', text: ar ? 'استغرقت ' + clock(used) + ' من ' + mins(total) : 'Time used ' + clock(used) + ' of ' + mins(total) })
         ]);
         stage.appendChild(res);
@@ -416,7 +479,8 @@
               el('p', { class: 'xa bad', text: m.k == null ? 'لم تُجب' : 'إجابتك: (' + LET[m.k] + ') ' + opts[m.k] }),
               el('p', { class: 'xa good', text: 'الصحيحة: (' + LET[ri] + ') ' + opts[ri] }),
               el('p', { class: 'xe' }, N.marked(q.e)),
-              el('p', { class: 'ref', html: N.ICON.book }, [q.r])
+              el('p', { class: 'ref', html: N.ICON.book }, [q.r]),
+              el('a', { class: 'qrep', lang: N.UI, dir: 'auto', href: repHref(q, m.k), target: '_blank', rel: 'noopener', html: N.ICON.report }, [ar ? 'أبلغ عن خطأ في هذا السؤال' : 'Report an error in this question'])
             ]));
           });
           stage.appendChild(el('section', { class: 'card xresult' }, [
@@ -440,7 +504,7 @@
     }
 
     show();
-  }).catch(function () { stage.textContent = N.t('loadErr'); });
+  }).catch(function () { var ld = document.getElementById('loading'); (ld || stage).textContent = N.t('loadErr'); });
 })();
 </script>
 </body>

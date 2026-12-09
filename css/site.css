@@ -130,7 +130,7 @@ html[lang=en] .sec>h2{font-size:26px}
 .bank-h .ic{flex:none;width:46px;height:46px;border-radius:12px;background:#1A9284;display:flex;align-items:center;justify-content:center}
 .bank-h h3{margin:0;font-size:25px;line-height:1.35}
 html[lang=en] .bank-h h3{font-size:22px}
-.bank-h p{margin:0;font-size:14px;color:#E3F6F2}
+.bank-h p{margin:0;font-size:14px;color:#fff}
 .bank-h .grow{flex:1 1 220px;min-width:0}
 .bank .intro{margin:0;padding:14px 20px 4px;font-size:14.5px;color:var(--mut)}
 .bank .intro.bnote{padding-top:4px;font-size:13px}
@@ -355,7 +355,7 @@ html[lang=en] .psem-h h2{font-size:21px}
 .pit .m{font-size:12.5px;color:var(--mut);line-height:1.55}
 .pit .m.h{white-space:nowrap}
 .pit .st{flex:none;font-size:12px;font-weight:800;line-height:1.5;padding:2px 9px;border-radius:999px;background:#fff;color:var(--mut);white-space:nowrap;margin-top:2px;box-shadow:inset 0 0 0 1px var(--line)}
-.pit.past{opacity:.62}
+.pit.past{background:#F7F9FA}.pit.past .n,.pit.past a.n{color:#56616A}.pit.past .m,.pit.past .m.note{color:#5E6971}.pit.past .dot{background:#AEB6BC}.pit.past .st{color:var(--mut)}
 .pit.now{background:var(--mint-soft);box-shadow:inset 0 0 0 1.5px var(--teal)}
 .pit.now .st{background:var(--teal);color:#fff;box-shadow:none}
 .pit.soon .st{color:var(--teal-ink)}
@@ -571,7 +571,7 @@ body.home main.page{margin-top:-56px}
 .cont b{font-size:20px;line-height:1.4}
 .cont .bar{max-width:360px}
 .cont .muted{font-size:13px;margin-top:4px}
-body.home main.page>.note-local{margin-top:14px}
+body.home main.page>.note-local,body.home main.page>.nhost>.note-local{margin-top:14px}
 body.home .sec>h2{margin-top:8px}
 .sem h3{margin:22px 0 12px;font-size:22px;color:var(--deep);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .sem h3 .sn{width:34px;height:34px;border-radius:10px;background:var(--deep);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--body);font-weight:800;font-size:16px}
@@ -926,3 +926,86 @@ html[dir=rtl] .cd-n b.w{padding-top:16px}
 .summary .acts .btn.next{flex:1 1 100%;flex-wrap:nowrap;padding:10px 22px;line-height:1.5;text-align:center}
 /* quiz heading: a thin bar between the course name and the line under it */
 .hsub .hsep{display:inline-block;width:1.5px;height:.95em;margin:0 6px;vertical-align:-.1em;background:currentColor;opacity:.55;border-radius:1px}
+
+/* ── Wave 1 (2026-12) ── */
+/* page stability: the footer starts below the fold and the header keeps its height before it is drawn,
+   so nothing on screen moves when the data arrives */
+main.page{min-height:calc(100vh - 72px)}
+#top:empty{display:block;min-height:72px;background:var(--deep);border-top:4px solid var(--mint)}
+.hero.wait .deco{visibility:hidden}
+.chips li.ph{visibility:hidden}
+.hload{margin:18px 0 6px;color:#B9D9D3;font-size:15px}
+.hstat.ph b{color:rgba(255,255,255,.3)}
+/* question tools: flag and report, at the top of every question */
+.qhead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 10px}
+.qhead .qtags{min-width:0;flex:1 1 auto}
+.qtools{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+.qtool{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap}
+.qtool svg{width:16px;height:16px;flex:none}
+.qtool:hover{border-color:var(--teal);color:var(--teal-ink)}
+.qtool.on{background:var(--cream);border-color:#D9C48F;color:var(--gold-ink)}
+.qtool.on svg path{fill:currentColor}
+/* «next question» within reach of the thumb: after answering it stays at the bottom of the screen while the explanation is read */
+.qacts.stick{position:sticky;bottom:0;z-index:4;margin:16px -22px -22px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 -10px 24px -18px rgba(13,31,45,.45)}
+@supports ((-webkit-backdrop-filter:blur(4px)) or (backdrop-filter:blur(4px))){.qacts.stick{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+@media (max-width:700px){.qacts.stick .btn.push{flex:1 1 100%;margin-inline-start:0}}
+/* keyboard shortcuts, shown only where there is a keyboard and a mouse */
+.khint{display:none;margin:10px 0 0;font-size:12.5px;color:var(--mut)}
+.khint kbd{font:inherit;font-size:12px;font-weight:700;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:#fff;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.khint{display:block}}
+/* exam palette: flagged questions carry a gold corner */
+.xp{position:relative}
+.xp.flag::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:9px;height:9px;border-radius:2px;background:#C9A85B;box-shadow:0 0 0 1.5px #fff}
+.xlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.xlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px;border:1.5px solid var(--line);background:#fff}
+.xlegend i.d{background:var(--teal);border-color:var(--teal)}
+.xlegend i.f{background:#C9A85B;border-color:#C9A85B}
+/* a report link under the explanation, for the exam results list */
+.qrep{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut)}
+.qrep svg{width:15px;height:15px}
+/* practice modes: four cards make a 2×2 grid */
+.mgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mcard .mb.gold{background:#9A7A2E}
+@media (max-width:600px){.mgrid.four{grid-template-columns:minmax(0,1fr)}}
+/* readiness for the course exam, in the two weeks before it */
+.rcard{padding:18px 20px;margin-bottom:18px}
+.rtop{display:flex;align-items:center;gap:16px}
+.rring{flex:none;position:relative;width:88px;height:88px}
+.rring svg{display:block;width:88px;height:88px;transform:rotate(-90deg)}
+html[dir=rtl] .rring svg{transform:rotate(-90deg) scaleY(-1)} /* fills the same way as the ring on the home page */
+.rring .rt{fill:none;stroke:var(--line-2);stroke-width:9}
+.rring .rf{fill:none;stroke:var(--teal);stroke-width:9;stroke-linecap:round}
+.rring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--deep)}
+.rtop h2{margin:0;font-size:22px;line-height:1.4;color:var(--deep)}
+.rtop p{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--mut)}
+.rtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.rtiles .tile{min-width:0}
+@media (max-width:760px){.rtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rplan{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--mint-soft);border:1px solid #BFE6DC;font-size:15px;line-height:1.75}
+.rplan .rh{font-size:15.5px}
+.rplan .rh{display:block;font-weight:800;color:var(--deep)}
+.rplan .rd{display:block;margin-top:2px;font-size:13.5px;color:var(--mut)}
+.racts{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:560px){.rcard{padding:16px}.rring,.rring svg{width:76px;height:76px}.rring b{font-size:19px}.rtop h2{font-size:20px}.racts .btn{flex:1 1 auto;padding:0 14px}.racts .btn.pri{flex:1 1 100%}}
+/* «add to my calendar»: a button that opens a short list */
+.calx{display:block;margin-top:12px}
+.calx>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #B5CFCA;background:#fff;color:var(--teal-ink);font-size:14px;font-weight:700;cursor:pointer}
+.calx>summary::-webkit-details-marker{display:none}
+.calx>summary svg{width:18px;height:18px;flex:none}
+.calx>summary>span{display:inline-flex}.calx>summary .caret{width:16px;height:16px;transition:transform .15s}
+.calx[open]>summary .caret{transform:rotate(180deg)}
+.calx>summary:hover{border-color:var(--teal);color:var(--deep)}
+/* the list opens in place (the cards around it clip overflow), so it pushes the card down rather than floating */
+.calm{margin-top:6px;width:max-content;max-width:100%;padding:6px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px -12px rgba(10,70,68,.3)}
+.calm a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;line-height:1.5}
+.calm a span{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}
+.calm a:hover{background:var(--soft);color:var(--deep)}
+.hero .calx>summary{background:#14524F;border-color:#2B6A66;color:#fff}
+.hero .calx>summary:hover{border-color:var(--mint);color:#fff}
+.pcal{margin-top:18px;padding:16px 18px}
+.pcal-t{display:flex;align-items:flex-start;gap:12px}
+.pcal-t .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--mint-soft);color:var(--teal-ink)}
+.pcal-t h2{margin:0;font-size:20px;color:var(--deep)}
+.pcal-t p{margin:2px 0 0;font-size:14px}
+.rlist{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rlist li{padding:3px 12px;border-radius:999px;background:#fff;border:1px solid #BFE6DC;font-weight:700;font-size:14px;line-height:1.7;color:var(--deep)}

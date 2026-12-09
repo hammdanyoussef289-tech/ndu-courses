@@ -169,7 +169,9 @@
     cal: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
     home: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     globe: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
-    search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+    search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    flag: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12.5l-2.5 4.5 2.5 4.5H5"/></svg>',
+    report: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>'
   };
   // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
 
@@ -189,13 +191,37 @@
   }
   function qs(name) { return new URLSearchParams(location.search).get(name); }
 
-  /* ── auth (Supabase) ── */
+  /* ── auth (Supabase) ──
+     The Supabase library (220 KB) used to hold back the first paint of every page. Only the pages that need it
+     at once (sign-in, password reset, send a note) still load it in their <head>. Everywhere else it loads here,
+     in the background, and only when this device holds a sign-in: a signed-out reader never downloads it,
+     because their progress lives on the device. */
   var cfg = window.SITE_CONFIG || {};
-  var sb = null;
-  if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) {
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  var ON = !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY); // accounts are switched on
+  var sb = null, libP = null;
+  function client() {
+    if (!sb && ON && window.supabase) sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    return sb;
   }
-  var sessionP = sb ? sb.auth.getSession().then(function (r) { return r.data.session; }).catch(function () { return null; }) : Promise.resolve(null);
+  function lib() { // the client, loading the library first if this page did not
+    if (!ON) return Promise.resolve(null);
+    if (client()) return Promise.resolve(sb);
+    if (!libP) libP = new Promise(function (res) {
+      var s = document.createElement('script');
+      s.src = 'js/supabase.umd.js'; s.async = true;
+      s.onload = function () { res(client()); };
+      s.onerror = function () { libP = null; res(null); };
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  // a sign-in saved on this device, under the key supabase-js uses (sb-<project>-auth-token)
+  function signedHere() {
+    try { return !!localStorage.getItem('sb-' + new URL(cfg.SUPABASE_URL).hostname.split('.')[0] + '-auth-token'); } catch (e) { return false; }
+  }
+  var sessionP = (ON && (window.supabase || signedHere()) ? lib() : Promise.resolve(null)).then(function (c) {
+    return c ? c.auth.getSession().then(function (r) { return r.data.session; }) : null;
+  }).catch(function () { return null; });
   function user() { return sessionP.then(function (s) { return s ? s.user : null; }); }
 
   /* ── progress store ── */
@@ -264,6 +290,32 @@
     });
   }
 
+  /* ── flagged questions: a mark the student puts on a question to come back to it. Same answers table, under
+     the course key '<course>:f' (choice '1' flagged, '0' not), so flags follow the account to every device. ── */
+  function fkey(course) { return course + ':f'; }
+  function flags(course) {
+    return answers(fkey(course)).then(function (m) {
+      return {
+        has: function (id) { return !!(m[id] && m[id].ch === '1'); },
+        ids: function () { return Object.keys(m).filter(function (id) { return m[id].ch === '1'; }).map(Number); },
+        // the mark shows at once; the save follows (to the account, or this device when signed out)
+        set: function (id, on) { m[id] = { c: !!on, ch: on ? '1' : '0', n: (m[id] && m[id].n) || 0, at: new Date().toISOString() }; return saveAnswer(fkey(course), id, on ? '1' : '0', !!on); }
+      };
+    });
+  }
+  /* ── the last exam simulation: one row under '<course>:x', question 1. choice holds "right/total",
+     attempts counts the simulations taken, updated_at says when. ── */
+  function xkey(course) { return course + ':x'; }
+  function saveExam(course, right, total) { return saveAnswer(xkey(course), 1, right + '/' + total, right / total >= 0.8); }
+  function lastExam(course) {
+    return answers(xkey(course)).then(function (m) {
+      var a = m[1];
+      if (!a || !/^\d+\/\d+$/.test(a.ch)) return null;
+      var p = a.ch.split('/');
+      return { right: +p[0], total: +p[1], at: a.at, n: a.n || 1 };
+    });
+  }
+
   /* ── stats from a bank + answers ── */
   function stats(bank, map) {
     var c = bank.questions.length ? bank : null;
@@ -301,7 +353,7 @@
     ]);
     var here = (location.pathname.split('/').pop() || 'index.html') + location.search;
     var acct = el('a', { href: 'login.html' + (active === 'login' ? '' : '?next=' + encodeURIComponent(here)), class: 'nbtn ghost hm' + (active === 'login' ? ' on' : ''), text: t('signIn') });
-    if (sb) nav.appendChild(acct); // the sign-in button only shows once accounts are switched on
+    if (ON) nav.appendChild(acct); // the sign-in button only shows once accounts are switched on
     user().then(function (u) {
       if (u) {
         var b = el('button', { type: 'button', class: 'nbtn ghost hm', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });
@@ -355,7 +407,7 @@
       ]),
       el('div', { class: 'mfoot' }, [
         langRow(),
-        sb ? el('a', { class: 'btn pri macct', href: 'login.html', text: t('signIn') }) : null
+        ON ? el('a', { class: 'btn pri macct', href: 'login.html', text: t('signIn') }) : null
       ])
     ]);
     var shade = el('div', { class: 'mshade', onclick: close });
@@ -392,7 +444,7 @@
   function localNote(container) {
     user().then(function (u) {
       if (u) return;
-      container.appendChild(el('p', { class: 'note-local', text: sb ? t('localNote') : t('localMode') }));
+      container.appendChild(el('p', { class: 'note-local', text: ON ? t('localNote') : t('localMode') }));
     });
   }
 
@@ -471,7 +523,8 @@
   window.NDU = {
     LANG: LANG, UI: UI, gloss: gloss, tx: tx, secT: secT, refLat: refLat, t: t, fmt: fmt, countAr: countAr, chNo: chNo, marked: marked, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
-    sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
+    sb: function () { return sb; }, lib: lib, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
+    flags: flags, saveExam: saveExam, lastExam: lastExam,
     header: header, footer: footer, localNote: localNote
   };
   document.addEventListener('DOMContentLoaded', function () { footer(); });

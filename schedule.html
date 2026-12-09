@@ -7,15 +7,14 @@
 <title>جدول الأسبوع — مكتبة المقررات</title>
 <meta name="description" content="جدول حصص الأسبوع الدراسي يوماً بيوم، مع الحصة الحالية والوقت المتبقي.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
-<script src="js/schedule.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
+<script src="js/schedule.js?v=20261209u"></script>
 </head>
 <body>
 <header id="top"></header>
-<section class="hero short">
+<section class="hero short" aria-labelledby="p-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="phero"></div>
 </section>
@@ -33,7 +32,7 @@
   ]));
   var pill = el('span', { class: 'pill-mint', text: '…' });
   ph.appendChild(el('div', { class: 'eyebrow' }, [pill, el('span', { class: 'code', text: N.t('program') })]));
-  ph.appendChild(el('h1', { class: 'h-font', text: ar ? 'جدول الأسبوع' : 'This week\'s classes' }));
+  ph.appendChild(el('h1', { class: 'h-font', id: 'p-h1', text: ar ? 'جدول الأسبوع' : 'This week\'s classes' }));
   ph.appendChild(el('p', { class: 'lead', text: ar ? 'حصص كل يوم على خط زمني بلون لكل مقرر. يفتح على اليوم الحالي، والخط الأحمر يبيّن أين أنت الآن. اسحب يميناً أو يساراً للتنقل بين الأيام.' : 'Each day\'s classes on a timeline, one colour per course. It opens on today, and the red line shows where you are now. Swipe to move between days.' }));
   var main = document.getElementById('main');
   document.getElementById('loading').textContent = N.t('loading');

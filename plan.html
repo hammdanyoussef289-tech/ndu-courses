@@ -7,15 +7,14 @@
 <title>الخطة الأكاديمية — مكتبة المقررات</title>
 <meta name="description" content="المسار الأكاديمي لبرنامج ماجستير العلوم العسكرية (٥٣): الفصول ومقرراتها وأسابيعها، والإجازات والأحداث المهمة.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
-<script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
-<script src="js/plan.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
+<script src="js/plan.js?v=20261209u"></script>
 </head>
 <body>
 <header id="top"></header>
-<section class="hero short">
+<section class="hero short" aria-labelledby="p-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="phero"></div>
 </section>
@@ -50,7 +49,7 @@
     el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
   ]));
   ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
-  ph.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
+  ph.appendChild(el('h1', { class: 'h-font', id: 'p-h1', text: T.h1 }));
   if (ar) ph.appendChild(el('p', { class: 'alt', lang: 'en', text: T.alt }));
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
   var chips = el('ul', { class: 'chips' });
@@ -68,6 +67,7 @@
     chips.appendChild(el('li', { text: T.from + Pl.fdate(first, 'mid') + T.to + Pl.fdate(st.end, 'mid') }));
 
     main.appendChild(el('section', { class: 'cal' }, [Pl.nowCard(st), Pl.countdowns(st)]));
+    main.appendChild(calAdd());
 
     function evWeeks(e) { var wb = Math.floor((e.b - st.w1) / 7) + 1; return Pl.weeks(e.e.w, Math.max(e.e.w, wb)); }
     function evItem(e, lead) {
@@ -163,6 +163,32 @@
     var cur = document.querySelector('.psem.is-cur');
     if (cur && location.hash === '#now') cur.scrollIntoView();
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
+
+  /* «Add the plan to my calendar»: every key date and the course exams, built by tools/build-ics.py.
+     Subscribing (webcal) keeps the phone in step when a date changes; the file is a one-off copy. */
+  function calAdd() {
+    var lang = ar ? 'ar' : 'en', file = 'data/ics/plan-' + lang + '.ics';
+    var base = location.host + location.pathname.replace(/[^\/]*$/, '');
+    var feed = 'webcal://' + base + file, https = location.protocol + '//' + base + file;
+    var g = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(location.protocol === 'https:' ? feed : https);
+    return el('section', { class: 'card pcal', 'aria-labelledby': 'h-pcal' }, [
+      el('div', { class: 'pcal-t' }, [
+        el('span', { class: 'ic', html: N.ICON.cal }),
+        el('div', null, [
+          el('h2', { class: 'h-font', id: 'h-pcal', text: ar ? 'مواعيد الخطة في تقويمك' : 'The plan in your calendar' }),
+          el('p', { class: 'muted', text: ar ? 'الإجازات ومواعيد تسليم البحث وأيام الدارس والاختبارات، في تقويم جوالك.' : 'Holidays, research deadlines, study days and exams, in your phone calendar.' })
+        ])
+      ]),
+      el('details', { class: 'calx' }, [
+        el('summary', { html: N.ICON.cal }, [ar ? 'أضف إلى تقويمي' : 'Add to my calendar', el('span', { html: N.ICON.caret })]),
+        el('div', { class: 'calm' }, [
+          el('a', { href: feed }, [ar ? 'اشترك في تقويم الخطة' : 'Subscribe to the plan', el('span', { text: ar ? 'لآيفون أو ماك أو Outlook، ويتحدّث وحده إذا تغيّر موعد' : 'iPhone, Mac and Outlook: it updates itself when a date changes' })]),
+          el('a', { href: g, target: '_blank', rel: 'noopener' }, [ar ? 'تقويم Google' : 'Google Calendar', el('span', { text: ar ? 'افتحه من الحاسب، فيظهر بعدها في جوالك' : 'Open it on a computer; it then shows on your phone' })]),
+          el('a', { href: file }, [ar ? 'ملف المواعيد' : 'Calendar file', el('span', { text: ar ? 'نسخة واحدة تفتحها بأي تقويم، ولا تتحدّث وحدها' : 'A one-off copy for any calendar; it does not update itself' })])
+        ])
+      ])
+    ]);
+  }
 })();
 </script>
 </body>

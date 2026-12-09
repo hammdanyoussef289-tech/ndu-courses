@@ -157,7 +157,7 @@
       el0('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
     ]));
     ph.appendChild(el0('div', { class: 'eyebrow' }, [el0('span', { class: 'pill-mint', text: T.pill }), el0('span', { class: 'code', text: N.t('program') })]));
-    ph.appendChild(el0('h1', { class: 'h-font', text: T.title }));
+    ph.appendChild(el0('h1', { class: 'h-font', id: 'p-h1', text: T.title }));
     if (ar) ph.appendChild(el0('p', { class: 'alt', lang: 'en', text: T.alt }));
     ph.appendChild(el0('p', { class: 'lead' }, rich(T.lede(TOTAL))));
     ph.appendChild(el0('ul', { class: 'chips' }, [

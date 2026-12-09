@@ -7,10 +7,10 @@
 <title>أرسل ملاحظة — مكتبة المقررات</title>
 <meta name="description" content="أرسل ملاحظتك أو اقتراحك أو خطأً لاحظته في الموقع إلى معدّ المحتوى مباشرة.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209t">
+<link rel="stylesheet" href="css/site.css?v=20261209u">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209t"></script>
+<script src="js/app.js?v=20261209u"></script>
 <style>
 .fb{max-width:620px}
 .fb .field select,.fb .field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #C9D3D8;background:#fff;color:var(--ink);font:inherit;font-size:16px}
@@ -29,7 +29,7 @@
 </head>
 <body>
 <header id="top"></header>
-<section class="hero short">
+<section class="hero short" aria-labelledby="p-h1">
   <img class="deco" src="assets/img/building-line.webp" alt="" aria-hidden="true">
   <div class="wrap" id="phero"></div>
 </section>
@@ -65,7 +65,7 @@
     el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
   ]));
   ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
-  ph.appendChild(el('h1', { class: 'h-font', text: T.title }));
+  ph.appendChild(el('h1', { class: 'h-font', id: 'p-h1', text: T.title }));
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
 
   var main = document.getElementById('main'), box = el('div', { class: 'card fb' });
@@ -82,8 +82,9 @@
   function form() {
     box.innerHTML = '';
     var kinds = el('div', { class: 'kinds', role: 'radiogroup', 'aria-label': T.kind });
-    ['idea', 'error', 'other'].forEach(function (k, i) {
-      kinds.appendChild(el('label', null, [el('input', { type: 'radio', name: 'kind', value: k, checked: i === 0 ? true : null }), T.k[k]]));
+    var want = { idea: 1, error: 1, other: 1 }[N.qs('kind')] ? N.qs('kind') : 'idea';
+    ['idea', 'error', 'other'].forEach(function (k) {
+      kinds.appendChild(el('label', null, [el('input', { type: 'radio', name: 'kind', value: k, checked: k === want ? true : null }), T.k[k]]));
     });
     var body = el('textarea', { id: 'body', name: 'body', maxlength: '2000', required: true, 'aria-describedby': 'bodyHint' });
     var cnt = el('div', { class: 'cnt', text: N.fmt(0) + ' / ' + N.fmt(2000) });
@@ -98,16 +99,41 @@
       el('div', { class: 'field' }, [el('label', { for: 'name', text: T.name }), name]),
       el('div', { class: 'field' }, [el('label', { for: 'mail', text: T.mail }), mail]),
       el('div', { class: 'hp', 'aria-hidden': 'true' }, [trap]),
-      from ? el('p', { class: 'muted', style: 'font-size:13.5px;margin:0 0 12px', text: T.page + from }) : null,
+      from ? el('p', { class: 'muted', style: 'font-size:13.5px;margin:0 0 12px' }, [T.page, el('span', { dir: 'ltr', translate: 'no', text: from })]) : null,
       btn
     ]);
     box.appendChild(f);
     N.user().then(function (u) { if (u && u.email && !mail.value) mail.value = u.email; });
+    /* «Report an error» on a question opens this page with the course and question number (and the option chosen):
+       the note starts with the question, so the student only writes what is wrong */
+    var pre = '';
+    if (/^[a-z]{2,4}$/.test(N.qs('c') || '') && /^\d{1,5}$/.test(N.qs('q') || '')) {
+      N.courseBySlug(N.qs('c')).then(function (C) {
+        return C.meta.bank ? N.getJSON(C.meta.bank).then(function (b) { return { M: C.meta, bank: b.questions ? b : b[0] }; }) : null;
+      }).then(function (x) {
+        if (!x || body.value) return;
+        var q = x.bank.questions.filter(function (z) { return z.id === +N.qs('q'); })[0];
+        if (!q) return;
+        var sec = x.bank.sections.filter(function (z) { return z.id === q.s; })[0];
+        var LET = ['أ', 'ب', 'ج', 'د', 'هـ'], k = N.qs('a'), opts = q.t === 'tf' ? ['صح', 'خطأ'] : q.o;
+        var pick = k === 'true' ? 0 : k === 'false' ? 1 : /^\d$/.test(k || '') ? +k : null;
+        var qt = q.q.length > 220 ? q.q.slice(0, 220) + '…' : q.q;
+        // a text box is not translated by the French layer, so its three languages are written here
+        var fr = N.UI === 'fr', W = ar ? { mine: 'إجابتي: ', what: 'الخطأ الذي لاحظته: ' } : fr ? { mine: 'Ma réponse : ', what: 'L\u2019erreur que j\u2019ai relevée : ' } : { mine: 'My answer: ', what: 'The mistake I noticed: ' };
+        var cn = ar ? x.M.ar : fr && window.NDU_FR_tr ? window.NDU_FR_tr(x.M.en) : x.M.en, tn = sec ? ' (' + N.secT(sec) + ')' : '';
+        pre = (ar ? 'بنك «' + cn + '»، السؤال رقم ' + N.fmt(q.id) + tn : fr ? 'Banque : ' + cn + ', question ' + q.id + tn : 'Bank: ' + cn + ', question ' + q.id + tn) + '\n' +
+          '«' + qt + '»\n' +
+          (pick != null && opts[pick] != null ? W.mine + '(' + LET[pick] + ') ' + opts[pick] + '\n' : '') + W.what;
+        body.value = pre;
+        body.dispatchEvent(new Event('input'));
+        body.focus(); body.setSelectionRange(pre.length, pre.length);
+      }).catch(function () {});
+    }
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (trap.value) { done(); return; } // a bot filled the hidden field
       var text = body.value.trim(), m = mail.value.trim();
-      if (text.length < 5) { msg(T.short); body.focus(); return; }
+      if (text.length < 5 || (pre && text.length - pre.trim().length < 5 && text.indexOf(pre.trim()) === 0)) { msg(T.short); body.focus(); return; }
       if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { msg(T.bad); mail.focus(); return; }
       btn.disabled = true; btn.textContent = T.sending; msg('');
       var kind = (f.querySelector('input[name=kind]:checked') || {}).value || 'other';

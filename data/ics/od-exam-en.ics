@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ndu-courses//Course Library//AR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Operational Art and Design exam
+X-WR-TIMEZONE:Asia/Riyadh
+BEGIN:VEVENT
+UID:od-exam-20261215@ndu-courses
+DTSTAMP:20261208T000000Z
+DTSTART:20261215T043000Z
+DTEND:20261215T061000Z
+SUMMARY:Operational Art and Design exam
+LOCATION:The study halls
+DESCRIPTION:07:30–09:10 am\, The study halls. Be in the hall by 07:10.\nS
+ ource: Week 17 weekly programme (academic semester 3).\nFrom the Course Li
+ brary\, Master of Military Sciences\, Course 53.
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10H30M
+DESCRIPTION:Tomorrow: Operational Art and Design exam at 07:30 am\; be in t
+ he hall by 07:10.
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT1H20M
+DESCRIPTION:Operational Art and Design exam: be in the hall by 07:10.
+END:VALARM
+END:VEVENT
+END:VCALENDAR
