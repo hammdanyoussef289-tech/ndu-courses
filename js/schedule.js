@@ -44,11 +44,6 @@
   }
   // Arabic counted noun: 1 دقيقة, 2 دقيقتان, 3-10 دقائق, 11+ دقيقة
   function arMin(m) { return m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتان' : fmt(m) + (m <= 10 ? ' دقائق' : ' دقيقة'); }
-  // compact h:mm for long waits inside the ring
-  function hmShort(sec) {
-    var m = Math.ceil(sec / 60), h = Math.floor(m / 60), x = m % 60, t = h + ':' + (x < 10 ? '0' : '') + x;
-    return ar ? fmt(t) : t;
-  }
 
   // each day's items with real start and end minutes
   function prep(S) {
@@ -166,9 +161,7 @@
           ring.setAttribute('stroke-dashoffset', (R * (1 - f)).toFixed(1));
         } else {
           var to = st.next.a * 60, from = st.ph === 'break' ? st.prev.b * 60 : to - 3600, g = Math.min(1, Math.max(0, (m - from) / (to - from)));
-          var far = to - m > 5400;
-          setCd(far ? hmShort(to - m) : clock(to - m), to - m);
-          sub.textContent = far ? (ar ? 'ساعة حتى البداية' : 'h to start') : (ar ? 'حتى البداية' : 'to start');
+          setCd(clock(to - m), to - m); sub.textContent = ar ? 'حتى البداية' : 'to start';
           ring.setAttribute('stroke-dashoffset', (R * (1 - g)).toFixed(1));
         }
       }
