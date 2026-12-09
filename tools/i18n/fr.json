@@ -1091,5 +1091,8 @@
 "D ({0} or more) in every course guarantees it. You need close to {1} in each course": "D ({0} ou plus) dans chaque cours le garantit. Il vous faut près de {1} dans chaque cours",
 "D is enough only with marks of {0} or more": "D ne suffit qu'avec des notes de {0} ou plus",
 "D is enough only at its very top ({0}–{1})": "D ne suffit qu'à son extrémité haute ({0}–{1})",
-"Result": "Résultat"
+"Result": "Résultat",
+"an average of {0} of {1} in the one remaining course ({2} hours)": "une moyenne de {0} sur {1} dans le seul cours restant ({2} heures)",
+"an average of {0} of {1} in the one remaining course ({2} hour)": "une moyenne de {0} sur {1} dans le seul cours restant ({2} heure)",
+"an average of {0} of {1} over the {2} remaining courses ({3} hour)": "une moyenne de {0} sur {1} dans les {2} cours restants ({3} heure)"
 }

@@ -662,7 +662,7 @@
       function li(k, v) { ul.appendChild(e('li', null, [e('span', { class: 'pk', text: k }), e('b', null, v)])); }
       li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(mR) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap === 0 ? (ar ? 'على الهدف بالضبط' : 'exactly on the goal') : gap > 0 ? (ar ? 'أعلى من الهدف بـ ' : 'above the goal by ') + nf(gap) : (ar ? 'أقل من الهدف بـ ' : 'below the goal by ') + nf(-gap) })]);
       if (R.remH) {
-        var hrs = ar ? (remN === 1 ? ' في المقرر الباقي (' : remN === 2 ? ' في المقررين الباقيين (' : ' في ' + fmt(remN) + (remN > 10 ? ' مقرراً باقياً (' : ' مقررات باقية (')) + fmt(R.remH) + ' ساعة)' : ' over the ' + remN + ' remaining courses (' + R.remH + ' hours)';
+        var hrs = ar ? (remN === 1 ? ' في المقرر الباقي (' : remN === 2 ? ' في المقررين الباقيين (' : ' في ' + fmt(remN) + (remN > 10 ? ' مقرراً باقياً (' : ' مقررات باقية (')) + fmt(R.remH) + ' ساعة)' : (remN === 1 ? ' in the one remaining course (' : ' over the ' + remN + ' remaining courses (') + R.remH + (R.remH === 1 ? ' hour)' : ' hours)');
         li(ar ? 'المطلوب في الباقي' : 'Needed in the rest',
           need > 100 ? [ar ? 'متوسط ' + nf(need) + '، أي أكثر من ١٠٠، فهو غير ممكن' : 'an average of ' + nf(need) + ': more than 100, not possible']
           : need <= 0 ? [ar ? 'لا شيء: تبقى على الهدف حتى لو كانت الدرجة صفراً في الباقي' : 'nothing: you stay on the goal whatever comes']
