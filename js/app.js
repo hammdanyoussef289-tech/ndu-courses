@@ -82,7 +82,7 @@
   function langPick(cls) {
     var cur = LANGS.filter(function (x) { return x.k === UI; })[0];
     var list = el('div', { class: 'lmenu', role: 'menu', hidden: true }, LANGS.map(function (x) {
-      return el('button', { type: 'button', role: 'menuitemradio', 'aria-checked': x.k === UI ? 'true' : 'false', lang: x.k, dir: x.k === 'ar' ? 'rtl' : 'ltr', class: x.k === UI ? 'on' : null, text: x.n, onclick: function () { if (x.k !== UI) setLang(x.k); else hide(); } });
+      return el('button', { type: 'button', role: 'menuitemradio', 'aria-checked': x.k === UI ? 'true' : 'false', lang: x.k, class: x.k === UI ? 'on' : null, text: x.n, onclick: function () { if (x.k !== UI) setLang(x.k); else hide(); } });
     }));
     var b = el('button', { type: 'button', class: 'nbtn ghost lbtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': STR[LANG].langLabel, title: STR[LANG].langLabel, html: ICON.globe }, [el('span', { lang: UI, text: cur.s })]);
     function hide() { list.hidden = true; b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', out, true); document.removeEventListener('keydown', esc); }

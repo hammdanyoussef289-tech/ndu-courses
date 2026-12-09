@@ -55,6 +55,7 @@
       if (!/[a-z]/.test(k.replace(/\{\d+\}/g, ''))) {
         // only placeholders and codes: translate the pieces (a course name, a date) and keep the rest
         var o = k.replace(/\{(\d+)\}/g, function (m, i) { return tok(toks[+i]); });
+        o = o.replace(/ AH\b/g, '\u00A0H');
         return o === s ? null : o;
       }
       look.k = k; return undefined;
@@ -62,10 +63,20 @@
     return v.replace(/\{(\d+)\}/g, function (m, i) { return tok(toks[+i]); });
   }
   var SEP = /( · | — | – |: |; )/;
+  // a text with no words, such as 14.89% or 2,291: French figures (14,89 %, 2 291); Arabic text is left alone
+  function bare(s) { return /[\u0600-\u06FF]/.test(s) ? s : s.replace(/\d+(?:[.,]\d+)+/g, num).replace(/(\d)%/g, '$1\u202F%'); }
+  var made = new Set(); // texts this file wrote, so a French text is never looked up again
   function tr(s) {
+    if (made.has(s)) return s;
+    var r0 = tr0(s);
+    if (r0 !== s) made.add(r0);
+    return r0;
+  }
+  function tr0(s) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
     if (/^\d+ [a-zà-ÿ'’ -]+ \d+ AH$/.test(core)) return m[1] + core.replace(/ AH$/, '\u00A0H') + m[3]; // a Hijri date already in French
-    if (!core || !/[A-Za-z]/.test(core)) return s;
+    if (!core) return s;
+    if (!/[A-Za-z]/.test(core)) return bare(s);
     var r = look(core);
     if (r === null) return s;
     if (r === undefined) {
@@ -74,7 +85,7 @@
         var any = false;
         r = parts.map(function (p, i) {
           if (i % 2) return p === ': ' ? '\u00A0: ' : p === '; ' ? '\u00A0; ' : p;
-          if (!/[A-Za-z]/.test(p)) return p;
+          if (!/[A-Za-z]/.test(p)) { var y = bare(p); if (y !== p) any = true; return y; }
           var x = look(p.trim());
           if (x === null) return p;
           if (x === undefined) { miss[look.k] = (miss[look.k] || 0) + 1; return p; }
