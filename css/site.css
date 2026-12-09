@@ -86,6 +86,8 @@ main.lift{margin-top:-64px}
 .btn:hover{color:var(--deep);border-color:var(--teal)}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 .btn.pri:hover{background:#006F62;color:#fff}
+.btn.dl-wait{opacity:.75;cursor:progress}
+.btn.dl-ready{box-shadow:0 0 0 3px rgba(0,128,113,.3)}
 .btn.big{min-height:48px;padding:0 22px;border-radius:12px;font-size:15px}
 .btn.white{background:#fff;border-color:#fff;color:var(--teal-ink)}
 .btn.soft{background:#F2FAF8}

@@ -262,6 +262,8 @@ window.NDU_FR = {
   "fail": "échec",
   "Fail": "Échec",
   "Files": "Fichiers",
+  "Preparing the file…": "Préparation du fichier…",
+  "Tap to save": "Touchez pour enregistrer",
   "Files are for download": "Les fichiers sont à télécharger",
   "files to download": "fichiers à télécharger",
   "Files to download. The materials are in Arabic.": "Fichiers à télécharger. Les documents sont en arabe.",

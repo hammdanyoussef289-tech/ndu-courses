@@ -7,10 +7,10 @@
 <title>البحث في المقررات — مكتبة المقررات</title>
 <meta name="description" content="ابحث عن أي كلمة في أسئلة مقررات ماجستير العلوم العسكرية وملخصاتها.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209m">
+<link rel="stylesheet" href="css/site.css?v=20261209n">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209m"></script>
+<script src="js/app.js?v=20261209n"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -287,7 +287,7 @@
       el('p', { class: 'snip' }, [hl(snippet(x.t, res), res)]),
       el('p', { class: 'sbtns', dir: ar ? 'rtl' : 'ltr' }, [
         el('a', { class: 'btn pri', href: x.f.href + '#page=' + x.p, target: '_blank', rel: 'noopener', text: T.open }),
-        el('a', { class: 'btn soft', href: x.f.href, download: '', html: N.ICON.down }, [T.dl])
+        el('a', { class: 'btn soft', href: x.f.href, download: '', 'data-name': x.f.ar + ' - ' + x.c.ar, html: N.ICON.down }, [T.dl])
       ])
     ]);
   }

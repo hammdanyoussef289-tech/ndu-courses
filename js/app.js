@@ -396,6 +396,78 @@
     });
   }
 
+
+  /* ── downloads on iPhone and iPad ──
+     Safari on iOS (and every iOS browser, which all run on WebKit) opens a PDF in its viewer even when the
+     link says download, so «Download» looked exactly like «View». On iOS a tap on any <a download> now fetches
+     the file and hands it to the system share sheet, which offers «Save to Files» (and AirDrop, WhatsApp…).
+     If the share sheet refuses because the fetch outlived the tap, the button turns into «Tap to save» and the
+     next tap opens it at once from the file already in memory. Where sharing files is not supported (old iOS,
+     some in-app browsers) the link behaves as before. Android and computers are not touched: they honour download. */
+  var IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var DLS = {
+    ar: { prep: 'جارٍ تجهيز الملف…', ready: 'اضغط للحفظ' },
+    en: { prep: 'Preparing the file…', ready: 'Tap to save' }
+  };
+  var dlGot = {}, dlRun = {};
+  function dlName(a) {
+    var u = new URL(a.href, location.href), base = decodeURIComponent(u.pathname.split('/').pop() || 'file');
+    var ext = (base.match(/\.[a-z0-9]+$/i) || [''])[0], nm = a.getAttribute('data-name');
+    return nm ? nm.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + ext : base;
+  }
+  function dlFetch(a) {
+    var url = a.href;
+    if (!dlRun[url]) dlRun[url] = fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      var nm = dlName(a), type = b.type || (/\.pdf$/i.test(nm) ? 'application/pdf' : /\.png$/i.test(nm) ? 'image/png' : 'application/octet-stream');
+      return (dlGot[url] = new File([b], nm, { type: type }));
+    }).catch(function (e) { delete dlRun[url]; throw e; });
+    return dlRun[url];
+  }
+  function dlLabel(a, txt) {
+    var tn = null;
+    for (var i = a.childNodes.length - 1; i >= 0; i--) if (a.childNodes[i].nodeType === 3) { tn = a.childNodes[i]; break; }
+    if (!a.hasAttribute('data-label')) a.setAttribute('data-label', tn ? tn.nodeValue : a.textContent);
+    if (txt == null) txt = a.getAttribute('data-label');
+    if (tn) tn.nodeValue = txt; else a.appendChild(document.createTextNode(txt));
+  }
+  function dlReset(a) { a.removeAttribute('aria-busy'); a.classList.remove('dl-wait', 'dl-ready'); if (a.hasAttribute('data-label')) dlLabel(a, null); }
+  function dlShare(a, f) {
+    return navigator.share({ files: [f] }).then(function () { dlReset(a); }, function (e) {
+      if (e && e.name === 'NotAllowedError') { a.removeAttribute('aria-busy'); a.classList.remove('dl-wait'); a.classList.add('dl-ready'); dlLabel(a, DLS[LANG].ready); }
+      else dlReset(a); // AbortError: the reader closed the sheet
+    });
+  }
+  function canShareFile(f) {
+    try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+  }
+  if (IOS && window.fetch && window.File && navigator.share && navigator.canShare) {
+    // start fetching as the finger lands, so the file is often ready before the tap ends
+    document.addEventListener('pointerdown', function (e) {
+      var a = e.target.closest && e.target.closest('a[download]');
+      if (a && new URL(a.href, location.href).origin === location.origin) dlFetch(a).catch(function () {});
+    }, true);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[download]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+      if (new URL(a.href, location.href).origin !== location.origin) return;
+      var url = a.href, f = dlGot[url];
+      if (f) { // already in memory: share inside this tap
+        if (!canShareFile(f)) return; // let the link open as before
+        e.preventDefault(); dlShare(a, f); return;
+      }
+      e.preventDefault();
+      if (a.getAttribute('aria-busy') === 'true') return;
+      a.setAttribute('aria-busy', 'true'); a.classList.add('dl-wait'); dlLabel(a, DLS[LANG].prep);
+      dlFetch(a).then(function (f) {
+        if (!canShareFile(f)) { dlReset(a); location.href = url; return; }
+        return dlShare(a, f);
+      }).catch(function () { dlReset(a); location.href = url; });
+    });
+  }
+
   window.NDU = {
     LANG: LANG, UI: UI, gloss: gloss, tx: tx, secT: secT, refLat: refLat, t: t, fmt: fmt, countAr: countAr, chNo: chNo, marked: marked, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
