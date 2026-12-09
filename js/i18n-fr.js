@@ -1175,6 +1175,7 @@ window.NDU_FR = {
   "{0}–{1} am": "{0}–{1}",
   "{0}–{1} in the study halls": "{0}–{1} dans les salles de cours",
   "· deadline passed": "· échéance dépassée",
+  "· My readiness for the exam, flag a question, add to my calendar": "· Ma préparation à l'examen, marquer une question, ajouter à mon agenda",
   "· now on the site, with the current class and time left": "· désormais sur le site, avec le cours en cours et le temps restant",
   "· Salle Diriyah": "· Salle Diriyah",
   "· today": "· aujourd'hui",
