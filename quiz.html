@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209p">
+<link rel="stylesheet" href="css/site.css?v=20261209q">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209p"></script>
+<script src="js/app.js?v=20261209q"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -143,6 +143,8 @@
       topBox.appendChild(el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + ((base + i) / total * 100) + '%' })]));
     }
 
+    // the gold tag of course.html, on every question from last year's exam points, in every mode
+    function pastTag() { return el('span', { class: 'ptag', lang: N.UI, dir: 'auto', text: ar ? 'تحديد اختبار الدورة (٥٢)' : 'Course 52 exam' }); }
     function show() {
       counter();
       var q = queue[i], tf = q.t === 'tf';
@@ -151,6 +153,7 @@
       card.innerHTML = '';
       var s = secById[q.s];
       var tags = [el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: qKind(tf) }), mode === 'topic' ? null : el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(s) })];
+      if (s && s.past) tags.push(pastTag());
       if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', lang: N.UI, dir: 'auto', text: ar ? 'أجبت عنه صحيحاً مرة، بقيت مرة' : 'Answered right once, one more to go' }));
       card.appendChild(el('div', null, tags));
       card.appendChild(el('h2', { id: 'qtext', text: q.q }));
@@ -315,7 +318,8 @@
           qbox.innerHTML = '';
           qbox.appendChild(el('div', null, [
             el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + qKind(tf) }),
-            el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) })
+            el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) }),
+            secById[q.s] && secById[q.s].past ? pastTag() : null
           ]));
           qbox.appendChild(el('h2', { id: 'qtext', text: q.q }));
           var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
