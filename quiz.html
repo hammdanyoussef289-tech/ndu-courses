@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209r">
+<link rel="stylesheet" href="css/site.css?v=20261209s">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261209r"></script>
+<script src="js/app.js?v=20261209s"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -43,7 +43,7 @@
     var qById = {}; bank.questions.forEach(function (q) { qById[q.id] = q; });
     var bySec = {}; bank.questions.forEach(function (q) { (bySec[q.s] = bySec[q.s] || []).push(q); });
     var st = N.stats(bank, map);
-    var title = '', sub = '', queue = [], nextSec = null;
+    var title = '', sub = '', queue = [], nextSec = null, curSec = null, curCh = null;
     var rv = null; // mistakes review session: { streak: {id: 0..2}, total, mastered, openAll }
 
     function qKind(tf) { return ar ? (tf ? 'صح أم خطأ' : 'اختيار من متعدد') : (tf ? 'True or false' : 'Multiple choice'); }
@@ -85,7 +85,7 @@
     } else if (mode === 'chapter') {
       var k = N.qs('ch'); if (!bank.chapters[k]) k = '1';
       queue = shuffle(bank.questions.filter(function (q) { return secById[q.s].ch === +k; }));
-      title = ar ? 'اختبار الفصل' : 'Chapter test'; sub = chTitle(k);
+      title = ar ? 'اختبار الفصل' : 'Chapter test'; sub = chTitle(k); curCh = k;
     } else if (mode === 'sample') {
       queue = balanced(20);
       title = ar ? 'عيّنة متوازنة' : 'Balanced sample'; sub = ar ? '٢٠ سؤالاً من مواضيع المقرر كلها بنسبة حجمها' : '20 questions across all topics, in proportion to their size';
@@ -103,18 +103,40 @@
     }
     function setTopic(id, prior) {
       var s = secById[id];
-      title = N.secT(s); nextSec = sectionAfter(id);
+      title = N.secT(s); nextSec = sectionAfter(id); curSec = id;
       sub = (ar ? bank.chapters[s.ch] : chTitle(s.ch)) + (s.pages ? ' · ' + (ar ? 'ص ' : 'pp. ') + N.refLat(s.pages) : s.para ? ' · ' + (ar ? 'الفقرة ' : 'para. ') + N.refLat(s.para) : '');
       queue.prior = prior; queue.topicTotal = bySec[id].length;
     }
     heading(title, sub, mode === 'topic');
+
+    /* ── the «next» button on the result screen: where to go after this round, from the student's saved progress ── */
+    var seen = {}; // answered in this round (the saved progress may still be on its way)
+    function isOpen(s) { return bySec[s.id].some(function (q) { return !map[q.id] && !seen[q.id]; }); }
+    // the first topic with unanswered questions, starting after the given one and wrapping round to the start
+    function nextOpen(afterId) {
+      var L = bank.sections, i0 = afterId ? L.findIndex(function (s) { return s.id === afterId; }) + 1 : 0;
+      for (var j = 0; j < L.length; j++) { var s = L[(i0 + j) % L.length]; if (s.id !== afterId && isOpen(s)) return s; }
+      return null;
+    }
+    function topicAct(s) { return { href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + N.secT(s) }; }
+    function examAct() { return { href: 'quiz.html?c=' + slug + '&mode=exam', text: ar ? 'التالي: محاكاة الاختبار' : 'Next: exam simulation' }; }
+    function nextAct() {
+      if (mode === 'chapter') {
+        var ks = Object.keys(bank.chapters).sort(function (a, b) { return a - b; }), nk = ks[ks.indexOf(String(curCh)) + 1];
+        return nk ? { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + nk, text: (ar ? 'اختبار الفصل التالي: ' : 'Next chapter test: ') + chTitle(nk) } : examAct();
+      }
+      // a topic: the next unfinished topic; when every topic is done, the next one in the course order, then the exam
+      var s = nextOpen(mode === 'topic' ? curSec : null) || (mode === 'topic' ? nextSec : null);
+      return s ? topicAct(s) : examAct();
+    }
+    function nextBtn(a) { return fwd(el('a', { class: 'btn pri big next', dir: ar ? 'rtl' : 'ltr', href: a.href }, [el('span', { text: a.text })])); }
 
     if (!queue.length) {
       stage.innerHTML = '';
       stage.appendChild(el('div', { class: 'card summary' }, [
         el('p', { style: 'margin:0;font-size:18px;font-weight:700', text: ar ? 'لا توجد أسئلة تنتظر المراجعة. أحسنت.' : 'Nothing is waiting for review. Well done.' }),
         el('p', { class: 'muted', style: 'margin:6px 0 0', text: ar ? 'كل سؤال تخطئ فيه يُضاف هنا تلقائياً.' : 'Every question you get wrong is added here automatically.' }),
-        el('div', { class: 'acts' }, [el('a', { class: 'btn pri big', href: 'course.html?c=' + slug, text: N.t('backCourse') })])
+        el('div', { class: 'acts' }, [nextBtn(nextAct()), el('a', { class: 'btn big', href: 'course.html?c=' + slug, text: N.t('backCourse') })])
       ]));
       return;
     }
@@ -181,6 +203,7 @@
           // every wrong option shows why it is wrong, whichever one was picked
           if (j !== ansIdx && !tf && q.n && q.n[j]) b.parentNode.appendChild(el('p', { class: 'onote' + (j === k ? ' mine' : ''), text: q.n[j] }));
         });
+        seen[q.id] = 1;
         if (ok) right++; else { wrong++; if (wrongList.indexOf(q) < 0) wrongList.push(q); }
         N.record(slug, q.id, tf ? String(k === 0) : String(k), ok);
         var verdict = ok ? 'أحسنت، إجابة صحيحة' : (tf ? (q.a ? 'العبارة صحيحة' : 'العبارة خاطئة') : 'الإجابة الصحيحة: (' + LET[ansIdx] + ')');
@@ -215,12 +238,13 @@
       topBox.remove();
       card.remove();
       var n = right + wrong;
-      var acts = [el('a', { class: 'btn pri big', href: 'course.html?c=' + slug, text: N.t('backCourse') })];
-      if (mode === 'topic' && nextSec) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + nextSec.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + N.secT(nextSec) }));
-      var kids;
+      var acts = [el('a', { class: 'btn big', href: 'course.html?c=' + slug, text: N.t('backCourse') })];
+      var kids, left = rv ? rv.openAll - rv.mastered : 0;
+      // the main button: another review round while mistakes remain, otherwise the next quiz
+      if (rv && left > 0) acts.unshift(fwd(el('a', { class: 'btn pri big next', dir: ar ? 'rtl' : 'ltr', href: 'quiz.html?c=' + slug + '&mode=mistakes' }, [el('span', { text: ar ? 'جولة مراجعة أخرى (' + fmt(left) + ')' : 'Another review round (' + left + ')' })])));
+      else acts.unshift(nextBtn(nextAct()));
       if (rv) {
-        var left = rv.openAll - rv.mastered;
-        if (left > 0) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=mistakes', text: ar ? 'جولة مراجعة أخرى (' + fmt(left) + ')' : 'Another review round (' + left + ')' }));
+        if (left > 0) acts.splice(1, 0, el('a', { class: 'btn big', href: nextAct().href, text: nextAct().text }));
         kids = [
           el('p', { class: 'muted', style: 'margin:0', text: ar ? 'نتيجة جولة المراجعة' : 'Review round result' }),
           el('div', { class: 'score', text: ar ? fmt(rv.mastered) + ' من ' + fmt(rv.total) : rv.mastered + ' of ' + rv.total }),
