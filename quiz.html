@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209v">
+<link rel="stylesheet" href="css/site.css?v=20261209w">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261209v"></script>
+<script src="js/app.js?v=20261209w"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -34,9 +34,79 @@
   function fwd(btn) { btn.insertAdjacentHTML('beforeend', N.ICON.fwd.replace('class="flip"', 'class="flip" width="18" height="18"')); return btn; }
   function nQ(n) { return ar ? N.countAr(n, 'q') : n + (n === 1 ? ' question' : ' questions'); }
 
-  N.courseBySlug(slug).then(function (C) {
-    return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug), N.review(slug), N.flags(slug).catch(function () { return null; })]);
-  }).then(function (r) {
+  /* ── the keyboard: 1 to 4 (or ١ to ٤) choose an option, Enter goes on ── */
+  var keyH = null;
+  // whether the student is working with the keyboard: only then is the focus frame moved to a button for them
+  var kbd = false;
+  document.addEventListener('keydown', function () { kbd = true; }, true);
+  document.addEventListener('pointerdown', function () { kbd = false; }, true);
+  document.addEventListener('keydown', function (e) {
+    if (!keyH || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    keyH(e);
+  });
+  function digit(e) { var k = '١٢٣٤٥'.indexOf(e.key); return k >= 0 ? k : '12345'.indexOf(e.key); }
+  function onControl(e) { var tg = e.target && e.target.tagName; return tg === 'BUTTON' || tg === 'A' || tg === 'SUMMARY'; } // a focused control answers its own Enter
+  function khint(n, nextLabel) {
+    return el('p', { class: 'khint', lang: N.UI, dir: ar ? 'rtl' : 'ltr' }, [ar ? 'من لوحة المفاتيح: ' : 'Keyboard: ', el('kbd', { text: fmt(1) }), '–', el('kbd', { text: fmt(n) }), ar ? ' للاختيار، و' : ' to choose, ', el('kbd', { dir: 'ltr', text: 'Enter' }), ' ' + nextLabel]);
+  }
+
+  /* ── the quiz on one screen (css: body.qfocus). While questions are shown the page is exactly the window's
+     height: the question and its options stay in view, and after answering only the explanation box scrolls
+     when it is longer than the room left. --fs, the font scale of a question, goes down to .92 at most so that
+     most questions fit whole; under that, text would be too small to read on a phone. ── */
+  var FLOOR = 0.92, inFlow = false, refit = null, rz = 0;
+  function wide() { return window.matchMedia('(min-width: 900px)').matches; }
+  function focusMode(on) {
+    inFlow = on;
+    document.documentElement.style.setProperty('--vh', window.innerHeight + 'px');
+    document.body.classList.toggle('qfocus', on && window.innerHeight >= 480); // a phone held sideways keeps the page as it is
+  }
+  function focused() { return document.body.classList.contains('qfocus'); }
+  window.addEventListener('resize', function () {
+    if (!inFlow) return;
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(function () { focusMode(true); if (refit) refit(); });
+  });
+  function px(v) { return parseFloat(v) || 0; }
+  function room(body) { var cs = getComputedStyle(body); return body.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom); }
+  // is the question taller than the room it has? (the exam has no explanation box)
+  function tooTall(cd) {
+    var body = cd.querySelector('.qbody'), main = cd.querySelector('.qmain'), fx = cd.querySelector('.fbx');
+    if (!fx) return body.scrollHeight > body.clientHeight + 1;
+    if (wide()) return main.scrollHeight > main.clientHeight + 1 || fx.scrollHeight > fx.clientHeight + 1;
+    var fs = getComputedStyle(fx), fh = fs.display === 'none' ? 0 : fx.scrollHeight + px(fs.marginTop) + px(fs.borderTopWidth) + px(fs.borderBottomWidth);
+    return main.offsetHeight + fh > room(body) + 1;
+  }
+  function scaleFit(cd) {
+    var s = 1;
+    cd.style.setProperty('--fs', '1');
+    while (s > FLOOR && tooTall(cd)) { s = Math.max(FLOOR, Math.round((s - 0.04) * 100) / 100); cd.style.setProperty('--fs', String(s)); }
+  }
+  // after the fit. A question too long for a small phone scrolls as a whole inside the card (the page still does not
+  // move); otherwise only the explanation box scrolls, and fades at its foot while there is more to read.
+  function settle(cd) {
+    var body = cd.querySelector('.qbody'), main = cd.querySelector('.qmain'), fx = cd.querySelector('.fbx');
+    body.classList.remove('spill');
+    if (fx) { fx.classList.remove('more'); fx.onscroll = null; }
+    if (!focused()) return;
+    if (!fx) { body.classList.toggle('spill', body.scrollHeight > body.clientHeight + 1); return; }
+    if (!wide() && !fx.classList.contains('wait') && room(body) - main.offsetHeight < 96 && tooTall(cd)) { body.classList.add('spill'); return; }
+    var upd = function () { fx.classList.toggle('more', fx.scrollHeight - fx.scrollTop - fx.clientHeight > 4); };
+    fx.onscroll = upd; upd();
+  }
+
+  // the course's data. Every part stays in memory once loaded, so a quiz opened from this page starts at once.
+  // The bank is asked for at the same time as the course list (its address follows the course's code), not after it.
+  N.getJSON('data/' + slug + '-bank.json').catch(function () { return null; });
+  N.review(slug).catch(function () { return null; }); N.flags(slug).catch(function () { return null; }); // and your progress
+  function data() {
+    return N.courseBySlug(slug).then(function (C) {
+      return Promise.all([C, N.getJSON(C.meta.bank), N.answers(slug), N.review(slug), N.flags(slug).catch(function () { return null; })]);
+    });
+  }
+  function boot(r) {
     var C = r[0], M = C.meta, bank = r[1], map = r[2], R = r[3];
     // flags: a mark the student puts on a question to come back to it (kept with their progress)
     var F = r[4] || { has: function () { return false; }, ids: function () { return []; }, set: function () { return Promise.resolve(); } };
@@ -89,24 +159,6 @@
       if (withReport) kids.push(el('a', { class: 'qtool rep', href: repHref(q, null), target: '_blank', rel: 'noopener', html: N.ICON.report }, [el('span', { text: ar ? 'أبلغ عن خطأ' : 'Report an error' })]));
       return el('div', { class: 'qtools', lang: N.UI }, kids); // labels in the reader's language, inside the Arabic card
     }
-    /* ── the keyboard: 1 to 4 (or ١ to ٤) choose an option, Enter goes on ── */
-    var keyH = null;
-    // whether the student is working with the keyboard: only then is the focus frame moved to a button for them
-    var kbd = false;
-    document.addEventListener('keydown', function () { kbd = true; }, true);
-    document.addEventListener('pointerdown', function () { kbd = false; }, true);
-    document.addEventListener('keydown', function (e) {
-      if (!keyH || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-      var t = e.target, tag = t && t.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-      keyH(e);
-    });
-    function digit(e) { var k = '١٢٣٤٥'.indexOf(e.key); return k >= 0 ? k : '12345'.indexOf(e.key); }
-    function onControl(e) { var tg = e.target && e.target.tagName; return tg === 'BUTTON' || tg === 'A' || tg === 'SUMMARY'; } // a focused control answers its own Enter
-    function khint(n, nextLabel) {
-      return el('p', { class: 'khint', lang: N.UI, dir: ar ? 'rtl' : 'ltr' }, [ar ? 'من لوحة المفاتيح: ' : 'Keyboard: ', el('kbd', { text: fmt(1) }), '–', el('kbd', { text: fmt(n) }), ar ? ' للاختيار، و' : ' to choose, ', el('kbd', { dir: 'ltr', text: 'Enter' }), ' ' + nextLabel]);
-    }
-
     if (mode === 'exam') { exam(); return; }
 
     if (mode === 'continue') {
@@ -190,33 +242,47 @@
     }
 
     var i = 0, right = 0, wrong = 0, wrongList = [];
+    // the slim bar on top of the one-screen view: back to the course, the title, the score, the count and a progress line
+    // (on a phone the question's tags and its flag and report buttons move up into this bar: one line less)
+    var qsc = el('span', { class: 'qs' }), qnn = el('span', { class: 'qn' }), qpi = el('i'), qslot = el('div', { class: 'qslot' });
+    var qbar = el('div', { class: 'qbar', lang: N.UI, dir: ar ? 'rtl' : 'ltr' }, [
+      el('a', { class: 'qx', href: 'course.html?c=' + slug, 'aria-label': N.t('backCourse'), title: N.t('backCourse'), html: N.ICON.back }),
+      qslot,
+      el('h1', { lang: /[\u0600-\u06FF]/.test(title) ? 'ar' : null, dir: 'auto', text: title }),
+      qsc, qnn,
+      el('span', { class: 'qp', 'aria-hidden': 'true' }, [qpi])
+    ]);
     var topBox = el('div', { class: 'card qtop' });
-    stage.innerHTML = ''; stage.appendChild(topBox);
-    var card = el('section', { class: 'card qcard', dir: 'rtl', lang: 'ar', 'aria-live': 'polite' });
+    stage.innerHTML = ''; stage.appendChild(qbar); stage.appendChild(topBox);
+    var card = el('section', { class: 'card qcard', dir: 'rtl', lang: 'ar' });
     stage.appendChild(card);
 
-    function counter() {
+    function counter(done) {
+      var base = queue.prior || 0, total = queue.topicTotal || queue.length, num = base + i + 1;
+      var score = ar ? 'صحيحة ' + fmt(right) + '، خاطئة ' + fmt(wrong) : right + ' right · ' + wrong + ' wrong'; // a dot beside ٠ reads as a digit
       topBox.innerHTML = '';
       if (rv) {
         topBox.appendChild(el('div', { class: 'row' }, [
           el('span', { style: 'font-weight:700', text: ar ? 'أتقنت ' + fmt(rv.mastered) + ' من ' + fmt(rv.total) : 'Mastered ' + rv.mastered + ' of ' + rv.total }),
-          el('span', { class: 'muted', style: 'font-size:14px', text: ar ? 'المحاولة ' + fmt(i + 1) + ' · صحيحة ' + fmt(right) + ' · خاطئة ' + fmt(wrong) : 'Try ' + (i + 1) + ' · ' + right + ' right · ' + wrong + ' wrong' })
+          el('span', { class: 'muted', style: 'font-size:14px', text: (ar ? 'المحاولة ' + fmt(i + 1) : 'Try ' + (i + 1)) + ' · ' + score })
         ]));
-        topBox.appendChild(el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + (rv.mastered / rv.total * 100) + '%' })]));
-        return;
+      } else {
+        topBox.appendChild(el('div', { class: 'row' }, [
+          el('span', { style: 'font-weight:700', text: (ar ? 'السؤال ' + fmt(num) + ' من ' + fmt(total) : 'Question ' + num + ' of ' + total) }),
+          el('span', { class: 'muted', style: 'font-size:14px', text: score })
+        ]));
       }
-      var base = queue.prior || 0, total = queue.topicTotal || queue.length, num = base + i + 1;
-      topBox.appendChild(el('div', { class: 'row' }, [
-        el('span', { style: 'font-weight:700', text: (ar ? 'السؤال ' + fmt(num) + ' من ' + fmt(total) : 'Question ' + num + ' of ' + total) }),
-        el('span', { class: 'muted', style: 'font-size:14px', text: ar ? 'صحيحة ' + fmt(right) + ' · خاطئة ' + fmt(wrong) : right + ' right · ' + wrong + ' wrong' })
-      ]));
-      topBox.appendChild(el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + ((base + i) / total * 100) + '%' })]));
+      var w = (rv ? rv.mastered / rv.total : (base + i + (done ? 1 : 0)) / total) * 100 + '%';
+      topBox.appendChild(el('div', { class: 'bar mid', 'aria-hidden': 'true' }, [el('i', { style: 'width:' + w })]));
+      qnn.textContent = rv ? (ar ? 'أتقنت ' + fmt(rv.mastered) + ' من ' + fmt(rv.total) : 'Mastered ' + rv.mastered + ' of ' + rv.total) : (ar ? fmt(num) + ' من ' + fmt(total) : num + ' of ' + total);
+      qsc.textContent = score;
+      qpi.style.width = w;
     }
 
     // the gold tag of course.html, on every question from last year's exam points, in every mode
     function pastTag() { return el('span', { class: 'ptag', lang: N.UI, dir: 'auto', text: ar ? 'تحديد اختبار الدورة (٥٢)' : 'Course 52 exam' }); }
     function show() {
-      counter();
+      counter(false);
       var q = queue[i], tf = q.t === 'tf';
       var opts = tf ? ['صح', 'خطأ'] : q.o;
       var ansIdx = rightIndex(q);
@@ -226,9 +292,7 @@
       if (s && s.past) tags.push(pastTag());
       if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', lang: N.UI, dir: 'auto', text: ar ? 'أجبت عنه صحيحاً مرة، بقيت مرة' : 'Answered right once, one more to go' }));
       var tools = qtools(q, true);
-      card.appendChild(el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, tags), tools]));
       var qh = el('h2', { id: 'qtext', tabindex: '-1', text: q.q });
-      card.appendChild(qh);
       var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
       var btns = [];
       opts.forEach(function (text, k) {
@@ -239,14 +303,57 @@
         btns.push(b);
         list.appendChild(el('li', null, [b]));
       });
-      card.appendChild(list);
-      if (i === 0) card.appendChild(khint(opts.length, ar ? 'للسؤال التالي' : 'for the next question'));
-      var after = el('div');
-      card.appendChild(after);
+      // the question and its options; beside or under them, the box where the explanation appears after answering
+      var qhead = el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, tags), tools]);
+      var main = el('div', { class: 'qmain' }, [qhead, qh, list]);
+      function place() {
+        if (focused() && !wide()) { if (qhead.parentNode !== qslot) { qslot.innerHTML = ''; qslot.appendChild(qhead); } } // the previous question's tags leave the bar
+        else { qslot.innerHTML = ''; if (qhead.parentNode !== main) main.insertBefore(qhead, main.firstChild); }
+      }
+      var fx = el('div', { class: 'fbx wait', 'aria-live': 'polite' });
+      card.appendChild(el('div', { class: 'qbody' }, [main, fx]));
+      // the bar at the foot of the card: «next» waits there, greyed out until an answer is chosen, so nothing moves
+      var nextB = fwd(el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', disabled: true, onclick: function () { if (goNext) goNext(); } }, [el('span', { text: nextLabel(i === queue.length - 1) })]));
+      card.appendChild(el('div', { class: 'qacts stick', lang: N.UI }, [khint(opts.length, ar ? 'للسؤال التالي' : 'for the next question'), nextB]));
+      function nextLabel(last) { return last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question'); }
+      function waiting() {
+        fx.className = 'fbx wait'; fx.innerHTML = '';
+        fx.appendChild(el('p', { class: 'hint', lang: N.UI, dir: 'auto', text: ar ? 'اختر إجابة ليظهر تعليلها هنا' : 'Choose an answer to see the explanation here' }));
+      }
+      // the verdict, the explanation from the book with its page, then why each wrong option is wrong (the one chosen first)
+      function explain(k, ok, extra) {
+        fx.className = 'fbx'; fx.innerHTML = '';
+        fx.appendChild(el('p', { class: 'v' + (ok ? ' ok' : ''), text: ok ? 'أحسنت، إجابة صحيحة' : (tf ? (q.a ? 'العبارة صحيحة' : 'العبارة خاطئة') : 'الإجابة الصحيحة: (' + LET[ansIdx] + ')') }));
+        if (extra) fx.appendChild(el('p', { class: 'rvnote', lang: N.UI, dir: 'auto', text: extra }));
+        fx.appendChild(el('p', { class: 'e' }, [el('span', { class: 'k', text: (bank.why || 'التعليل من الكراس') + ': ' })].concat(N.marked(q.e), [' ', el('span', { class: 'rf', html: N.ICON.book }, [q.r])])));
+        if (tf || !q.n) return;
+        var order = k === ansIdx ? [] : [k];
+        opts.forEach(function (x, j) { if (j !== ansIdx && j !== k) order.push(j); });
+        order.forEach(function (j) { if (q.n[j]) fx.appendChild(el('p', { class: 'pn' + (j === k ? ' mine' : '') }, [el('b', { text: '(' + LET[j] + ') ' }), q.n[j]])); });
+      }
+      // the size of the text is chosen once per question, for its fullest state (a wrong answer with every note),
+      // so nothing jumps when the answer is chosen
+      function fit() {
+        place();
+        if (!focused()) { card.style.removeProperty('--fs'); settle(card); return; }
+        if (goNext) { scaleFit(card); settle(card); return; }
+        var pick = tf ? 1 - ansIdx : (ansIdx + 1) % opts.length;
+        var t1 = el('span', { class: 'tg', text: 'الإجابة الصحيحة' }), t2 = el('span', { class: 'tg', text: 'إجابتك' });
+        card.classList.add('measuring');
+        btns[ansIdx].appendChild(t1); btns[pick].appendChild(t2);
+        explain(pick, false, rv ? (ar ? 'سيعود بعد قليل.' : 'It will come back shortly.') : null);
+        scaleFit(card);
+        t1.remove(); t2.remove(); waiting();
+        card.classList.remove('measuring');
+        settle(card);
+      }
+      waiting();
+      var goNext = null;
+      refit = fit;
+      fit();
       // the reading place moves to the new question (for a screen reader and the keyboard) without drawing any frame.
       // Not to the first option: a phone draws its focus frame as if (a) were chosen, and Enter would choose it.
       qh.focus({ preventScroll: true });
-      var goNext = null;
       keyH = function (e) {
         var k = digit(e);
         if (!goNext && k >= 0 && k < opts.length) { e.preventDefault(); answer(k); }
@@ -261,13 +368,10 @@
           b.disabled = true;
           if (j === ansIdx) { b.classList.add('good'); b.appendChild(el('span', { class: 'tg', text: j === k ? 'إجابتك صحيحة' : 'الإجابة الصحيحة' })); }
           else if (j === k) { b.classList.add('bad'); b.appendChild(el('span', { class: 'tg', text: 'إجابتك' })); }
-          // every wrong option shows why it is wrong, whichever one was picked
-          if (j !== ansIdx && !tf && q.n && q.n[j]) b.parentNode.appendChild(el('p', { class: 'onote' + (j === k ? ' mine' : ''), text: q.n[j] }));
         });
         seen[q.id] = 1;
         if (ok) right++; else { wrong++; if (wrongList.indexOf(q) < 0) wrongList.push(q); }
         N.record(slug, q.id, tf ? String(k === 0) : String(k), ok);
-        var verdict = ok ? 'أحسنت، إجابة صحيحة' : (tf ? (q.a ? 'العبارة صحيحة' : 'العبارة خاطئة') : 'الإجابة الصحيحة: (' + LET[ansIdx] + ')');
         var extra = null;
         if (rv) {
           var sNow = ok ? Math.min(2, rv.streak[q.id] + 1) : 0;
@@ -279,27 +383,21 @@
             extra = ok ? (ar ? 'سيعود مرة أخرى للتأكد.' : 'It will come back once more.') : (ar ? 'سيعود بعد قليل.' : 'It will come back shortly.');
           }
         }
-        after.appendChild(el('div', { class: 'fb' }, [
-          el('p', { class: 'v' + (ok ? ' ok' : ''), text: verdict }),
-          extra ? el('p', { class: 'rvnote', text: extra }) : null,
-          el('p', { class: 'k', text: bank.why || 'التعليل من الكراس' }),
-          el('p', { class: 'e' }, N.marked(q.e)),
-          el('p', { class: 'ref', html: N.ICON.book }, [q.r])
-        ]));
-        var last = i === queue.length - 1;
-        goNext = function () { if (last) { keyH = null; finish(); } else { i++; show(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
-        var nextBtn = fwd(el('button', { type: 'button', class: 'btn pri big push', dir: ar ? 'rtl' : 'ltr', onclick: function () { goNext(); } }, [last ? (ar ? 'عرض النتيجة' : 'See your result') : (ar ? 'السؤال التالي' : 'Next question')]));
-        // a bar of its own at the end of the card: on a phone it stays at the bottom of the screen while you read the explanation
-        card.appendChild(el('div', { class: 'qacts stick', lang: N.UI }, [nextBtn]));
-        counter();
-        if (!rv) topBox.querySelector('.bar i').style.width = ((queue.prior || 0) + i + 1) / (queue.topicTotal || queue.length) * 100 + '%';
-        if (kbd) nextBtn.focus({ preventScroll: true }); // with the keyboard only: on a touch screen no frame appears
+        explain(k, ok, extra);
+        var last = i === queue.length - 1; // after the review may have put this question back in the queue
+        goNext = function () { if (last) { keyH = null; finish(); } else { i++; show(); if (!focused()) window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+        nextB.firstChild.textContent = nextLabel(last);
+        nextB.disabled = false;
+        counter(true);
+        fit();
+        if (kbd) nextB.focus({ preventScroll: true }); // with the keyboard only: on a touch screen no frame appears
       }
     }
 
     function finish() {
-      topBox.remove();
-      card.remove();
+      focusMode(false); refit = null;
+      qbar.remove(); topBox.remove(); card.remove(); qslot.innerHTML = '';
+      window.scrollTo(0, 0);
       var n = right + wrong;
       var acts = [el('a', { class: 'btn big', href: 'course.html?c=' + slug, text: N.t('backCourse') })];
       var kids, left = rv ? rv.openAll - rv.mastered : 0;
@@ -376,18 +474,31 @@
 
       function run(x) {
         stage.innerHTML = '';
-        var bar = el('div', { class: 'card xbar' });
-        var qbox = el('section', { class: 'card qcard', dir: 'rtl', lang: 'ar' });
-        var nav = el('div', { class: 'xnav' });
+        focusMode(true);
+        var bar = el('div', { class: 'card xbar', lang: N.UI });
+        // the card: the question; beside it from 900px wide (in a sheet on narrower screens) the question numbers;
+        // under both, «previous», the numbers button and «next»
+        var qbox = el('section', { class: 'card qcard xq', dir: 'rtl', lang: 'ar' });
+        var body = el('div', { class: 'qbody' });
+        var nav = el('div', { class: 'xnav', lang: N.UI });
         var pal = el('div', { class: 'xpal', role: 'navigation', 'aria-label': ar ? 'أرقام الأسئلة' : 'Question numbers' });
         var legend = el('p', { class: 'xlegend' }, [
           el('span', null, [el('i', { class: 'd', 'aria-hidden': 'true' }), ar ? 'أجبت عنه' : 'Answered']),
           el('span', null, [el('i', { class: 'f', 'aria-hidden': 'true' }), ar ? 'علّمته لتعود إليه' : 'Flagged to come back to'])
         ]);
-        var confirmBox = el('div', { class: 'xconfirm', hidden: true });
-        stage.appendChild(bar); stage.appendChild(qbox); stage.appendChild(nav); stage.appendChild(confirmBox); stage.appendChild(pal); stage.appendChild(legend);
-        stage.appendChild(khint(4, ar ? 'للسؤال التالي' : 'for the next question'));
+        var closeB = el('button', { type: 'button', 'aria-label': ar ? 'إغلاق' : 'Close', title: ar ? 'إغلاق' : 'Close', html: N.ICON.close, onclick: function () { sheet(false); } });
+        var side = el('div', { class: 'xside', id: 'xside', lang: N.UI, dir: ar ? 'rtl' : 'ltr' }, [
+          el('div', { class: 'xs-h' }, [el('b', { text: ar ? 'أرقام الأسئلة' : 'Question numbers' }), closeB]),
+          pal, legend, khint(4, ar ? 'للسؤال التالي' : 'for the next question')
+        ]);
+        var ptB = el('button', { type: 'button', class: 'btn xpt', 'aria-controls': 'xside', 'aria-expanded': 'false', onclick: function () { sheet(!side.classList.contains('open')); } }, [el('span', { text: ar ? 'الأسئلة' : 'Questions' })]);
+        var shade = el('div', { class: 'xshade', hidden: true, onclick: function () { sheet(false); } });
+        var confirmBox = el('div', { class: 'xconfirm', hidden: true, lang: N.UI });
+        qbox.appendChild(body); qbox.appendChild(side); qbox.appendChild(nav);
+        stage.appendChild(bar); stage.appendChild(qbox); stage.appendChild(confirmBox); stage.appendChild(shade);
         var tEl = el('span', { class: 'xt', role: 'timer' }), cEl = el('span', { class: 'xc' });
+        bar.appendChild(el('a', { class: 'qx', href: 'course.html?c=' + slug, 'aria-label': N.t('backCourse'), title: N.t('backCourse'), html: N.ICON.back }));
+        bar.appendChild(el('h1', { class: 'xh1 sr-only', text: ar ? 'محاكاة الاختبار' : 'Exam simulation' }));
         bar.appendChild(el('span', { class: 'xi', html: N.ICON.clock })); bar.appendChild(tEl); bar.appendChild(cEl);
         bar.appendChild(el('button', { type: 'button', class: 'btn xend', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
         function tick() {
@@ -405,51 +516,77 @@
             pal.appendChild(el('button', { type: 'button', class: 'xp' + (x.ans[j] != null ? ' done' : '') + (j === x.i ? ' cur' : '') + (fl ? ' flag' : ''), 'aria-label': (ar ? 'السؤال ' : 'Question ') + fmt(j + 1) + (fl ? (ar ? '، معلَّم' : ', flagged') : ''), 'aria-current': j === x.i ? 'true' : null, text: fmt(j + 1), onclick: function () { go(j); } }));
           });
         }
-        function go(j) { x.i = Math.max(0, Math.min(x.ids.length - 1, j)); saveX(x); draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        // the numbers sheet on a narrow screen
+        function sheet(open) {
+          side.classList.toggle('open', open); shade.hidden = !open;
+          ptB.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open && kbd) (pal.querySelector('.cur') || closeB).focus({ preventScroll: true });
+        }
+        function go(j) {
+          x.i = Math.max(0, Math.min(x.ids.length - 1, j)); saveX(x);
+          var qh = draw(); sheet(false);
+          qh.focus({ preventScroll: true });
+          if (!focused()) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function fitX() { if (focused()) scaleFit(qbox); else qbox.style.removeProperty('--fs'); settle(qbox); }
+        refit = fitX;
         function draw() {
           var q = qById[x.ids[x.i]], tf = q.t === 'tf', opts = tf ? ['صح', 'خطأ'] : q.o;
-          qbox.innerHTML = '';
-          qbox.appendChild(el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, [
-            el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + qKind(tf) }),
-            el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) }),
-            secById[q.s] && secById[q.s].past ? pastTag() : null
-          ]), qtools(q, false, palette)]));
-          qbox.appendChild(el('h2', { id: 'qtext', text: q.q }));
-          var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
+          body.innerHTML = '';
+          var qh = el('h2', { id: 'qtext', tabindex: '-1', text: q.q });
+          var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' }), btns = [];
           opts.forEach(function (text, k) {
             var on = x.ans[x.i] === k;
-            list.appendChild(el('li', null, [el('button', { type: 'button', class: 'opt' + (on ? ' sel' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () {
-              x.ans[x.i] = k; saveX(x); draw();
-            } }, [el('span', { class: 'lt', 'aria-hidden': 'true', text: LET[k] }), el('span', { class: 'tx', text: text })])]));
+            var b = el('button', { type: 'button', class: 'opt' + (on ? ' sel' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: function () { pick(k); } }, [el('span', { class: 'lt', 'aria-hidden': 'true', text: LET[k] }), el('span', { class: 'tx', text: text })]);
+            btns.push(b); list.appendChild(el('li', null, [b]));
           });
-          qbox.appendChild(list);
+          // an answer is marked in place, without drawing the question again, so the focus stays where it is
+          function pick(k) {
+            x.ans[x.i] = k; saveX(x);
+            btns.forEach(function (b, j) { b.classList.toggle('sel', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
+            counts(); palette();
+          }
+          body.appendChild(el('div', { class: 'qmain' }, [
+            el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, [
+              el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + qKind(tf) }),
+              el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) }),
+              secById[q.s] && secById[q.s].past ? pastTag() : null
+            ]), qtools(q, false, palette)]),
+            qh, list
+          ]));
           nav.innerHTML = '';
           nav.appendChild(el('button', { type: 'button', class: 'btn', disabled: x.i === 0, text: ar ? 'السابق' : 'Previous', onclick: function () { go(x.i - 1); } }));
+          nav.appendChild(ptB);
           if (x.i < x.ids.length - 1) nav.appendChild(fwd(el('button', { type: 'button', class: 'btn pri', dir: ar ? 'rtl' : 'ltr', onclick: function () { go(x.i + 1); } }, [ar ? 'التالي' : 'Next'])));
           else nav.appendChild(el('button', { type: 'button', class: 'btn pri', text: ar ? 'سلّم الاختبار' : 'Hand in', onclick: askEnd }));
           counts(); palette();
           keyH = function (e) {
+            if (e.key === 'Escape' && side.classList.contains('open')) { e.preventDefault(); sheet(false); return; }
             var k = digit(e);
-            if (k >= 0 && k < opts.length) { e.preventDefault(); x.ans[x.i] = k; saveX(x); draw(); }
+            if (k >= 0 && k < opts.length) { e.preventDefault(); pick(k); }
             else if (e.key === 'Enter' && !onControl(e)) { e.preventDefault(); if (x.i < x.ids.length - 1) go(x.i + 1); else askEnd(); }
           };
+          fitX();
+          return qh;
         }
         function askEnd() {
           var miss = x.ids.length - answeredCount(x);
+          sheet(false);
           confirmBox.innerHTML = '';
           confirmBox.hidden = false;
           confirmBox.appendChild(el('p', { text: miss ? (ar ? 'بقي ' + nQ(miss) + ' بلا إجابة، وتُحسب خاطئة. تسلّم الآن؟' : miss + ' unanswered; they count as wrong. Hand in now?') : (ar ? 'أجبت عن كل الأسئلة. تسلّم الآن؟' : 'All questions answered. Hand in now?') }));
-          confirmBox.appendChild(el('div', { class: 'acts' }, [
-            el('button', { type: 'button', class: 'btn pri', text: ar ? 'نعم، سلّم' : 'Yes, hand in', onclick: function () { submit(x, false); } }),
+          var yes = el('button', { type: 'button', class: 'btn pri', text: ar ? 'نعم، سلّم' : 'Yes, hand in', onclick: function () { submit(x, false); } });
+          confirmBox.appendChild(el('div', { class: 'acts' }, [yes,
             el('button', { type: 'button', class: 'btn', text: ar ? 'ارجع للأسئلة' : 'Back to the questions', onclick: function () { confirmBox.hidden = true; } })
           ]));
-          confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (!focused()) confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (kbd) yes.focus({ preventScroll: true });
         }
-        draw();
+        draw().focus({ preventScroll: true });
       }
 
       function submit(x, timeUp) {
-        clearInterval(timer); dropX(); keyH = null;
+        clearInterval(timer); dropX(); keyH = null; focusMode(false); refit = null;
         var total = x.ids.length, right = 0, byCh = {}, missed = [];
         x.ids.forEach(function (id, j) {
           var q = qById[id], k = x.ans[j], ok = k === rightIndex(q), ch = secById[q.s].ch;
@@ -510,8 +647,30 @@
       return ar ? 'هـ' : 'F';
     }
 
+    focusMode(true);
     show();
-  }).catch(function () { var ld = document.getElementById('loading'); (ld || stage).textContent = N.t('loadErr'); });
+  }
+  function fail() { var ld = document.getElementById('loading'); (ld || stage).textContent = N.t('loadErr'); }
+  data().then(boot).catch(fail);
+
+  /* ── from one quiz of this course to another (the «next» button, «review my mistakes», «new exam»): the quiz
+     opens in this page, with no reload and no «loading», since the bank and the progress are already here.
+     The address changes as with any link; the browser's back button reloads the quiz it then shows. ── */
+  var shown = location.href.split('#')[0];
+  stage.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.target || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var u = new URL(a.getAttribute('href'), location.href);
+    if (u.origin !== location.origin || u.pathname !== location.pathname || u.searchParams.get('c') !== slug) return;
+    e.preventDefault();
+    history.pushState(null, '', u.href); shown = location.href.split('#')[0];
+    mode = N.qs('mode') || 'continue';
+    keyH = null; refit = null; focusMode(false);
+    head.innerHTML = ''; stage.innerHTML = '';
+    window.scrollTo(0, 0);
+    data().then(boot).catch(fail);
+  });
+  window.addEventListener('popstate', function () { if (location.href.split('#')[0] !== shown) location.reload(); });
 })();
 </script>
 </body>

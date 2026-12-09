@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209v">
+<link rel="stylesheet" href="css/site.css?v=20261209w">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261209v"></script>
-<script src="js/plan.js?v=20261209v"></script>
+<script src="js/app.js?v=20261209w"></script>
+<script src="js/plan.js?v=20261209w"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -37,7 +37,15 @@
   hero.appendChild(hLoad);
   var chips = null, bookChip = null, chChip = null;
   var cP = N.courseBySlug(slug);
-  var bankP = cP.then(function (c) { return c.meta.bank ? N.getJSON(c.meta.bank) : null; });
+  // the page's files are asked for together, not one after another: the calendar at once, and the course's dates
+  // and your progress as soon as the course list says what the course has, at the same time as its question bank
+  N.getJSON('data/plan.json').catch(function () { return null; });
+  var bankP = cP.then(function (c) {
+    var M = c.meta, none = function () { return null; };
+    if (M.info) N.getJSON(M.info).catch(none);
+    if (M.bank) { N.review(slug).catch(none); N.flags(slug).catch(none); N.lastExam(slug).catch(none); }
+    return M.bank ? N.getJSON(M.bank) : null;
+  });
   cP.then(function (C) {
     var M = C.meta, sem = C.semesters.filter(function (s) { return s.s === M.s; })[0];
     document.title = (ar ? M.ar : M.en) + (ar ? ' — مكتبة المقررات' : ' — Course Library');

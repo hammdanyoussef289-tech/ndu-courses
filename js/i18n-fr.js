@@ -174,11 +174,13 @@ window.NDU_FR = {
   "Chapter {0}": "Chapitre {0}",
   "Chapter {0} of the research": "Chapitre {0} de la recherche",
   "Choose a course": "Choisir un cours",
+  "Choose an answer to see the explanation here": "Choisissez une réponse pour voir son explication ici",
   "Choosing the research topic and wording its title": "Choix du sujet de recherche et formulation du titre",
   "Classes are over for today": "Les cours sont terminés pour aujourd'hui",
   "Classroom courses and timing": "Cours en présentiel et horaires",
   "Clausewitz": "Clausewitz",
   "Clear grades": "Effacer les notes",
+  "Close": "Fermer",
   "Close all": "Tout fermer",
   "Close notice": "Fermer l'avis",
   "Close the menu": "Fermer le menu",
@@ -1295,6 +1297,7 @@ window.NDU_FR = {
     }
   }
   function walk(root) {
+    if (root.isConnected === false) return; // taken off the page again before its turn came (a quiz measures its fullest state this way)
     if (root.nodeType === 3) return text(root);
     if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
     attrs(root);

@@ -117,6 +117,7 @@
     }
   }
   function walk(root) {
+    if (root.isConnected === false) return; // taken off the page again before its turn came (a quiz measures its fullest state this way)
     if (root.nodeType === 3) return text(root);
     if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
     attrs(root);

@@ -1015,3 +1015,146 @@ html[dir=rtl] .rring svg{transform:rotate(-90deg) scaleY(-1)} /* fills the same 
 .pcal-t p{margin:2px 0 0;font-size:14px}
 .rlist{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .rlist li{padding:3px 12px;border-radius:999px;background:#fff;border:1px solid #BFE6DC;font-weight:700;font-size:14px;line-height:1.7;color:var(--deep)}
+/* ── The quiz on one screen. While questions are shown, quiz.html sets body.qfocus (when the window is at least
+   480px tall): the page is exactly the window's height, with a slim bar on top, the question card, and a bar at
+   the bottom of the card. The question and its options stay in view; after answering, the explanation box sits
+   under them (beside them from 900px wide) and only that box scrolls when it is longer than the room left.
+   --fs is the font scale that quiz.html lowers, to .92 at most, so that most questions fit whole. ── */
+.qbar{display:none}
+.qslot{display:none}
+.qbody{display:block}
+.fbx{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:15.5px;line-height:1.8}
+.fbx.wait{display:none}
+.fbx .v{margin:0;font-size:18px;font-weight:800;line-height:1.6;color:var(--bad-ink)}
+.fbx .v.ok{color:var(--green)}
+.fbx .rvnote{margin:2px 0 0}
+.fbx .e{margin:6px 0 0}
+.fbx .e .k{font-weight:700;color:var(--mut);font-size:.88em}
+.fbx .rf{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--mut);font-size:.88em}
+.fbx .rf svg{width:15px;height:15px}
+.fbx .pn{margin:10px 0 0;font-size:14.5px;line-height:1.7;color:#3D4A52}
+.fbx .pn b{font-weight:800;color:var(--ink)}
+.fbx .pn.mine,.fbx .pn.mine b{color:var(--bad-ink)}
+.fbx .hint{margin:auto;color:var(--mut);font-size:14px;text-align:center}
+.xside .xs-h{display:none}
+.xpt{display:none}
+/* the exam card outside the one-screen view: the question, then «previous / next», then the question numbers */
+.qcard.xq{display:flex;flex-direction:column}
+.qcard.xq>.xnav{order:2}
+.qcard.xq>.xside{order:3}
+.xbar .xh1{display:none}
+body.qfocus{overflow:hidden}
+body.qfocus #top,body.qfocus #foot,body.qfocus #main>.back,body.qfocus #head,body.qfocus .qtop,body.qfocus .note-local{display:none}
+body.qfocus #main{height:var(--vh,100vh);min-height:0;max-width:none;padding:0!important;display:flex;flex-direction:column}
+body.qfocus #stage{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1160px;margin:0 auto;padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left))}
+body.qfocus .qbar{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 2px 6px;position:relative}
+.qx{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--teal-ink)}
+.qx:hover{background:var(--mint-soft)}
+.qx svg{width:20px;height:20px}
+.qbar h1{flex:1;min-width:0;margin:0;font-size:15px;font-weight:700;line-height:1.5;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbar .qs{flex:none;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.qbar .qn{flex:none;font-size:14px;font-weight:800;color:var(--deep);white-space:nowrap;padding-inline-end:8px}
+.qbar .qp{position:absolute;left:6px;right:6px;bottom:0;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.qbar .qp i{display:block;height:100%;width:0;background:var(--teal);border-radius:inherit;transition:width .25s}
+@media (max-width:419px){.qbar .qs{display:none}}
+body.qfocus .qcard{flex:1;min-height:0;margin:6px 0 0;padding:0;display:flex;flex-direction:column;overflow:hidden;--fs:1}
+body.qfocus .qbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 8px;overflow:hidden}
+body.qfocus .qbody.spill{overflow-y:auto}
+body.qfocus .qmain{flex:none}
+/* the tags and the flag and report buttons share one line: the topic name is cut short if it must be */
+body.qfocus .qhead{flex-wrap:nowrap;align-items:center;gap:8px}
+body.qfocus .qhead .qtags{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+body.qfocus .qtags>*{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.qfocus .qtools{flex:none;flex-wrap:nowrap}
+body.qfocus .qtype,body.qfocus .qtopic{font-size:12px}
+body.qfocus .qtool{min-height:34px;padding:0 10px;font-size:12.5px}
+body.qfocus .qcard h2{margin:calc(6px*var(--fs)) 0 calc(10px*var(--fs));font-size:calc(19px*var(--fs));line-height:1.5}
+body.qfocus .opts{gap:calc(6px*var(--fs))}
+body.qfocus .opt{min-height:44px;padding:calc(6px*var(--fs)) 12px;gap:10px;font-size:calc(15.5px*var(--fs));line-height:1.5}
+body.qfocus .opt .lt{width:28px;height:28px;font-size:14px}
+body.qfocus .opt .tg{font-size:12px}
+body.qfocus .fbx{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:calc(12px*var(--fs));padding:calc(10px*var(--fs)) 12px;border-radius:12px;font-size:calc(14.5px*var(--fs));line-height:1.65}
+body.qfocus .qbody.spill .fbx{flex:none;overflow:visible}
+body.qfocus .fbx .v{font-size:calc(15.5px*var(--fs))}
+body.qfocus .fbx .e{margin-top:calc(4px*var(--fs))}
+body.qfocus .fbx .pn{margin-top:calc(8px*var(--fs));font-size:calc(13.5px*var(--fs));line-height:1.6}
+body.qfocus .fbx.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
+body.qfocus .qcard>.qacts.stick{position:static;flex:none;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-radius:0 0 var(--r) var(--r);border-top:1px solid var(--line);background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.qfocus .qacts .khint{margin:0}
+body.qfocus .qacts .btn.big{min-height:46px}
+/* on a phone: the flag and report buttons show their icons only (their names stay for screen readers), and the
+   «your answer» words in the options are read out but not shown: the colours and the verdict line say it */
+@media (max-width:899px){
+  body.qfocus .qslot{display:flex;flex:1;min-width:0;align-items:center}
+  body.qfocus .qslot .qhead{flex:1;min-width:0;justify-content:space-between}
+  body.qfocus .qbar h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  body.qfocus .qbar .qtype{display:none}
+  body.qfocus .opt,body.qfocus .qtool{position:relative}
+  body.qfocus .qtool{width:36px;padding:0;justify-content:center}
+  body.qfocus .qtool>span,body.qfocus .opt .tg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  /* a little less air than on a large screen, so that the explanation and the note on the option chosen fit more often */
+  body.qfocus #stage{padding-bottom:6px}
+  body.qfocus .qbar{min-height:44px;padding-bottom:4px}
+  body.qfocus .qcard{margin-top:4px}
+  body.qfocus .qbody{padding:8px 10px 6px}
+  body.qfocus .qcard h2{margin:calc(4px*var(--fs)) 0 calc(8px*var(--fs))}
+  body.qfocus .opts{gap:calc(5px*var(--fs))}
+  body.qfocus .opt{padding:calc(4px*var(--fs)) 10px}
+  body.qfocus .fbx{margin-top:calc(10px*var(--fs));padding:calc(8px*var(--fs)) 10px}
+  /* the verdict opens the explanation's paragraph instead of taking a line of its own */
+  body.qfocus .fbx .v{display:inline;font-size:1em}
+  body.qfocus .fbx .v::after{content:'. '}
+  body.qfocus .fbx .v+.e{display:inline}
+  body.qfocus .qcard>.qacts.stick{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  body.qfocus .qacts .btn.big{min-height:44px}
+}
+/* while quiz.html measures the fullest state of a question (an answer chosen), nothing of it is painted */
+.qcard.measuring .fbx,.qcard.measuring .opt .tg{visibility:hidden}
+@media (min-width:900px){
+  body.qfocus #stage{padding:0 24px 18px}
+  body.qfocus .qbody{flex-direction:row;align-items:stretch;gap:28px;padding:20px 26px 14px}
+  body.qfocus .qmain{flex:1 1 0;min-width:0;overflow-y:auto}
+  body.qfocus .fbx,body.qfocus .fbx.wait{flex:1 1 0;min-width:0;margin-top:0;display:flex;flex-direction:column;align-self:stretch}
+  body.qfocus .fbx>*{flex:none}
+  body.qfocus .qbody.spill .fbx{overflow-y:auto}
+  /* a wide screen has room for the full sizes */
+  body.qfocus .qcard h2{font-size:calc(22px*var(--fs))}
+  body.qfocus .opt{min-height:52px;font-size:calc(16.5px*var(--fs))}
+  body.qfocus .opt .lt{width:32px;height:32px}
+  body.qfocus .fbx{font-size:calc(15.5px*var(--fs))}
+  body.qfocus .fbx .v{font-size:calc(17px*var(--fs))}
+  body.qfocus .fbx .pn{font-size:calc(14.5px*var(--fs))}
+  /* the explanation box is as tall as what it holds; before an answer, a dashed frame with the hint */
+  body.qfocus .fbx:not(.wait){align-self:flex-start;max-height:100%}
+  body.qfocus .fbx.wait{background:none;border-style:dashed}
+}
+/* the exam simulation on one screen: the timer bar on top; the numbers of the questions beside the question from
+   900px wide, and in a sheet that the «questions» button opens on narrower screens */
+body.qfocus .xbar{position:static;flex:none;margin:0;padding:2px 2px 6px;border:0;border-radius:0;background:none;box-shadow:none;min-height:52px;flex-wrap:nowrap;gap:8px}
+body.qfocus .xbar.low{background:var(--bad-bg);border-radius:12px}
+.xbar .qx{display:none}
+body.qfocus .xbar .qx{display:grid}
+body.qfocus .xbar .xh1{display:block}
+body.qfocus .xbar .xt{font-size:21px}
+body.qfocus .xbar .xc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.qfocus .xbar .xend{min-height:40px;padding:0 12px}
+body.qfocus .qcard>.xnav{margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
+body.qfocus .xnav .xpt{display:inline-flex}
+body.qfocus .xside{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:72vh;overflow-y:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -14px 40px -12px rgba(13,31,45,.45);display:none}
+body.qfocus .xside.open{display:block}
+body.qfocus .xshade{position:fixed;inset:0;z-index:39;background:rgba(13,31,45,.35)}
+body.qfocus .xside .xs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.xs-h b{font-size:15px;color:var(--deep)}
+.xs-h button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
+body.qfocus .xside .xpal{margin-top:6px}
+body.qfocus .xconfirm{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;margin:0 auto;max-width:520px;box-shadow:0 18px 40px -14px rgba(13,31,45,.5)}
+@media (min-width:900px){
+  body.qfocus .qcard.xq{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr) auto}
+  body.qfocus .qcard.xq>.qbody{grid-column:1;grid-row:1;flex-direction:column}
+  body.qfocus .qcard.xq .qmain{flex:none;overflow:visible}
+  body.qfocus .qcard.xq>.xside{grid-column:2;grid-row:1;position:static;display:block;max-height:none;overflow-y:auto;box-shadow:none;border-radius:0;border-inline-start:1px solid var(--line);padding:18px}
+  body.qfocus .qcard.xq>.xside .xs-h{display:flex}
+  body.qfocus .qcard.xq>.xside .xs-h button{display:none}
+  body.qfocus .qcard.xq>.xnav{grid-column:1/3;grid-row:2}
+  body.qfocus .xnav .xpt{display:none}
+}
