@@ -535,19 +535,98 @@
     });
 
     /* ── update ── */
-    /* ── projection: where the student stands against the "excellent" line (90), and what the courses still to come need ── */
-    var GOAL = 90;
+    /* ── projection: where the student stands against the goal they chose, and what the courses still to come need.
+       Goals: first-class honours 95+ (4.75 of 5), second-class honours 90+ (4.50 of 5), as the author defines them,
+       or a mark the student types. The choice stays on this device. ── */
+    var GKEY = 'ndu53-gpa-goal-v1', CMIN = 65;
+    var GOALS = { h1: 95, h2: 90 };
+    var goal = (function () {
+      try { var p = JSON.parse(localStorage.getItem(GKEY) || 'null');
+        if (p && (p.k === 'h1' || p.k === 'h2')) return { k: p.k, c: okCustom(p.c) ? p.c : 85 };
+        if (p && p.k === 'c' && okCustom(p.c)) return { k: 'c', c: p.c };
+      } catch (e) { /* storage unavailable */ }
+      return { k: 'h2', c: 85 };
+    })();
+    function okCustom(v) { return typeof v === 'number' && isFinite(v) && v >= CMIN && v <= 100; }
+    function saveGoal() { try { localStorage.setItem(GKEY, JSON.stringify(goal)); } catch (e) { /* ignore */ } }
+    function goalV() { return goal.k === 'c' ? goal.c : GOALS[goal.k]; }
+    // Arabic-Indic digits and the Arabic decimal sign are accepted, and at most two decimals, like the plan's scale
+    function parseMark(s) {
+      s = String(s).trim().replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); }).replace(/[٫,،]/g, '.');
+      if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return null;
+      var v = +s; return okCustom(v) ? v : null;
+    }
+    var lastR = null, projBody = null;
+    function buildGoalPicker(box) {
+      var e = el0;
+      var opts = [
+        { k: 'h1', t: ar ? 'مرتبة الشرف الأولى' : 'First-class honours', s: ar ? '٩٥ فما فوق · ٤٫٧٥' : '95 or more · 4.75' },
+        { k: 'h2', t: ar ? 'مرتبة الشرف الثانية' : 'Second-class honours', s: ar ? '٩٠ فما فوق · ٤٫٥٠' : '90 or more · 4.50' },
+        { k: 'c', t: ar ? 'هدف أحدده' : 'My own goal', s: ar ? 'أكتب النسبة' : 'type a mark' }
+      ];
+      var wrap = e('div', { class: 'goal' });
+      wrap.appendChild(e('p', { class: 'goal-q', id: 'goalQ', text: ar ? 'ما هدفك؟' : 'What is your goal?' }));
+      var grp = e('div', { class: 'goal-opts', role: 'radiogroup', 'aria-labelledby': 'goalQ' });
+      var btns = opts.map(function (o) {
+        var b = e('button', { type: 'button', class: 'goal-o', role: 'radio', 'data-k': o.k }, [e('b', { text: o.t }), e('span', { text: o.s })]);
+        b.addEventListener('click', function () { goal.k = o.k; saveGoal(); sync(); paintProjBody(lastR); if (o.k === 'c') inp.focus(); });
+        grp.appendChild(b); return b;
+      });
+      wrap.appendChild(grp);
+      var inp = e('input', { type: 'text', inputmode: 'decimal', id: 'goalIn', class: 'goal-in', autocomplete: 'off', 'aria-describedby': 'goalHint' });
+      var hint = e('span', { class: 'goal-hint', id: 'goalHint' });
+      var row = e('div', { class: 'goal-c' }, [
+        e('label', { for: 'goalIn', text: ar ? 'هدفي: معدل' : 'My goal: a GPA of' }), inp,
+        e('span', { text: ar ? 'من ١٠٠ فما فوق' : 'of 100 or more' }), hint
+      ]);
+      wrap.appendChild(row);
+      inp.value = fmt(String(goal.c));
+      inp.addEventListener('input', function () {
+        var v = parseMark(inp.value);
+        inp.setAttribute('aria-invalid', v === null ? 'true' : 'false');
+        hint.textContent = v === null ? (ar ? 'اكتب رقماً من ' + fmt(CMIN) + ' إلى ١٠٠، بخانتين عشريتين على الأكثر' : 'Type a number from ' + CMIN + ' to 100, with at most two decimals') : '';
+        if (v === null) return;
+        goal.c = v; saveGoal(); paintProjBody(lastR);
+      });
+      inp.addEventListener('blur', function () { if (parseMark(inp.value) !== null) inp.value = fmt(String(goal.c)); });
+      function sync() {
+        btns.forEach(function (b) { var on = b.getAttribute('data-k') === goal.k; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.className = 'goal-o' + (on ? ' on' : ''); });
+        row.hidden = goal.k !== 'c';
+      }
+      sync();
+      box.appendChild(wrap);
+    }
     function paintProj(R) {
       var box = $('proj');
-      box.hidden = !R; if (!R) return;
-      clear(box);
+      box.hidden = !R; lastR = R; if (!R) return;
+      if (!projBody) {
+        clear(box);
+        projBody = el0('div', { class: 'proj-b' });
+        var hd = el0('div', { class: 'proj-top' });
+        hd.appendChild(el0('h3', { class: 'h-font', text: ar ? 'هدفي وتحليل أدائي' : 'My goal and how I get there' }));
+        box.appendChild(hd);
+        buildGoalPicker(box);
+        box.appendChild(projBody);
+      }
+      paintProjBody(R);
+    }
+    function paintProjBody(R) {
+      var box = $('proj'), body = projBody;
+      if (!R || !body) return;
+      clear(body);
+      var GOAL = goalV(), GT = fmt(String(GOAL));
+      var gName = goal.k === 'h1' ? (ar ? 'مرتبة الشرف الأولى' : 'first-class honours')
+        : goal.k === 'h2' ? (ar ? 'مرتبة الشرف الثانية' : 'second-class honours')
+        : (ar ? 'هدفك' : 'your goal');
       // Figures follow the plan's scale, which runs to two decimals (89.99 is still B+):
       // the GPA is shown rounded to 2 decimals, the same value its letter comes from,
       // and what you need is rounded UP, so reaching the figure shown is always enough.
       var e = el0, nf = num, up = function (x) { return Math.ceil(x * 100 - 1e-6) / 100; };
       var dn = function (x) { return Math.floor(x * 100 + 1e-6) / 100; };
       var mR = r2(R.mid);
-      var remN = COURSES.length - R.n, need = R.remH ? up((GOAL * TOTAL - R.mid * R.H) / R.remH) : null;
+      var remN = COURSES.length - R.n;
+      function needFor(t) { return R.remH ? up((t * TOTAL - R.mid * R.H) / R.remH) : null; }
+      var need = needFor(GOAL);
       var needLo = R.remH ? dn((GOAL * TOTAL - R.hi * R.H) / R.remH) : null, needHi = R.remH ? up((GOAL * TOTAL - R.lo * R.H) / R.remH) : null;
       var best = r2((R.mid * R.H + 100 * R.remH) / TOTAL), gap = r2(mR - GOAL);
       var st = !R.remH ? (mR >= GOAL ? 'ok' : 'no') : need <= mR ? 'ok' : need <= 100 ? 'up' : 'no';
@@ -558,57 +637,72 @@
         return null;
       }
       var verdict = ar
-        ? { ok: 'على المسار نحو الامتياز', up: 'الامتياز ممكن، ويحتاج رفع مستواك', no: R.remH ? 'الامتياز لم يعد ممكناً حسابياً' : 'دون الامتياز' }[st]
-        : { ok: 'On track for excellent', up: 'Excellent is within reach if you raise your level', no: R.remH ? 'Excellent is no longer reachable' : 'Below excellent' }[st];
-      if (!R.remH && mR >= GOAL) verdict = ar ? 'معدلك النهائي ممتاز' : 'Your final GPA is excellent';
+        ? { ok: 'على المسار نحو ' + gName, up: 'الهدف ممكن، ويحتاج رفع مستواك', no: R.remH ? 'الهدف لم يعد ممكناً حسابياً' : 'لم تبلغ الهدف' }[st]
+        : { ok: 'On track for ' + gName, up: 'Within reach if you raise your level', no: R.remH ? 'No longer reachable' : 'Goal not reached' }[st];
+      if (!R.remH && mR >= GOAL) verdict = ar ? 'بلغت هدفك' : 'You reached your goal';
       box.className = 'card proj ' + st;
-      box.appendChild(e('div', { class: 'proj-h' }, [
-        e('h3', { class: 'h-font', text: ar ? 'نحو الامتياز (٩٠ من ١٠٠)' : 'Towards excellent (90 of 100)' }),
+      body.appendChild(e('div', { class: 'proj-h' }, [
+        e('p', { class: 'proj-g', text: goal.k === 'c'
+          ? (ar ? 'الهدف: معدل ' + GT + ' فما فوق' : 'Goal: a GPA of ' + GOAL + ' or more')
+          : (ar ? 'الهدف: ' + gName + ' (' + GT + ' فما فوق)' : 'Goal: ' + gName + ' (' + GOAL + ' or more)') }),
         e('span', { class: 'proj-v', text: verdict })
       ]));
-      // a bar from 70 to 100: the goal line, your GPA, and its range when grades are not exact
-      var pos = function (v) { return Math.max(0, Math.min(100, (v - 70) / 30 * 100)); };
-      var bar = e('div', { class: 'proj-bar', 'aria-hidden': 'true' }, [
+      // a bar from 70 (60 for a lower goal) to 100: the goal line, your GPA, and its range when grades are not exact
+      var A0 = GOAL < 70 || R.lo < 70 ? 60 : 70, W = 100 - A0;
+      var pos = function (v) { return Math.max(0, Math.min(100, (v - A0) / W * 100)); };
+      body.appendChild(e('div', { class: 'proj-bar', 'aria-hidden': 'true' }, [
         e('i', { class: 'pb-goal', style: 'inset-inline-start:' + pos(GOAL) + '%' }),
         R.hi > R.lo ? e('i', { class: 'pb-band', style: 'inset-inline-start:' + pos(R.lo) + '%;width:' + (pos(R.hi) - pos(R.lo)) + '%' }) : null,
         e('i', { class: 'pb-you', style: 'inset-inline-start:' + pos(R.mid) + '%' }),
         R.remH ? e('i', { class: 'pb-best', style: 'inset-inline-start:' + pos(best) + '%' }) : null
-      ]);
-      box.appendChild(bar);
-      box.appendChild(e('div', { class: 'proj-ax', 'aria-hidden': 'true' }, [e('span', { text: fmt(70) }), e('span', { text: fmt(80) }), e('span', { text: fmt(90) }), e('span', { text: fmt(100) })]));
+      ]));
+      var ticks = []; for (var t = A0; t <= 100; t += 10) ticks.push(e('span', { text: fmt(t) }));
+      body.appendChild(e('div', { class: 'proj-ax', 'aria-hidden': 'true' }, ticks));
       var ul = e('ul', { class: 'proj-l' });
       function li(k, v) { ul.appendChild(e('li', null, [e('span', { class: 'pk', text: k }), e('b', null, v)])); }
-      li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(mR) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap === 0 ? (ar ? '٩٠ بالضبط' : 'exactly 90') : gap > 0 ? (ar ? 'أعلى من ٩٠ بـ ' : 'above 90 by ') + nf(gap) : (ar ? 'أقل من ٩٠ بـ ' : 'below 90 by ') + nf(-gap) })]);
+      li(ar ? 'معدلك الآن' : 'Your GPA now', [nf(mR) + ' (' + L(R.gMid) + ') ', e('span', { class: gap >= 0 ? 'up' : 'dn', text: gap === 0 ? (ar ? 'على الهدف بالضبط' : 'exactly on the goal') : gap > 0 ? (ar ? 'أعلى من الهدف بـ ' : 'above the goal by ') + nf(gap) : (ar ? 'أقل من الهدف بـ ' : 'below the goal by ') + nf(-gap) })]);
       if (R.remH) {
-        var hrs = ar ? (remN === 1 ? ' في المقرر الباقي (' : remN === 2 ? ' في المقررين الباقيين (' : ' في ' + fmt(remN) + (remN > 10 ? ' مقرراً باقياً (' : ' مقررات باقية (')) + fmt(R.remH) + ' ساعة)' : ' over the ' + remN + ' remaining courses (' + R.remH + ' hours)';
+        var hrs = ar ? (remN === 1 ? ' في المقرر الباقي (' : remN === 2 ? ' في المقررين الباقيين (' : ' في ' + fmt(remN) + (remN > 10 ? ' مقرراً باقياً (' : ' مقررات باقية (')) + fmt(R.remH) + ' ساعة)' : (remN === 1 ? ' in the one remaining course (' : ' over the ' + remN + ' remaining courses (') + R.remH + (R.remH === 1 ? ' hour)' : ' hours)');
         li(ar ? 'المطلوب في الباقي' : 'Needed in the rest',
           need > 100 ? [ar ? 'متوسط ' + nf(need) + '، أي أكثر من ١٠٠، فهو غير ممكن' : 'an average of ' + nf(need) + ': more than 100, not possible']
-          : need <= 0 ? [ar ? 'لا شيء: معدلك فوق ٩٠ حتى لو كانت الدرجة صفراً في الباقي' : 'nothing: you stay above 90 whatever comes']
+          : need <= 0 ? [ar ? 'لا شيء: تبقى على الهدف حتى لو كانت الدرجة صفراً في الباقي' : 'nothing: you stay on the goal whatever comes']
           : [(ar ? 'متوسط ' : 'an average of ') + nf(need) + (ar ? ' من ١٠٠' : ' of 100') + hrs]);
-        var sg = need > 0 && need <= 100 ? safeGrade(need) : null;
-        if (sg) {
-          var ng = classify(need), sLo = sg.ex ? sg.lo + 0.01 : sg.lo;
-          var txt = ar
-            ? L(sg) + ' (' + nf(sLo) + ' فأعلى) في كل مقرر يضمنه'
-            : L(sg) + ' (' + nf(sLo) + ' or more) in every course guarantees it';
-          if (ng.k !== sg.k) {
-            var close = sLo - need <= 0.5;
-            txt += close
-              ? (ar ? '. المطلوب قريب من ' + nf(sLo) + ' في كل مقرر، فلا يكفي ' + L(ng) + ' إلا بأعلى درجاته، من ' + nf(need) + ' إلى ' + nf(ng.hi) : '. You need close to ' + nf(sLo) + ' in each course: ' + L(ng) + ' is enough only at its very top (' + nf(need) + '–' + nf(ng.hi) + ')')
-              : (ar ? '، ويكفي ' + L(ng) + ' إن كانت درجاته ' + nf(need) + ' فأعلى' : '; ' + L(ng) + ' is enough only with marks of ' + nf(need) + ' or more');
+        if (need > 0 && need <= 100) {
+          var sg = safeGrade(need), ng = classify(need), txt;
+          if (sg) {
+            var sLo = sg.ex ? sg.lo + 0.01 : sg.lo;
+            txt = ar ? L(sg) + ' (' + nf(sLo) + ' فأعلى) في كل مقرر يضمنه' : L(sg) + ' (' + nf(sLo) + ' or more) in every course guarantees it';
+            if (ng.k !== sg.k && ng.k !== 'F') { // a failing mark is never offered as enough
+              var close = sLo - need <= 0.5;
+              txt += close
+                ? (ar ? '. المطلوب قريب من ' + nf(sLo) + ' في كل مقرر، فلا يكفي ' + L(ng) + ' إلا بأعلى درجاته، من ' + nf(need) + ' إلى ' + nf(ng.hi) : '. You need close to ' + nf(sLo) + ' in each course: ' + L(ng) + ' is enough only at its very top (' + nf(need) + '–' + nf(ng.hi) + ')')
+                : (ar ? '، ويكفي ' + L(ng) + ' إن كانت درجاته ' + nf(need) + ' فأعلى' : '; ' + L(ng) + ' is enough only with marks of ' + nf(need) + ' or more');
+            }
+          } else {
+            // above the start of A+: no letter guarantees it, only marks high inside A+
+            txt = ar ? 'لا يضمنه تقدير وحده: يلزم ' + L(ng) + ' بدرجات ' + nf(need) + ' فأعلى في كل مقرر' : 'No letter alone guarantees it: you need ' + L(ng) + ' with marks of ' + nf(need) + ' or more in every course';
           }
           li(ar ? 'بالتقدير' : 'As a letter', [txt]);
         }
-        if (!R.exactAll && needHi - needLo > 0.05 && need <= 100) li(ar ? 'بحسب درجاتك الفعلية' : 'Depending on your exact marks', [(ar ? 'بين ' : 'between ') + nf(Math.max(0, needLo)) + (ar ? ' و' : ' and ') + nf(Math.min(100, needHi))]);
+        if (!R.exactAll && needHi - needLo > 0.05 && need > 0 && need <= 100) li(ar ? 'بحسب درجاتك الفعلية' : 'Depending on your exact marks', [(ar ? 'بين ' : 'between ') + nf(Math.max(0, needLo)) + (ar ? ' و' : ' and ') + nf(Math.min(100, needHi))]);
         li(ar ? 'إن حافظت على مستواك' : 'If you keep your level', [(ar ? 'تتخرج بمعدل ' : 'you graduate with ') + nf(mR) + ' (' + L(R.gMid) + ' ' + D(R.gMid) + ')']);
         li(ar ? 'أعلى ما يمكن' : 'Best possible', [nf(best) + (ar ? ' إن حصلت على ١٠٠ في كل ما بقي' : ' with 100 in everything left')]);
+        // the goal is out of reach: point to the next honours level if that one still is
+        if (st === 'no' && GOAL > 90) {
+          var n90 = needFor(90);
+          li(ar ? 'البديل' : 'Fallback', [n90 <= 0
+            ? (ar ? 'مرتبة الشرف الثانية (٩٠ فما فوق) مضمونة لك' : 'Second-class honours (90 or more) is already yours')
+            : n90 <= 100
+              ? (ar ? 'مرتبة الشرف الثانية (٩٠ فما فوق) ما زالت ممكنة، وتحتاج متوسط ' + nf(n90) + ' في الباقي' : 'Second-class honours (90 or more) is still possible: it needs an average of ' + nf(n90) + ' in the rest')
+              : (ar ? 'مرتبة الشرف الثانية (٩٠ فما فوق) لم تعد ممكنة أيضاً' : 'Second-class honours (90 or more) is out of reach too')]);
+        }
       } else {
         li(ar ? 'النتيجة' : 'Result', [ar ? 'كل المقررات مُدخلة، وهذا معدلك النهائي' : 'Every course is in: this is your final GPA']);
       }
-      box.appendChild(ul);
-      box.appendChild(e('p', { class: 'proj-n', text: ar
-        ? 'يُحسب على درجات المقررات التي أدخلتها وساعاتها في الخطة الأكاديمية (٥). الحد ٩٠ بداية تقدير «ممتاز» في سلم الخطة.'
-        : 'Worked out from the courses you entered and their hours in academic plan v5. 90 is where "Excellent" starts on the plan\'s scale.' }));
+      body.appendChild(ul);
+      body.appendChild(e('p', { class: 'proj-n', text: ar
+        ? 'يُحسب على درجات المقررات التي أدخلتها وساعاتها في الخطة الأكاديمية (٥). مرتبة الشرف الأولى معدل ٩٥ فما فوق (٤٫٧٥ من ٥)، والثانية ٩٠ فما فوق (٤٫٥٠ من ٥).'
+        : 'Worked out from the courses you entered and their hours in academic plan v5. First-class honours is a GPA of 95 or more (4.75 of 5); second-class honours is 90 or more (4.50 of 5).' }));
     }
 
     function update(persist) {

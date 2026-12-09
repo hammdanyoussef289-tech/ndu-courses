@@ -180,9 +180,28 @@ html[lang=en] .dock-medal{font-family:var(--body);font-weight:800;font-size:18px
   .medal-l{font-size:36px}
 }
 
-/* projection towards 90 */
+/* goal and projection */
 .proj{padding:16px 18px;margin-top:10px;border-inline-start:5px solid var(--teal)}
 .proj.up{border-inline-start-color:#C68A12}.proj.no{border-inline-start-color:var(--bad)}
+.proj-top h3{margin:0 0 8px;font-size:20px;color:var(--deep)}
+.goal{margin:0 0 14px}
+.goal-q{margin:0 0 6px;font-size:13.5px;color:var(--mut);font-weight:700}
+.goal-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goal-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink,#1d2b2a);font:inherit;text-align:start;cursor:pointer;min-height:44px}
+.goal-o b{font-size:14.5px;line-height:1.35}
+.goal-o span{font-size:12.5px;color:var(--mut)}
+.goal-o:hover{border-color:var(--teal)}
+.goal-o.on{border-color:var(--teal);background:#E6F4F1;box-shadow:inset 0 0 0 1px var(--teal)}
+.goal-o.on b{color:var(--deep)}
+.goal-o:focus-visible,.goal-in:focus-visible{outline:3px solid #8FD9C9;outline-offset:2px}
+.goal-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:14.5px}
+.goal-c[hidden]{display:none}
+.goal-in{width:84px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-weight:800;text-align:center;color:var(--deep);background:#fff}
+.goal-in[aria-invalid=true]{border-color:var(--bad)}
+.goal-hint{flex-basis:100%;font-size:12.5px;color:var(--bad-ink,var(--bad))}
+.goal-hint:empty{display:none}
+.proj-g{margin:0;font-size:15.5px;font-weight:800;color:var(--deep)}
+@media (max-width:560px){.goal-opts{grid-template-columns:1fr}.goal-o{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between}}
 .proj-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .proj-h h3{margin:0;font-size:20px;color:var(--deep)}
 .proj-v{font-size:13.5px;font-weight:800;border-radius:99px;padding:3px 12px;background:var(--good-bg);color:#0B5A31}
