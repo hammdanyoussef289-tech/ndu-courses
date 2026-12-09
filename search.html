@@ -120,7 +120,7 @@
     el('span', { 'aria-current': 'page', style: 'color:#fff', text: T.crumb })
   ]));
   ph.appendChild(el('h1', { class: 'h-font', text: T.title }));
-  ph.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: T.alt }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+  if (ar) ph.appendChild(el('p', { class: 'alt', lang: 'en', text: T.alt }));
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
   var qIn = el('input', { type: 'search', name: 'q', id: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': T.label });
   var cSel = el('select', { name: 'c', id: 'c', class: 'sc', 'aria-label': T.inCourse }, [el('option', { value: '', text: T.all })]);
@@ -172,7 +172,7 @@
     var keys = Object.keys(EXAMPLES).filter(function (k) { return COURSES.some(function (c) { return c.slug === k; }); });
     var ws = cSel.value && EXAMPLES[cSel.value] ? EXAMPLES[cSel.value] : keys.map(function (k) { return EXAMPLES[k][0]; }).concat(keys.map(function (k) { return EXAMPLES[k][1]; }));
     return el('p', { class: 'sex' }, [el('span', { text: T.try })].concat(ws.map(function (w) {
-      return el('button', { type: 'button', class: 'chip-btn', lang: 'ar', text: w, onclick: function () { qIn.value = w; run(true); } });
+      return el('button', { type: 'button', class: 'chip-btn', lang: ar ? 'ar' : null, title: ar ? null : w, text: N.gloss(w), onclick: function () { qIn.value = w; run(true); } });
     })));
   }
   function url() {
@@ -259,18 +259,18 @@
       ul.appendChild(el('li', { class: k === ri ? 'ok' : null }, [
         el('span', { class: 'lt', 'aria-hidden': 'true', text: LET[k] }),
         el('span', { class: 'tx' }, [hl(o, res)]),
-        k === ri ? el('span', { class: 'tg', lang: N.LANG, text: T.right }) : null
+        k === ri ? el('span', { class: 'tg', lang: N.UI, text: T.right }) : null
       ]));
     });
     return el('li', { class: 'card sitem', dir: 'rtl', lang: 'ar' }, [
-      el('p', { class: 'smeta' }, [
-        el('span', { class: 'ctag', text: x.c.ar }),
-        el('span', { class: 'qtype', lang: N.LANG, text: tf ? T.tf : T.mc }),
-        el('span', { text: x.ch + ' · ' + x.s.title })
+      el('p', { class: 'smeta', dir: ar ? 'rtl' : 'ltr', lang: N.UI }, [
+        el('span', { class: 'ctag', text: ar ? x.c.ar : x.c.en }),
+        el('span', { class: 'qtype', text: tf ? T.tf : T.mc }),
+        el('span', { text: (ar ? x.ch : N.chNo(x.c, { chapters: {} }, x.s.ch) + ((x.c.chaptersEn || {})[x.s.ch] ? ' — ' + x.c.chaptersEn[x.s.ch] : '')) + ' · ' + N.secT(x.s) })
       ]),
       el('p', { class: 'sq-t' }, [hl(q.q, res)]),
       ul,
-      el('details', { class: 'swhy' }, [el('summary', { lang: N.LANG, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e.replace(/[⟦⟧]/g, ''), res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
+      el('details', { class: 'swhy' }, [el('summary', { lang: N.UI, text: ar ? x.why.ar : x.why.en }), el('p', null, [hl(q.e.replace(/[⟦⟧]/g, ''), res)]), el('p', { class: 'ref', html: N.ICON.book }, [q.r])]),
       el('a', { class: 'btn soft spr', href: 'quiz.html?c=' + x.c.slug + '&mode=topic&s=' + x.s.id, dir: ar ? 'rtl' : 'ltr', text: T.practise })
     ]);
   }
@@ -278,11 +278,11 @@
   function fitem(x, res, ws) {
     var n = count(x.blob, ws);
     return el('li', { class: 'card sitem sfile', dir: 'rtl', lang: 'ar' }, [
-      el('p', { class: 'smeta' }, [
-        el('span', { class: 'ctag', text: x.c.ar }),
-        el('span', { class: 'ftag', html: N.ICON.book }, [x.f.ar]),
-        el('span', { class: 'pg', lang: N.LANG, text: T.page(x.p) }),
-        el('span', { lang: N.LANG, text: '· ' + T.times(n) })
+      el('p', { class: 'smeta', dir: ar ? 'rtl' : 'ltr', lang: N.UI }, [
+        el('span', { class: 'ctag', text: ar ? x.c.ar : x.c.en }),
+        el('span', { class: 'ftag', html: N.ICON.book }, [ar ? x.f.ar : x.f.en || x.f.ar]),
+        el('span', { class: 'pg', text: T.page(x.p) }),
+        el('span', { text: '· ' + T.times(n) })
       ]),
       el('p', { class: 'snip' }, [hl(snippet(x.t, res), res)]),
       el('p', { class: 'sbtns', dir: ar ? 'rtl' : 'ltr' }, [

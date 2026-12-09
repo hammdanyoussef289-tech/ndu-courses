@@ -46,6 +46,7 @@
     var title = '', sub = '', queue = [], nextSec = null;
     var rv = null; // mistakes review session: { streak: {id: 0..2}, total, mastered, openAll }
 
+    function qKind(tf) { return ar ? (tf ? 'صح أم خطأ' : 'اختيار من متعدد') : (tf ? 'True or false' : 'Multiple choice'); }
     function chTitle(k) { return ar ? bank.chapters[k] : N.chNo(M, bank, k) + ' — ' + (M.chaptersEn[k] || ''); }
     function sectionAfter(id) { var i = bank.sections.findIndex(function (s) { return s.id === id; }); return bank.sections[i + 1] || null; }
     function rightIndex(q) { return q.t === 'tf' ? (q.a ? 0 : 1) : q.ans; }
@@ -102,8 +103,8 @@
     }
     function setTopic(id, prior) {
       var s = secById[id];
-      title = s.title; nextSec = sectionAfter(id);
-      sub = (ar ? bank.chapters[s.ch] : chTitle(s.ch)) + (s.pages ? ' · ' + (ar ? 'ص ' : 'pp. ') + s.pages : s.para ? ' · ' + (ar ? 'الفقرة ' : 'para. ') + s.para : '');
+      title = N.secT(s); nextSec = sectionAfter(id);
+      sub = (ar ? bank.chapters[s.ch] : chTitle(s.ch)) + (s.pages ? ' · ' + (ar ? 'ص ' : 'pp. ') + N.refLat(s.pages) : s.para ? ' · ' + (ar ? 'الفقرة ' : 'para. ') + N.refLat(s.para) : '');
       queue.prior = prior; queue.topicTotal = bySec[id].length;
     }
     heading(title, sub, mode === 'topic');
@@ -149,8 +150,8 @@
       var ansIdx = rightIndex(q);
       card.innerHTML = '';
       var s = secById[q.s];
-      var tags = [el('span', { class: 'qtype', text: tf ? 'صح أم خطأ' : 'اختيار من متعدد' }), mode === 'topic' ? null : el('span', { class: 'qtopic', text: s.title })];
-      if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', text: 'أجبت عنه صحيحاً مرة، بقيت مرة' }));
+      var tags = [el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: qKind(tf) }), mode === 'topic' ? null : el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(s) })];
+      if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', lang: N.UI, dir: 'auto', text: ar ? 'أجبت عنه صحيحاً مرة، بقيت مرة' : 'Answered right once, one more to go' }));
       card.appendChild(el('div', null, tags));
       card.appendChild(el('h2', { id: 'qtext', text: q.q }));
       var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
@@ -213,7 +214,7 @@
       card.remove();
       var n = right + wrong;
       var acts = [el('a', { class: 'btn pri big', href: 'course.html?c=' + slug, text: N.t('backCourse') })];
-      if (mode === 'topic' && nextSec) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + nextSec.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + nextSec.title }));
+      if (mode === 'topic' && nextSec) acts.unshift(el('a', { class: 'btn big', href: 'quiz.html?c=' + slug + '&mode=topic&s=' + nextSec.id, text: (ar ? 'الموضوع التالي: ' : 'Next topic: ') + N.secT(nextSec) }));
       var kids;
       if (rv) {
         var left = rv.openAll - rv.mastered;
@@ -309,8 +310,8 @@
           var q = qById[x.ids[x.i]], tf = q.t === 'tf', opts = tf ? ['صح', 'خطأ'] : q.o;
           qbox.innerHTML = '';
           qbox.appendChild(el('div', null, [
-            el('span', { class: 'qtype', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + (tf ? 'صح أم خطأ' : 'اختيار من متعدد') }),
-            el('span', { class: 'qtopic', text: secById[q.s].title })
+            el('span', { class: 'qtype', lang: N.UI, dir: 'auto', text: (ar ? 'السؤال ' + fmt(x.i + 1) + ' من ' + fmt(x.ids.length) : 'Question ' + (x.i + 1) + ' of ' + x.ids.length) + ' · ' + qKind(tf) }),
+            el('span', { class: 'qtopic', lang: N.UI, dir: 'auto', text: N.secT(secById[q.s]) })
           ]));
           qbox.appendChild(el('h2', { id: 'qtext', text: q.q }));
           var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });

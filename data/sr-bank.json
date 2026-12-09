@@ -18,7 +18,9 @@
    "title": "تعريف البحث العلمي وخصائصه وأهميته",
    "mc": 3,
    "tf": 0,
-   "para": "١–٤"
+   "para": "١–٤",
+   "en": "Definition, characteristics and importance of scientific research",
+   "fr": "Définition, caractéristiques et importance de la recherche scientifique"
   },
   {
    "id": "B2",
@@ -26,7 +28,9 @@
    "title": "الباحث وموهبة البحث والإشراف العلمي",
    "mc": 3,
    "tf": 0,
-   "para": "٥–٦"
+   "para": "٥–٦",
+   "en": "The researcher, research talent and academic supervision",
+   "fr": "Le chercheur, l'aptitude à la recherche et l'encadrement scientifique"
   },
   {
    "id": "B3",
@@ -34,7 +38,9 @@
    "title": "أنواع البحوث والرسائل الجامعية",
    "mc": 4,
    "tf": 0,
-   "para": "٧"
+   "para": "٧",
+   "en": "Types of research and theses",
+   "fr": "Les types de recherches et de mémoires universitaires"
   },
   {
    "id": "B4",
@@ -42,7 +48,9 @@
    "title": "مناهج البحث العلمي وأساليبه",
    "mc": 13,
    "tf": 0,
-   "para": "٨"
+   "para": "٨",
+   "en": "Research methods and techniques",
+   "fr": "Les méthodes et techniques de recherche"
   },
   {
    "id": "B5",
@@ -50,7 +58,9 @@
    "title": "أدوات البحث: العينات",
    "mc": 7,
    "tf": 0,
-   "para": "٩"
+   "para": "٩",
+   "en": "Research tools: samples",
+   "fr": "Les outils de recherche : l'échantillonnage"
   },
   {
    "id": "B6",
@@ -58,7 +68,9 @@
    "title": "أدوات البحث: الاستبيان والمقابلة والملاحظة والاختبارات",
    "mc": 4,
    "tf": 0,
-   "para": "٩"
+   "para": "٩",
+   "en": "Research tools: questionnaire, interview, observation and tests",
+   "fr": "Les outils de recherche : questionnaire, entretien, observation et tests"
   },
   {
    "id": "B7",
@@ -66,7 +78,9 @@
    "title": "اختيار موضوع البحث وصياغة عنوانه",
    "mc": 5,
    "tf": 0,
-   "para": "١–٢"
+   "para": "١–٢",
+   "en": "Choosing the research topic and wording its title",
+   "fr": "Le choix du sujet de recherche et la formulation du titre"
   },
   {
    "id": "B8",
@@ -74,7 +88,9 @@
    "title": "خطة البحث",
    "mc": 4,
    "tf": 0,
-   "para": "٣"
+   "para": "٣",
+   "en": "The research plan",
+   "fr": "Le plan de recherche"
   },
   {
    "id": "B9",
@@ -82,7 +98,9 @@
    "title": "الفروض",
    "mc": 11,
    "tf": 0,
-   "para": "٤"
+   "para": "٤",
+   "en": "Hypotheses",
+   "fr": "Les hypothèses"
   },
   {
    "id": "B10",
@@ -90,7 +108,9 @@
    "title": "المصادر وتدوين المعلومات وطرق النقل والمكتبة",
    "mc": 13,
    "tf": 0,
-   "para": "٥–٧"
+   "para": "٥–٧",
+   "en": "Sources, recording information, ways of quoting, and the library",
+   "fr": "Les sources, la prise de notes, les modes de citation et la bibliothèque"
   },
   {
    "id": "B11",
@@ -98,7 +118,9 @@
    "title": "الاقتباس والهوامش والتوثيق",
    "mc": 8,
    "tf": 0,
-   "para": "٨"
+   "para": "٨",
+   "en": "Quotation, footnotes and referencing",
+   "fr": "La citation, les notes de bas de page et le référencement"
   },
   {
    "id": "B12",
@@ -106,21 +128,27 @@
    "title": "العلامات الإملائية",
    "mc": 6,
    "tf": 0,
-   "para": "٩"
+   "para": "٩",
+   "en": "Punctuation marks",
+   "fr": "La ponctuation"
   },
   {
    "id": "B13",
    "ch": 3,
    "title": "كتابة المسودة وتنقيحها ومقدمة البحث",
    "mc": 5,
-   "tf": 0
+   "tf": 0,
+   "en": "Writing and revising the draft, and the introduction",
+   "fr": "La rédaction et la révision du brouillon, et l'introduction"
   },
   {
    "id": "B14",
    "ch": 3,
    "title": "الخلاصة والاستنتاجات والتوصيات والملاحق والمراجعة النهائية",
    "mc": 6,
-   "tf": 0
+   "tf": 0,
+   "en": "Summary, conclusions, recommendations, appendices and final review",
+   "fr": "Résumé, conclusions, recommandations, annexes et relecture finale"
   }
  ],
  "questions": [

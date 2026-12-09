@@ -47,8 +47,8 @@
     var BW = M.bookWord || { ar: 'الكراس', en: 'booklet' };
     var where = function (s) {
       var parts = [];
-      if (s.para) parts.push((ar ? 'الفقرة ' : 'para. ') + s.para + (s.sub ? ' ' + s.sub : ''));
-      if (s.pages) parts.push((ar ? 'ص ' : 'pp. ') + s.pages);
+      if (s.para) parts.push((ar ? 'الفقرة ' : 'para. ') + N.refLat(s.para) + (s.sub ? ' ' + N.refLat(s.sub) : ''));
+      if (s.pages) parts.push((ar ? 'ص ' : 'pp. ') + N.refLat(s.pages));
       return parts.length ? (ar ? BW.ar : cap(BW.en)) + ': ' + parts.join(' · ') : null;
     };
     document.title = N.t('progress') + ' — ' + (ar ? M.ar : M.en);
@@ -107,7 +107,7 @@
         var s = x.sec, part = x.done < x.total;
         row.appendChild(el('article', { class: 'card wcard' }, [
           el('p', { class: 'muted', style: 'font-size:13px', text: chName(String(s.ch)).split(' — ')[0] + (part ? (ar ? ' · قيد التقدّم ' + fmt(x.done) + ' من ' + fmt(x.total) : ' · in progress ' + x.done + ' of ' + x.total) : '') }),
-          el('h3', { lang: 'ar', text: s.title }),
+          el('h3', { text: N.secT(s) }),
           el('p', { class: 'sc' }, [el('b', { text: ar ? fmt(x.right) + ' من ' + fmt(x.done) + ' صحيحة' : x.right + ' of ' + x.done + ' right' }), el('span', { class: 'muted', text: ' · ' + pct(x.right / x.done * 100) })]),
           where(s) ? el('p', { class: 'muted', style: 'font-size:13.5px', text: where(s) }) : null,
           el('a', { class: 'btn' + (part ? ' pri' : ''), href: 'quiz.html?c=' + slug + '&mode=topic&s=' + s.id, text: part ? (ar ? 'أكمل الموضوع' : 'Finish the topic') : (ar ? 'أعد أسئلة الموضوع' : 'Redo this topic') })

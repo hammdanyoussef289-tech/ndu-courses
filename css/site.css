@@ -905,3 +905,16 @@ html[dir=rtl] .nclk{align-items:flex-start}
   .pit > .st{position:absolute;top:9px;inset-inline-end:10px}
   .pit:has(> .st) .tx > .n{padding-inline-end:84px}
 }
+/* language switcher: header list (desktop) and three buttons in the side menu */
+.lsw{position:relative;display:inline-flex}
+.lbtn{gap:6px;padding:0 12px}
+.lbtn span{font-size:13px;font-weight:700;letter-spacing:.02em}
+.lmenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:60;min-width:160px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,70,68,.18);display:flex;flex-direction:column;gap:2px}
+.lmenu[hidden]{display:none}
+.lmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink,#16232B);font:inherit;font-size:14.5px;text-align:start;cursor:pointer}
+.lmenu button:hover{background:#EEF4F3}
+.lmenu button.on{background:#E3F4F1;color:var(--deep);font-weight:700}
+.lmenu button.on::after{content:"✓"}
+.lrow{flex:1 1 100%;display:flex;gap:6px}
+.mfoot .lrow .btn{flex:1 1 0;min-width:0;padding-inline:6px;font-size:14px}
+.lrow .btn.on{background:var(--deep);border-color:var(--deep);color:#fff}

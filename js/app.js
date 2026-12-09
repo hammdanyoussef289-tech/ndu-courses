@@ -5,7 +5,7 @@
   var STR = {
     ar: {
       site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
-      langBtn: 'English', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', menu: 'القائمة', signOut: 'تسجيل الخروج', home: 'الرئيسية',
+      langBtn: 'English', langLabel: 'اللغة', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', menu: 'القائمة', signOut: 'تسجيل الخروج', home: 'الرئيسية',
       preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
       disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
@@ -19,7 +19,7 @@
     },
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
-      langBtn: 'عربي', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', menu: 'Menu', signOut: 'Sign out', home: 'Home',
+      langBtn: 'عربي', langLabel: 'Language', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', menu: 'Menu', signOut: 'Sign out', home: 'Home',
       preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
       disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
@@ -33,13 +33,75 @@
     }
   };
 
-  /* ── language ── */
-  var LANG = 'ar';
-  try { LANG = localStorage.getItem('ndu.lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  /* ── language ──
+     UI is what the reader chose: ar, en or fr. LANG is what the page code builds in: French pages are built
+     in English (the left-to-right branch of every page) and js/i18n-fr.js turns the English into French
+     before the page is painted. Course content (questions, PDFs, handbook) stays Arabic in every language. */
+  var UI = 'ar';
+  try { var sv = localStorage.getItem('ndu.lang'); UI = sv === 'en' || sv === 'fr' ? sv : 'ar'; } catch (e) {}
+  var LANG = UI === 'ar' ? 'ar' : 'en';
+  document.documentElement.lang = UI;
+  document.documentElement.dir = UI === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.classList.add('ui-' + UI);
+  if (UI === 'fr') {
+    var me = document.currentScript && document.currentScript.src;
+    document.write('<script src="js/i18n-fr.js' + (me && me.indexOf('?') > -1 ? me.slice(me.indexOf('?')) : '') + '"><\/script>');
+  }
+  var LANGS = [{ k: 'ar', n: 'العربية', s: 'ع' }, { k: 'en', n: 'English', s: 'EN' }, { k: 'fr', n: 'Français', s: 'FR' }];
   function t(k) { return STR[LANG][k]; }
+  // English labels for the Arabic example words offered under the search boxes (the search itself runs on the Arabic word)
+  var GLOSS = {
+    'مركز الثقل': 'Centre of gravity', 'الحالة النهائية': 'End state', 'خطوط العمليات': 'Lines of operation', 'الذروة': 'Culmination',
+    'الفروض': 'Hypotheses', 'العينة': 'Sample', 'الاقتباس': 'Quotation', 'المنهج الوصفي': 'Descriptive method',
+    'الإيجاز': 'Briefing', 'هيئة الأركان': 'Staff', 'السيطرة العملياتية': 'Operational control', 'الأوامر': 'Orders',
+    'التضخم': 'Inflation', 'الإعلام العسكري': 'Military media', 'مبدأ التمييز': 'Principle of distinction', 'الموازنة العامة': 'Public budget',
+    'كلاوزفيتز': 'Clausewitz', 'الاحتكاك': 'Friction', 'صن تزو': 'Sun Tzu', 'الحرب الهجينة': 'Hybrid warfare',
+    'الردع': 'Deterrence', 'العقيدة العسكرية': 'Military doctrine', 'الغايات والوسائل': 'Ends and means', 'الاستراتيجية الكبرى': 'Grand strategy',
+    'التخطيط الاستراتيجي': 'Strategic planning', 'إدارة المخاطر': 'Risk management', 'الميزانية': 'Budget', 'الحوكمة': 'Governance',
+    'خطة البحث': 'Research plan', 'المناقشة': 'Thesis defence', 'التوصيات': 'Recommendations'
+  };
+  function gloss(w) { return LANG === 'ar' ? w : GLOSS[w] || w; }
   function setLang(l) { try { localStorage.setItem('ndu.lang', l); } catch (e) {} location.reload(); }
+  // a text in the reader's language from an object with ar / en / fr (or titleAr-style) fields; Arabic when a translation is missing
+  function tx(o, arKey) {
+    if (!o) return '';
+    var ar = arKey ? o[arKey] : o.ar;
+    return UI === 'fr' ? (o.fr || o.en || ar) : UI === 'en' ? (o.en || ar) : ar;
+  }
+  // a bank section's title in the reader's language
+  function secT(s) { return s ? tx(s, 'title') : ''; }
+  // a bank reference written in Arabic (pages ١-١ إلى ١-٣, paragraphs ٣/أ و ب) for an English or French page
+  var ALET = { 'أ': 'a', 'ب': 'b', 'ج': 'c', 'د': 'd', 'ه': 'e', 'هـ': 'e', 'و': 'f', 'ز': 'g', 'ح': 'h', 'ط': 'i', 'ي': 'j', 'ك': 'k', 'ل': 'l', 'م': 'm' };
+  function refLat(v) {
+    if (LANG === 'ar' || v == null) return v;
+    return String(v).replace(/[٠-٩]/g, function (d) { return AR.indexOf(d); })
+      .replace(/\s+إلى\s+/g, ' to ').replace(/\s+و\s+/g, ' and ')
+      .replace(/(^|[\/–\s])(هـ|[أبجدهوزحطيكلم])(?=$|[\/–\s])/g, function (m, a, l) { return a + ALET[l]; });
+  }
+  // the language switcher: a button that opens a short list of the three languages
+  function langPick(cls) {
+    var cur = LANGS.filter(function (x) { return x.k === UI; })[0];
+    var list = el('div', { class: 'lmenu', role: 'menu', hidden: true }, LANGS.map(function (x) {
+      return el('button', { type: 'button', role: 'menuitemradio', 'aria-checked': x.k === UI ? 'true' : 'false', lang: x.k, dir: x.k === 'ar' ? 'rtl' : 'ltr', class: x.k === UI ? 'on' : null, text: x.n, onclick: function () { if (x.k !== UI) setLang(x.k); else hide(); } });
+    }));
+    var b = el('button', { type: 'button', class: 'nbtn ghost lbtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': STR[LANG].langLabel, title: STR[LANG].langLabel, html: ICON.globe }, [el('span', { lang: UI, text: cur.s })]);
+    function hide() { list.hidden = true; b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', out, true); document.removeEventListener('keydown', esc); }
+    function out(e) { if (!w.contains(e.target)) hide(); }
+    function esc(e) { if (e.key === 'Escape') { hide(); b.focus(); } }
+    b.addEventListener('click', function () {
+      if (!list.hidden) return hide();
+      list.hidden = false; b.setAttribute('aria-expanded', 'true');
+      document.addEventListener('click', out, true); document.addEventListener('keydown', esc);
+    });
+    var w = el('span', { class: 'lsw ' + (cls || '') }, [b, list]);
+    return w;
+  }
+  // the three languages side by side, for the side menu
+  function langRow() {
+    return el('div', { class: 'lrow', role: 'group', 'aria-label': STR[LANG].langLabel }, LANGS.map(function (x) {
+      return el('button', { type: 'button', class: 'btn' + (x.k === UI ? ' on' : ''), lang: x.k, 'aria-pressed': x.k === UI ? 'true' : 'false', text: x.n, onclick: function () { if (x.k !== UI) setLang(x.k); } });
+    }));
+  }
   var AR = '٠١٢٣٤٥٦٧٨٩';
   // Arabic counted nouns: 1 and 2 as words, 3–10 plural, 11–99 accusative singular, round hundreds singular
   var FORMS = {
@@ -63,7 +125,7 @@
   function pct2(x) { return fmt(r2(x).toFixed(2)) + (LANG === 'ar' ? '٪' : '%'); }
   function courseMeta(h, total) { return STR[LANG].hoursAcad(h) + ' · ' + pct2(h / total * 100) + ' ' + STR[LANG].ofGpa; }
   function semMeta(n, h, total) { return STR[LANG].courses(n) + ' · ' + STR[LANG].hoursAcad(h) + ' · ' + pct2(h / total * 100) + ' ' + STR[LANG].ofGpa; }
-  function pick(o, base) { return LANG === 'en' ? (o[base + 'en'] || o.en || o[base + 'ar'] || o.ar) : (o[base + 'ar'] || o.ar); }
+  function pick(o, base) { return LANG === 'en' ? (UI === 'fr' && (o[base + 'fr'] || o.fr)) || o[base + 'en'] || o.en || o[base + 'ar'] || o.ar : (o[base + 'ar'] || o.ar); }
 
   /* ── tiny DOM helper: text only, never HTML from data ── */
   // In Arabic a middle dot beside an Arabic-Indic digit reads as a zero (١ · ٥ looks like ١٠٥), so it becomes a comma there
@@ -106,6 +168,7 @@
     gpa: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2"/></svg>',
     cal: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
     home: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+    globe: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
   };
   // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
@@ -232,7 +295,7 @@
     var top = document.getElementById('top');
     if (!top) return;
     var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
-      el('button', { type: 'button', class: 'nbtn ghost hm', lang: LANG === 'ar' ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(LANG === 'ar' ? 'en' : 'ar'); } }),
+      langPick('hm'),
       el('a', { href: 'search.html', class: 'nbtn ghost icon' + (active === 'search' ? ' on' : ''), 'aria-label': t('search'), title: t('search'), 'aria-current': active === 'search' ? 'page' : null, html: ICON.search }),
       el('a', { href: 'progress.html', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
     ]);
@@ -291,7 +354,7 @@
         ]), true)
       ]),
       el('div', { class: 'mfoot' }, [
-        el('button', { type: 'button', class: 'btn', lang: A ? 'en' : 'ar', text: t('langBtn'), onclick: function () { setLang(A ? 'en' : 'ar'); } }),
+        langRow(),
         sb ? el('a', { class: 'btn pri macct', href: 'login.html', text: t('signIn') }) : null
       ])
     ]);
@@ -334,7 +397,7 @@
   }
 
   window.NDU = {
-    LANG: LANG, t: t, fmt: fmt, countAr: countAr, chNo: chNo, marked: marked, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
+    LANG: LANG, UI: UI, gloss: gloss, tx: tx, secT: secT, refLat: refLat, t: t, fmt: fmt, countAr: countAr, chNo: chNo, marked: marked, pct: pct, r2: r2, pct2: pct2, courseMeta: courseMeta, semMeta: semMeta, pick: pick, el: el, ICON: ICON, qs: qs,
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     header: header, footer: footer, localNote: localNote

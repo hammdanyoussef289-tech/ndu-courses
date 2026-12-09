@@ -51,7 +51,7 @@
   ]));
   ph.appendChild(el('div', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.pill }), el('span', { class: 'code', text: N.t('program') })]));
   ph.appendChild(el('h1', { class: 'h-font', text: T.h1 }));
-  ph.appendChild(ar ? el('p', { class: 'alt', lang: 'en', text: T.alt }) : el('p', { class: 'alt ar', lang: 'ar', dir: 'rtl', style: 'text-align:left', text: T.alt }));
+  if (ar) ph.appendChild(el('p', { class: 'alt', lang: 'en', text: T.alt }));
   ph.appendChild(el('p', { class: 'lead', text: T.lead }));
   var chips = el('ul', { class: 'chips' });
   ph.appendChild(chips);
