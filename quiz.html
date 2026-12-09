@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209u">
+<link rel="stylesheet" href="css/site.css?v=20261209v">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261209u"></script>
+<script src="js/app.js?v=20261209v"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -91,6 +91,10 @@
     }
     /* ── the keyboard: 1 to 4 (or ١ to ٤) choose an option, Enter goes on ── */
     var keyH = null;
+    // whether the student is working with the keyboard: only then is the focus frame moved to a button for them
+    var kbd = false;
+    document.addEventListener('keydown', function () { kbd = true; }, true);
+    document.addEventListener('pointerdown', function () { kbd = false; }, true);
     document.addEventListener('keydown', function (e) {
       if (!keyH || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       var t = e.target, tag = t && t.tagName;
@@ -223,7 +227,8 @@
       if (rv && rv.streak[q.id] === 1) tags.push(el('span', { class: 'qstreak', lang: N.UI, dir: 'auto', text: ar ? 'أجبت عنه صحيحاً مرة، بقيت مرة' : 'Answered right once, one more to go' }));
       var tools = qtools(q, true);
       card.appendChild(el('div', { class: 'qhead' }, [el('div', { class: 'qtags' }, tags), tools]));
-      card.appendChild(el('h2', { id: 'qtext', text: q.q }));
+      var qh = el('h2', { id: 'qtext', tabindex: '-1', text: q.q });
+      card.appendChild(qh);
       var list = el('ul', { class: 'opts', 'aria-labelledby': 'qtext' });
       var btns = [];
       opts.forEach(function (text, k) {
@@ -238,7 +243,9 @@
       if (i === 0) card.appendChild(khint(opts.length, ar ? 'للسؤال التالي' : 'for the next question'));
       var after = el('div');
       card.appendChild(after);
-      btns[0].focus({ preventScroll: true });
+      // the reading place moves to the new question (for a screen reader and the keyboard) without drawing any frame.
+      // Not to the first option: a phone draws its focus frame as if (a) were chosen, and Enter would choose it.
+      qh.focus({ preventScroll: true });
       var goNext = null;
       keyH = function (e) {
         var k = digit(e);
@@ -286,7 +293,7 @@
         card.appendChild(el('div', { class: 'qacts stick', lang: N.UI }, [nextBtn]));
         counter();
         if (!rv) topBox.querySelector('.bar i').style.width = ((queue.prior || 0) + i + 1) / (queue.topicTotal || queue.length) * 100 + '%';
-        nextBtn.focus({ preventScroll: true });
+        if (kbd) nextBtn.focus({ preventScroll: true }); // with the keyboard only: on a touch screen no frame appears
       }
     }
 
