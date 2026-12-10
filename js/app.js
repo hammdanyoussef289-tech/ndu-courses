@@ -6,8 +6,10 @@
     ar: {
       site: 'مكتبة المقررات', program: 'ماجستير العلوم العسكرية', uni: 'جامعة الملك سلمان للدفاع الوطني',
       langBtn: 'English', langLabel: 'اللغة', progress: 'تقدّمي', search: 'البحث في المقررات', signIn: 'تسجيل الدخول', menu: 'القائمة', signOut: 'تسجيل الخروج', home: 'الرئيسية',
-      preparedBy: 'إعداد', author: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش · الدورة (٥٣)',
+      preparedBy: 'إعداد', authorName: 'الرائد الطيران/ عبدالرحمن بن سعد الهريش', cohort: 'الدورة (٥٣)',
       disclaimer: 'جهد شخصي من المُعِدّ لزملائه الدارسين، وليس موقعاً رسمياً للجامعة.',
+      aboutH: 'عن الموقع', about: 'أُعدّ الموقع على الخطة الأكاديمية وكراسات المقررات المعتمدة، والمرجع النهائي هو المواد الرسمية للجامعة.',
+      fbAsk: 'لملاحظاتك:', fbLink: 'أرسل ملاحظة',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
       localMode: 'الموقع في وضع التجربة: الحسابات تُفعَّل بعد ربط قاعدة البيانات، وتقدّمك محفوظ على هذا الجهاز.',
       backCourse: 'العودة إلى صفحة المقرر', loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل البيانات. أعد تحميل الصفحة.',
@@ -20,8 +22,10 @@
     en: {
       site: 'Course Library', program: 'Master of Military Sciences', uni: 'King Salman University for National Defense',
       langBtn: 'عربي', langLabel: 'Language', progress: 'My progress', search: 'Search all courses', signIn: 'Sign in', menu: 'Menu', signOut: 'Sign out', home: 'Home',
-      preparedBy: 'Prepared by', author: 'Major Abdulrahman bin Saad Al-Huraish · Course 53',
+      preparedBy: 'Prepared by', authorName: 'Major Abdulrahman bin Saad Al-Huraish', cohort: 'Course 53',
       disclaimer: 'A personal effort by the author for fellow students, not an official university website.',
+      aboutH: 'About the site', about: 'Built on the academic plan and the approved course books; the university\'s official materials remain the final reference.',
+      fbAsk: 'Feedback:', fbLink: 'Send a note',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
       localMode: 'Trial mode: accounts switch on once the database is connected. Your progress is saved on this device.',
       backCourse: 'Back to the course page', loading: 'Loading…', loadErr: 'Could not load the data. Reload the page.',
@@ -473,16 +477,27 @@
     function close() { box.classList.remove('in'); document.documentElement.classList.remove('mopen'); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', key); setTimeout(function () { box.hidden = true; }, 220); btn.focus(); }
     btn.addEventListener('click', open);
   }
+  // the author's name; its last word never breaks across two lines (a line could break at the hyphen of Al-Huraish)
+  function authorEl(tag, cls) {
+    var s = t('authorName'), i = s.lastIndexOf(' ');
+    return el(tag, { class: cls }, [el('span', null, [s.slice(0, i + 1), el('span', { class: 'nw', translate: 'no', text: s.slice(i + 1) })])]);
+  }
+  // the footer of every page: who prepared the site, then «about the site» (what it is, what it rests on, where to send a note)
   function footer() {
     var f = document.getElementById('foot');
     if (!f) return;
     f.className = 'foot';
+    var fb = /(^|\/)feedback\.html$/.test(location.pathname);
     f.appendChild(el('div', { class: 'wrap' }, [
       el('div', { class: 'by' }, [
         el('img', { src: 'assets/img/crest-color.webp', alt: '', 'aria-hidden': 'true', width: '36', height: '38' }),
-        el('div', null, [el('div', { class: 'l', text: t('preparedBy') }), el('div', { class: 'n', text: t('author') })])
+        el('div', null, [el('div', { class: 'l', text: t('preparedBy') }), authorEl('div', 'n'), el('div', { class: 'c', text: t('cohort') })])
       ]),
-      el('p', { text: t('disclaimer') })
+      el('div', { class: 'fabout' }, [
+        el('div', { class: 'l', text: t('aboutH') }),
+        el('p', null, [t('disclaimer'), ' ', t('about'), ' ', t('fbAsk'), ' ',
+          el('a', { href: 'feedback.html', 'aria-current': fb ? 'page' : null, text: t('fbLink') }), '.'])
+      ])
     ]));
   }
   function localNote(container) {
@@ -569,7 +584,7 @@
     getJSON: getJSON, courses: courses, courseBySlug: courseBySlug,
     sb: function () { return sb; }, lib: lib, user: user, answers: answers, saveAnswer: saveAnswer, review: review, record: record, stats: stats,
     flags: flags, saveExam: saveExam, lastExam: lastExam,
-    header: header, footer: footer, localNote: localNote
+    header: header, footer: footer, localNote: localNote, authorEl: authorEl
   };
   document.addEventListener('DOMContentLoaded', function () { footer(); });
 })();

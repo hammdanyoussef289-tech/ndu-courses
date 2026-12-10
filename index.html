@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0A4644">
 <title>مكتبة المقررات — ماجستير العلوم العسكرية</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210b">
+<link rel="stylesheet" href="css/site.css?v=20261210c">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261210b"></script>
-<script src="js/schedule.js?v=20261210b"></script>
-<script src="js/plan.js?v=20261210b"></script>
+<script src="js/app.js?v=20261210c"></script>
+<script src="js/schedule.js?v=20261210c"></script>
+<script src="js/plan.js?v=20261210c"></script>
 </head>
 <body class="home">
 <header id="top"></header>
@@ -30,6 +30,8 @@
   var T = ar ? {
     eyebrow: 'ماجستير العلوم العسكرية · الدورة (٥٣)', h1: 'مكتبة المقررات',
     lead: 'كل مقرر في مكان واحد: ملخصات وأدلة للتنزيل، وبنوك أسئلة تفاعلية يُحفظ فيها تقدّمك، وبحث في كل كلمة.',
+    wlH: 'أهلاً بزملاء الدورة ٥٣', wlX: 'إغلاق الترحيب',
+    wlP: 'جُمعت هنا مقررات الماجستير في مكان واحد: ملخصات للتنزيل، وبنوك أسئلة تحفظ تقدّمك، وبحث في كل كلمة. الموقع جهد شخصي لتيسير المذاكرة، وليس منصة رسمية للجامعة. بالتوفيق للجميع.',
     ph: 'ابحث عن أي كلمة', go: 'ابحث', try: 'جرّب:',
     sCourses: 'مقررات متاحة', sQ: 'سؤال تفاعلي', sF: 'ملف للتنزيل', sP: 'صفحة مفهرسة للبحث',
     cont: 'تابع من حيث توقفت', contGo: 'افتح المقرر', open: 'ادخل المقرر', soon: 'قريباً',
@@ -41,6 +43,8 @@
   } : {
     eyebrow: 'Master of Military Sciences · Course 53', h1: 'Course Library',
     lead: 'Every course in one place: summaries and guides to download, interactive question banks that save your progress, and search across every word.',
+    wlH: 'Welcome, colleagues of Course 53', wlX: 'Close the welcome',
+    wlP: 'All the master\'s courses are here in one place: summaries to download, question banks that save your progress, and search across every word. This is a personal study aid, not an official university platform. Best of luck to all.',
     ph: 'Search any word', go: 'Search', try: 'Try:',
     sCourses: 'courses available', sQ: 'interactive questions', sF: 'files to download', sP: 'pages indexed for search',
     cont: 'Pick up where you left off', contGo: 'Open the course', open: 'Open the course', soon: 'Coming soon',
@@ -55,7 +59,8 @@
   var hh = document.getElementById('hh');
   hh.appendChild(el('p', { class: 'eyebrow' }, [el('span', { class: 'pill-mint', text: T.eyebrow })]));
   hh.appendChild(el('h1', { class: 'h-font', id: 'hh-h1', text: T.h1 }));
-  hh.appendChild(el('p', { class: 'lead', text: T.lead }));
+  var lead = el('p', { class: 'lead', text: T.lead });
+  hh.appendChild(welcome() || lead);
   var qIn = el('input', { type: 'search', name: 'q', class: 'sq', dir: 'auto', autocomplete: 'off', enterkeyhint: 'search', placeholder: T.ph, 'aria-label': N.t('search') });
   hh.appendChild(el('form', { class: 'sform big', role: 'search', action: 'search.html', method: 'get' }, [
     el('span', { class: 'sbox' }, [el('span', { class: 'sic', html: N.ICON.search }), qIn]),
@@ -73,6 +78,35 @@
     return b;
   });
   function stat(k, v) { statB[k].textContent = v; statB[k].parentNode.classList.remove('ph'); }
+
+  /* ── the author's welcome, on this device's first visit to the home page: it stands in for the line under the
+     title (it says the same and more) and stays through that visit (a reload or a change of language included)
+     until its ✕ is pressed. It never comes back after that visit. localStorage ndu.welcome: seen | closed;
+     sessionStorage ndu.welcome marks the visit in which it first appeared. ── */
+  function welcome() {
+    var K = 'ndu.welcome', on = false;
+    try {
+      var v = localStorage.getItem(K);
+      if (!v) { localStorage.setItem(K, 'seen'); sessionStorage.setItem(K, '1'); on = true; }
+      else on = v === 'seen' && sessionStorage.getItem(K) === '1';
+    } catch (e) {}
+    if (!on) return null;
+    var box = el('section', { class: 'welcome', 'aria-labelledby': 'wl-h' }, [
+      el('h2', { class: 'h-font', id: 'wl-h', text: T.wlH }),
+      el('p', { text: T.wlP }),
+      N.authorEl('p', 'wl-by'),
+      el('button', { type: 'button', class: 'wl-x', 'aria-label': T.wlX, title: T.wlX, html: N.ICON.close, onclick: function () {
+        try { localStorage.setItem(K, 'closed'); sessionStorage.removeItem(K); } catch (e) {}
+        box.classList.add('out');
+        setTimeout(function () {
+          box.replaceWith(lead);
+          lead.setAttribute('tabindex', '-1'); // the reader's place moves to the line that took the welcome's place
+          lead.focus({ preventScroll: true });
+        }, 180);
+      } })
+    ]);
+    return box;
+  }
 
   /* ── new-file notice bar: reads data/notices.json, newest first; a closed notice stays closed on this device ── */
   (function () {

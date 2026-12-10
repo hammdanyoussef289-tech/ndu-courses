@@ -350,7 +350,7 @@
 "linking the discussion points to the set readings, the quality of your points, the accuracy of your conclusions, drawing on what you know, and openness to other views.": "relier les points de discussion aux lectures prescrites, la qualité de vos interventions, la justesse de vos conclusions, la mobilisation de vos connaissances et l'ouverture aux autres points de vue.",
 "Loading…": "Chargement…",
 "Macroeconomics": "Macroéconomie",
-"Major Abdulrahman bin Saad Al-Huraish": "Commandant Abdulrahman bin Saad Al-Huraish",
+"Major Abdulrahman bin Saad": "Commandant Abdulrahman bin Saad",
 "Management by objectives": "Management par objectifs",
 "Mark": "Note",
 "Marking of the research": "Correction de la recherche",
@@ -1177,5 +1177,11 @@
 "equal to {0} on the grade scale": "soit {0} sur le barème des lettres",
 "· My readiness for the exam, flag a question, add to my calendar": "· Ma préparation à l'examen, marquer une question, ajouter à mon agenda",
 "Choose an answer to see the explanation here": "Choisissez une réponse pour voir son explication ici",
-"Close": "Fermer"
+"Close": "Fermer",
+"About the site": "À propos du site",
+"Built on the academic plan and the approved course books; the university's official materials remain the final reference.": "Conçu à partir du plan académique et des livrets de cours approuvés ; les documents officiels de l'université restent la référence finale.",
+"Feedback:": "Vos remarques :",
+"Welcome, colleagues of Course {0}": "Bienvenue aux camarades de la promotion {0}",
+"All the master's courses are here in one place: summaries to download, question banks that save your progress, and search across every word. This is a personal study aid, not an official university platform. Best of luck to all.": "Tous les cours du master sont réunis ici : résumés à télécharger, banques de questions qui enregistrent votre progression, et recherche dans chaque mot. Ce site est une aide personnelle à la révision, et non une plateforme officielle de l'université. Bonne réussite à tous.",
+"Close the welcome": "Fermer le message d'accueil"
 }

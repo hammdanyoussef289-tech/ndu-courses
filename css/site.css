@@ -278,12 +278,21 @@ a.ccard:hover{border-color:var(--teal);color:var(--ink)}
 
 /* footer */
 .foot{background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding-top:22px;padding-bottom:22px}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 24px;padding-top:22px;padding-bottom:22px}
 .foot .by{display:flex;align-items:center;gap:12px;line-height:1.5}
 .foot .by img{width:36px;height:auto}
 .foot .by .l{font-size:13px;color:var(--mut)}
 .foot .by .n{font-weight:700}
+.foot .by .c{font-size:13px;color:var(--mut)}
 .foot p{margin:0;max-width:56ch;font-size:13.5px;color:var(--mut)}
+/* «about the site»: beside the author on wide screens, under it (after a thin line) on phones */
+.foot .fabout{flex:0 1 60ch;min-width:0;line-height:1.5}
+.foot .fabout .l{font-size:13px;color:var(--mut)}
+.foot .fabout p{margin-top:4px;max-width:60ch;line-height:1.75}
+html[dir=ltr] .foot .fabout p{line-height:1.6}
+.foot .fabout a{font-weight:700;color:var(--link);text-underline-offset:3px;white-space:nowrap}
+.nw{white-space:nowrap}
+@media (max-width:760px){.foot .fabout{flex-basis:100%;padding-top:14px;border-top:1px solid var(--line-2)}}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:700;text-decoration:none}
 .back svg{width:18px;height:18px}
 .loading{padding:40px 0;text-align:center;color:var(--mut)}
@@ -571,6 +580,18 @@ mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
 .hstat b{display:block;font-size:28px;font-weight:800;line-height:1.2;color:#fff}
 .hstat span{font-size:13px;color:#B9D9D3}
 @media (max-width:700px){.hstats{grid-template-columns:repeat(2,minmax(0,1fr))}.hstat b{font-size:24px}.home-hero .wrap{padding-bottom:84px}}
+/* the author's welcome (index.html): first visit only, in place of the line under the title */
+.welcome{position:relative;margin:14px 0 0;max-width:640px;padding:14px 18px 16px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-inline-start:4px solid var(--mint);transition:opacity .18s,transform .18s}
+.welcome.out{opacity:0;transform:translateY(-6px)}
+.welcome h2{margin:0;padding-inline-end:40px;font-size:26px;line-height:1.5;color:var(--mint)}
+html[dir=ltr] .welcome h2{font-family:var(--body);font-weight:800;font-size:19px;line-height:1.4;padding-top:4px}
+.welcome p{margin:6px 0 0;color:#DDEDEA;font-size:16px;line-height:1.85}
+html[dir=ltr] .welcome p{font-size:15.5px;line-height:1.6}
+.welcome .wl-by{margin-top:12px;display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:700;line-height:1.5;color:#B9D9D3}
+.welcome .wl-by::before{content:"";flex:none;width:22px;height:2px;margin-top:calc(.75em - 1px);border-radius:2px;background:var(--mint)}
+.wl-x{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#DDEDEA;cursor:pointer;display:grid;place-items:center}
+.wl-x:hover{background:rgba(255,255,255,.1);color:#fff}
+.wl-x svg{width:18px;height:18px}
 body.home main.page{margin-top:-56px}
 .cont{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:18px 20px;text-decoration:none;color:var(--ink);border-inline-start:5px solid var(--mint)}
 .cont:hover{color:var(--ink)}
