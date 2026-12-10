@@ -70,6 +70,16 @@
     S.days.sort(function (x, y) { return x.i - y.i; });
     return S;
   }
+  // one study week on the page (the author's rule, 2026-12-10): a week's days (Sunday to Saturday) all stay, past ones too,
+  // while one of them is today or later. Once its last day is over (Thursday, as a rule) the whole week drops off by itself,
+  // and so does a day left over from an earlier week once it is over.
+  function thisWeek(S, d) {
+    var keep = {};
+    function wk(i) { return i - wday(i); }
+    S.days.forEach(function (D) { if (D.i >= d) keep[wk(D.i)] = 1; });
+    S.days = S.days.filter(function (D) { return keep[wk(D.i)]; });
+    return S;
+  }
   function pnames(it) {
     var w = ar ? ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة'] : null;
     if (ar) return it.p.length > 1 ? 'الفترتان ' + w[it.p[0]] + ' و' + w[it.p[it.p.length - 1]] : 'الفترة ' + w[it.p[0]];
@@ -183,7 +193,21 @@
   /* ── schedule.html: the week, one day at a time ── */
   function weekPage(main) {
     return N.getJSON('data/schedule.json?t=' + Math.floor(Date.now() / 6e5)).then(function (S0) {
-      var S = prep(S0), T = now(), pick = S.days.filter(function (D) { return D.i === T.d; })[0] || S.days.filter(function (D) { return D.i > T.d; })[0] || S.days[0];
+      var T = now(), S = thisWeek(prep(S0), T.d);
+      var wclk = el('b', { dir: 'ltr', text: hms(T.s) });
+      var clkLine = el('p', { class: 'wclk' }, [el('span', { text: (ar ? 'الآن بتوقيت الرياض: ' : 'Riyadh time now: ') + gdate(T.d) + ' · ' }), wclk]);
+      // a page left open past midnight loads again, so a week that has just ended drops off there too
+      function tickDay() { var t = now(); if (t.d !== T.d) { location.reload(); return null; } return t; }
+      if (!S.days.length) {
+        main.appendChild(el('div', { class: 'wtop' }, [clkLine]));
+        main.appendChild(el('div', { class: 'card wnone' }, [el('div', { class: 'nidle' }, [
+          el('b', { text: ar ? 'لم يُنشر جدول الأسبوع الجديد بعد' : 'The new week\'s schedule is not up yet' }),
+          el('span', { text: ar ? 'يظهر هنا حين يُضاف.' : 'It will show here once added.' })
+        ])]));
+        setInterval(function () { var t = tickDay(); if (t) wclk.textContent = hms(t.s); }, 1000);
+        return S;
+      }
+      var pick = S.days.filter(function (D) { return D.i === T.d; })[0] || S.days.filter(function (D) { return D.i > T.d; })[0] || S.days[0];
       var cur = S.days.indexOf(pick);
       var tabs = el('div', { class: 'wtabs', role: 'tablist' });
       var panel = el('div', { class: 'wpanel', role: 'tabpanel' });
@@ -195,8 +219,7 @@
           el('b', { text: DAY[wday(D.i)] }), el('span', { text: gdate(D.i, true).replace(/ [^ ]+$/, '') }), D.i === T.d ? el('i', { text: ar ? 'اليوم' : 'Today' }) : null
         ]));
       });
-      var wclk = el('b', { dir: 'ltr', text: hms(T.s) });
-      main.appendChild(el('div', { class: 'wtop' }, [el('p', { class: 'wclk' }, [el('span', { text: (ar ? 'الآن بتوقيت الرياض: ' : 'Riyadh time now: ') + gdate(T.d) + ' · ' }), wclk]), tabs]));
+      main.appendChild(el('div', { class: 'wtop' }, [clkLine, tabs]));
       main.appendChild(panel);
       main.appendChild(legend);
       main.appendChild(el('p', { class: 'wsrc muted', text: (ar ? 'المصدر: ' : 'Source: ') + S.source + (ar ? '. الأوقات بتوقيت الرياض.' : '. Times are Riyadh time.') }));
@@ -243,7 +266,7 @@
         });
       }
       show(cur);
-      setInterval(function () { wclk.textContent = hms(now().s); mark(); }, 1000);
+      setInterval(function () { var t = tickDay(); if (!t) return; wclk.textContent = hms(t.s); mark(); }, 1000);
       // phones: swipe between days (in Arabic the next day sits to the left)
       var x0 = null, y0 = null;
       panel.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });

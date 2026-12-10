@@ -851,6 +851,7 @@ window.NDU_FR = {
   "the main bank, and the {0} topics at the end of each chapter.": "la banque principale, et les {0} thèmes en fin de chaque chapitre.",
   "The media narrative": "Le récit médiatique",
   "The Military Media booklet chapter by chapter and paragraph by paragraph": "Le livret de Médias militaires chapitre par chapitre et paragraphe par paragraphe",
+  "The new week's schedule is not up yet": "Le programme de la nouvelle semaine n'est pas encore publié",
   "The nine theories of Chapter {0}, each with the phrase in the booklet that belongs to it alone.": "Les neuf théories du chapitre {0}, chacune avec l'expression du livret qui n'appartient qu'à elle.",
   "The note could not be sent right now. Please try again shortly.": "La note n'a pas pu être envoyée pour le moment. Veuillez réessayer bientôt.",
   "the official result is the one the college issues.": "le résultat officiel est celui que publie le collège.",

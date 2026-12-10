@@ -7,10 +7,10 @@
 <title>جدول الأسبوع — مكتبة المقررات</title>
 <meta name="description" content="جدول حصص الأسبوع الدراسي يوماً بيوم، مع الحصة الحالية والوقت المتبقي.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210a">
+<link rel="stylesheet" href="css/site.css?v=20261210b">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261210a"></script>
-<script src="js/schedule.js?v=20261210a"></script>
+<script src="js/app.js?v=20261210b"></script>
+<script src="js/schedule.js?v=20261210b"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -38,10 +38,13 @@
   document.getElementById('loading').textContent = N.t('loading');
   window.NDUSched.weekPage(main).then(function (S) {
     document.getElementById('loading').remove();
+    // the pill names only the week(s) still on the page (an ended week drops off, see schedule.js thisWeek)
     var wks = []; S.days.forEach(function (D) { var w = D.week || S.week; if (wks.indexOf(w) < 0) wks.push(w); }); wks.sort(function (a, b) { return a - b; });
-    pill.textContent = wks.length > 1
+    var sem = S.days.length ? S.days[0].sem || S.sem : S.sem;
+    if (!wks.length) pill.remove();
+    else pill.textContent = wks.length > 1
       ? (ar ? 'الأسبوعان ' + wks.map(N.fmt).join(' و') : 'Weeks ' + wks.join(' & '))
-      : (ar ? 'الفصل الأكاديمي ' + N.fmt(S.sem) + ' · الأسبوع ' + N.fmt(S.week) : 'Semester ' + S.sem + ' · week ' + S.week);
+      : (ar ? 'الفصل الأكاديمي ' + N.fmt(sem) + ' · الأسبوع ' + N.fmt(wks[0]) : 'Semester ' + sem + ' · week ' + wks[0]);
   }).catch(function () { document.getElementById('loading').textContent = N.t('loadErr'); });
 })();
 </script>

@@ -1,5 +1,5 @@
 {
- "source": "البرنامج الأسبوعي لبرنامج ماجستير العلوم العسكرية (٥٣)، الفصل الأكاديمي الثالث، الأسبوع ١٧؛ ويضاف إليه يوم الأربعاء ٩ ديسمبر من برنامج الأسبوع ١٦ (الفصل الثاني)",
+ "source": "البرنامج الأسبوعي لبرنامج ماجستير العلوم العسكرية (٥٣)، الفصل الأكاديمي الثالث، الأسبوع ١٧",
  "week": 17,
  "sem": 3,
  "tz": "Asia/Riyadh",
@@ -94,62 +94,6 @@
   }
  },
  "days": [
-  {
-   "date": "2026-12-09",
-   "dateH": "29/06/1448",
-   "week": 16,
-   "sem": 2,
-   "items": [
-    {
-     "p": [
-      1
-     ],
-     "c": "od",
-     "t": "منهجية التصميم العملياتي (تعلم تعاوني)",
-     "hall": "الفرق الأكاديمية"
-    },
-    {
-     "p": [
-      2
-     ],
-     "c": "od",
-     "t": "النهج العملياتي (إيجاز)",
-     "hall": "الفرق الأكاديمية"
-    },
-    {
-     "p": [
-      3
-     ],
-     "c": "od",
-     "t": "تطبيقات المقرر (إيجاز دراسة الحالة)",
-     "hall": "الفرق الأكاديمية"
-    },
-    {
-     "p": [
-      4
-     ],
-     "c": "od",
-     "t": "تطبيقات المقرر (إيجاز دراسة الحالة)",
-     "hall": "الفرق الأكاديمية"
-    },
-    {
-     "p": [
-      5
-     ],
-     "c": "od",
-     "t": "تطبيقات المقرر (إيجاز دراسة الحالة)",
-     "hall": "الفرق الأكاديمية"
-    },
-    {
-     "p": [
-      6
-     ],
-     "c": "od",
-     "t": "تطبيقات المقرر (إيجاز دراسة الحالة)",
-     "hall": "الفرق الأكاديمية"
-    }
-   ]
-  },
   {
    "date": "2026-12-13",
    "dateH": "04/07/1448",
@@ -492,14 +436,6 @@
    "en": "Command and control in joint operations",
    "fr": "Commandement et contrôle dans les opérations interarmées"
   },
-  "النهج العملياتي (إيجاز)": {
-   "en": "The operational approach (briefing)",
-   "fr": "L'approche opérationnelle (briefing)"
-  },
-  "تطبيقات المقرر (إيجاز دراسة الحالة)": {
-   "en": "Course applications (case study briefing)",
-   "fr": "Applications du cours (briefing d'étude de cas)"
-  },
   "تقديم المقرر": {
    "en": "Course introduction",
    "fr": "Présentation du cours"
@@ -528,17 +464,13 @@
    "en": "The concept of air operations, and command and control in joint air operations",
    "fr": "Le concept des opérations aériennes, et le commandement et contrôle dans les opérations aériennes interarmées"
   },
-  "منهجية التصميم العملياتي (تعلم تعاوني)": {
-   "en": "Operational design methodology (collaborative learning)",
-   "fr": "Méthodologie du design opérationnel (apprentissage collaboratif)"
-  },
   "استبانة مقرر الفن والتصميم العملياتي": {
    "en": "Operational Art and Design course survey",
    "fr": "Questionnaire d'évaluation du cours d'art opératif et design opérationnel"
   },
-  "البرنامج الأسبوعي لبرنامج ماجستير العلوم العسكرية (٥٣)، الفصل الأكاديمي الثالث، الأسبوع ١٧؛ ويضاف إليه يوم الأربعاء ٩ ديسمبر من برنامج الأسبوع ١٦ (الفصل الثاني)": {
-   "en": "Weekly programme of the Master of Military Sciences (53), semester 3, week 17; plus Wednesday 9 December from the week-16 programme (semester 2)",
-   "fr": "Programme hebdomadaire du master en sciences militaires (53), semestre 3, semaine 17 ; plus le mercredi 9 décembre, tiré du programme de la semaine 16 (semestre 2)"
+  "البرنامج الأسبوعي لبرنامج ماجستير العلوم العسكرية (٥٣)، الفصل الأكاديمي الثالث، الأسبوع ١٧": {
+   "en": "Weekly programme of the Master of Military Sciences (53), semester 3, week 17",
+   "fr": "Programme hebdomadaire du master en sciences militaires (53), semestre 3, semaine 17"
   }
  },
  "_i18nNote": "Each Arabic text shown in the schedule (topic, lecturer, hall, note, source) needs a line here with its English and French; a missing line falls back to Arabic."
