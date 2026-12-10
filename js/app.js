@@ -176,9 +176,12 @@
   // In RTL the forward arrow points left; the .flip class mirrors these LTR-drawn chevrons.
 
   /* ── data ── */
+  // The data files come from the browser's own copy while GitHub Pages counts it fresh (10 minutes), as the pages
+  // themselves do. Asking the server again on every page is what kept «loading» on screen; an edit to a bank or to
+  // the schedule now reaches a reader within 10 minutes (the home notices keep their own always-fresh address).
   var cache = {};
   function getJSON(url) {
-    if (!cache[url]) cache[url] = fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     return cache[url];
   }
   function courses() { return getJSON('data/courses.json'); }
@@ -216,8 +219,13 @@
     return libP;
   }
   // a sign-in saved on this device, under the key supabase-js uses (sb-<project>-auth-token)
+  function tokenKey() { return 'sb-' + new URL(cfg.SUPABASE_URL).hostname.split('.')[0] + '-auth-token'; }
   function signedHere() {
-    try { return !!localStorage.getItem('sb-' + new URL(cfg.SUPABASE_URL).hostname.split('.')[0] + '-auth-token'); } catch (e) { return false; }
+    try { return !!localStorage.getItem(tokenKey()); } catch (e) { return false; }
+  }
+  // the account of that sign-in, read from it without waiting for the library
+  function savedUid() {
+    try { var s = JSON.parse(localStorage.getItem(tokenKey()) || 'null'); return (s && s.user && s.user.id) || null; } catch (e) { return null; }
   }
   var sessionP = (ON && (window.supabase || signedHere()) ? lib() : Promise.resolve(null)).then(function (c) {
     return c ? c.auth.getSession().then(function (r) { return r.data.session; }) : null;
@@ -229,15 +237,34 @@
   function readLocal(course) { try { return JSON.parse(localStorage.getItem(localKey(course)) || '{}') || {}; } catch (e) { return {}; } }
   function writeLocal(course, map) { try { localStorage.setItem(localKey(course), JSON.stringify(map)); } catch (e) {} }
 
+  /* A copy of the account's answers kept on this device, per account and course key, so that a page draws at once
+     instead of waiting for the library and the account (that wait was the «loading» of a signed-in reader). It is
+     used only while recent (15 minutes, renewed by every page that reads or saves): after a break, or work on
+     another device, the page waits for the account as before. The account's copy, when it arrives, is folded into
+     the same map, and the next page draws with it. Signing out deletes every copy. */
+  var MIRROR_MS = 15 * 60 * 1000;
+  function mKey(uid, course) { return 'ndu.m.' + uid + '.' + course; }
+  function readMirror(uid, course) {
+    try { var m = JSON.parse(localStorage.getItem(mKey(uid, course)) || 'null'); return m && m.a && Date.now() - m.t < MIRROR_MS ? m.a : null; } catch (e) { return null; }
+  }
+  function writeMirror(uid, course, map) { try { localStorage.setItem(mKey(uid, course), JSON.stringify({ t: Date.now(), a: map })); } catch (e) {} }
+  function dropMirrors() {
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ndu.m.') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  }
+  function signOut() { dropMirrors(); return sb.auth.signOut().then(function () { dropMirrors(); location.href = 'index.html'; }); }
+
   // answers map: { [questionId]: { c: correct(bool), ch: choice(string), n: attempts, at: iso } }
   var mem = {};
   function answers(course) {
     if (mem[course]) return mem[course];
-    mem[course] = user().then(function (u) {
+    var uid = ON && signedHere() ? savedUid() : null, mir = uid ? readMirror(uid, course) : null, who = null, got = false;
+    var fresh = user().then(function (u) {
+      who = u ? u.id : null;
       var local = readLocal(course);
       if (!u || !sb) return local;
       return sb.from('answers').select('question_id,choice,correct,attempts,updated_at').eq('course', course).then(function (r) {
         if (r.error) throw r.error;
+        got = true;
         var map = {};
         r.data.forEach(function (row) { map[row.question_id] = { c: row.correct, ch: row.choice, n: row.attempts, at: row.updated_at }; });
         // Answers given before signing in on this device are moved into the account once.
@@ -246,10 +273,26 @@
           if (!map[id]) { map[id] = local[id]; up.push(row(u, course, id, local[id])); }
         });
         if (up.length) sb.from('answers').upsert(up, { onConflict: 'user_id,course,question_id' }).then(function (res) { if (!res.error) writeLocal(course, {}); });
+        if (!mir) writeMirror(u.id, course, map);
         return map;
       }).catch(function () { return local; });
     });
-    return mem[course];
+    if (!mir) return (mem[course] = fresh);
+    // drawn from the copy; the account's copy is folded in when it comes (an answer given meanwhile is kept)
+    var since = Date.now(), mine = function (id) { return mir[id] && Date.parse(mir[id].at) >= since; };
+    fresh.then(function (map) {
+      if (who !== uid) { // signed out, or into another account, meanwhile: the copy is not theirs
+        dropMirrors();
+        Object.keys(mir).forEach(function (id) { delete mir[id]; });
+        Object.keys(map).forEach(function (id) { mir[id] = map[id]; });
+        return;
+      }
+      if (!got) return; // the account did not answer (no network): the copy stays as it is
+      Object.keys(mir).forEach(function (id) { if (!map[id] && !mine(id)) delete mir[id]; });
+      Object.keys(map).forEach(function (id) { if (!mine(id)) mir[id] = map[id]; });
+      writeMirror(uid, course, mir);
+    });
+    return (mem[course] = Promise.resolve(mir));
   }
   function row(u, course, id, a) {
     return { user_id: u.id, course: course, question_id: +id, choice: String(a.ch), correct: !!a.c, attempts: a.n || 1, updated_at: a.at || new Date().toISOString() };
@@ -260,7 +303,8 @@
       var a = { c: !!correct, ch: String(choice), n: (prev && prev.n ? prev.n : 0) + 1, at: new Date().toISOString() };
       map[id] = a;
       return user().then(function (u) {
-        if (!u || !sb) { writeLocal(course, map); return 'local'; }
+        if (!u || !sb) { var l = readLocal(course); l[id] = a; writeLocal(course, l); return 'local'; }
+        writeMirror(u.id, course, map);
         return sb.from('answers').upsert([row(u, course, id, a)], { onConflict: 'user_id,course,question_id' }).then(function (r) {
           if (r.error) { var l = readLocal(course); l[id] = a; writeLocal(course, l); return 'local'; }
           return 'cloud';
@@ -356,7 +400,7 @@
     if (ON) nav.appendChild(acct); // the sign-in button only shows once accounts are switched on
     user().then(function (u) {
       if (u) {
-        var b = el('button', { type: 'button', class: 'nbtn ghost hm', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } });
+        var b = el('button', { type: 'button', class: 'nbtn ghost hm', text: t('signOut'), onclick: signOut });
         nav.replaceChild(b, acct);
       }
     });
@@ -422,7 +466,7 @@
     });
     user().then(function (u) {
       var a = panel.querySelector('.macct'); if (!u || !a) return;
-      a.replaceWith(el('button', { type: 'button', class: 'btn', text: t('signOut'), onclick: function () { sb.auth.signOut().then(function () { location.href = 'index.html'; }); } }));
+      a.replaceWith(el('button', { type: 'button', class: 'btn', text: t('signOut'), onclick: signOut }));
     });
     function key(e) { if (e.key === 'Escape') close(); }
     function open() { box.hidden = false; document.documentElement.classList.add('mopen'); btn.setAttribute('aria-expanded', 'true'); requestAnimationFrame(function () { box.classList.add('in'); panel.focus(); }); document.addEventListener('keydown', key); }

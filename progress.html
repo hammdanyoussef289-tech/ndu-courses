@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0A4644">
 <title>تقدّمي — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261209w">
+<link rel="stylesheet" href="css/site.css?v=20261210a">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261209w"></script>
+<script src="js/app.js?v=20261210a"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -31,6 +31,8 @@
   document.getElementById('h1').textContent = N.t('progress');
   document.getElementById('loading').textContent = N.t('loading');
   var body = document.getElementById('body');
+  // the course's bank and your progress are asked for at once, not after the course list
+  N.getJSON('data/' + slug + '-bank.json').catch(function () { return null; }); N.answers(slug);
 
   N.courses().then(function (d) {
     // every course with a question bank; switch between them here

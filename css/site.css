@@ -287,6 +287,9 @@ a.ccard:hover{border-color:var(--teal);color:var(--ink)}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:700;text-decoration:none}
 .back svg{width:18px;height:18px}
 .loading{padding:40px 0;text-align:center;color:var(--mut)}
+/* «loading» appears only when the wait is long: a page whose data arrives within half a second never shows it */
+.loading,.hload{animation:ndu-late 1ms .5s both!important} /* not motion: kept when motion is reduced */
+@keyframes ndu-late{from{visibility:hidden}to{visibility:visible}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* academic calendar: home band and plan page */
