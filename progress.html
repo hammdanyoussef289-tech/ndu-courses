@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#0A4644">
 <title>تقدّمي — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210c">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261210c"></script>
+<script src="js/app.js?v=20261211a"></script>
 </head>
 <body>
 <header id="top"></header>
 <main class="page wrap" id="main" style="max-width:1040px;padding-top:18px;padding-bottom:56px">
   <a class="back" id="back" href="course.html?c=od"></a>
-  <h1 class="h-font" id="h1" style="margin:4px 0 0;font-size:38px;line-height:1.35;color:#0A4644"></h1>
+  <h1 class="h-font" id="h1" style="margin:4px 0 0;font-size:38px;line-height:1.35;color:var(--deep)"></h1>
   <p class="muted" id="sub" style="margin:0"></p>
   <div id="body"><p class="loading" id="loading"></p></div>
 </main>
@@ -85,7 +85,7 @@
     var ul = el('ul', { class: 'card plist' });
     Object.keys(bank.chapters).forEach(function (k) {
       var c = st.byCh[k];
-      var right = c.done ? [(ar ? fmt(c.done) + ' من ' + fmt(c.total) + ' · ' : c.done + ' of ' + c.total + ' · '), el('b', { style: 'color:#0D1F2D', text: (ar ? 'دقة ' : '') + pct(c.right / c.done * 100) + (ar ? '' : ' accuracy') })]
+      var right = c.done ? [(ar ? fmt(c.done) + ' من ' + fmt(c.total) + ' · ' : c.done + ' of ' + c.total + ' · '), el('b', { style: 'color:var(--ink)', text: (ar ? 'دقة ' : '') + pct(c.right / c.done * 100) + (ar ? '' : ' accuracy') })]
         : [(ar ? '٠ من ' + fmt(c.total) + ' · لم تبدأ بعد' : '0 of ' + c.total + ' · not started')];
       ul.appendChild(el('li', null, [
         el('div', { class: 'chrow' }, [el('span', { class: 'n', text: chName(k) }), el('span', { class: 'muted', style: 'font-size:14px' }, right)]),

@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0A4644">
 <title>صفحة المقرر — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210c">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261210c"></script>
-<script src="js/plan.js?v=20261210c"></script>
+<script src="js/app.js?v=20261211a"></script>
+<script src="js/plan.js?v=20261211a"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -163,7 +163,7 @@
             el('span', { class: 'tc' + (x.done === x.total ? ' done' : ''), text: fmt(x.done) + ' / ' + fmt(x.total) })
           ])]));
         });
-        topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + k, style: 'background:#F2FAF8;font-weight:700;color:#005E55' }, [
+        topics.appendChild(el('li', null, [el('a', { href: 'quiz.html?c=' + slug + '&mode=chapter&ch=' + k, style: 'background:var(--mint-faint);font-weight:700;color:var(--teal-ink)' }, [
           el('span', { text: ar ? 'اختبار الفصل كاملاً' : 'Full chapter test' }), el('span', { class: 'tc', text: fmt(c.total) + ' ' + (ar ? qNoun(c.total) : 'questions') })
         ])]));
         chl.appendChild(el('li', null, [el('details', null, [

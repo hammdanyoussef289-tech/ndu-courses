@@ -7,20 +7,21 @@
 <title>أرسل ملاحظة — مكتبة المقررات</title>
 <meta name="description" content="أرسل ملاحظتك أو اقتراحك أو خطأً لاحظته في الموقع إلى معدّ المحتوى مباشرة.">
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210c">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 <script src="js/config.js"></script>
 <script src="js/supabase.umd.js"></script>
-<script src="js/app.js?v=20261210c"></script>
+<script src="js/app.js?v=20261211a"></script>
 <style>
 .fb{max-width:620px}
-.fb .field select,.fb .field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #C9D3D8;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.fb .field select,.fb .field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--field-line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
 .fb .field select{min-height:48px}
 .fb .field textarea{min-height:170px;resize:vertical;line-height:1.7}
 .fb .kinds{display:flex;gap:8px;flex-wrap:wrap}
-.fb .kinds label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #C9D3D8;border-radius:999px;background:#fff;cursor:pointer;font-weight:600;font-size:15px}
-.fb .kinds input{accent-color:#008272;width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;appearance:auto;border:0}
+.fb .kinds label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--field-line);border-radius:999px;background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
+.fb .kinds input{accent-color:var(--teal);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;appearance:auto;border:0}
 .fb .kinds label{white-space:nowrap}
-.fb .kinds label:has(input:checked){border-color:#008272;background:#E3F6F1}
+.fb .kinds label:has(input:checked){border-color:var(--teal);background:#E3F6F1}
+:where(html[data-theme=dark]) .fb .kinds label:has(input:checked){background:var(--mint-soft)}
 .fb .cnt{font-size:13px;color:var(--mut);text-align:end;margin-top:4px}
 .fb{position:relative}.fb .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
 .fb .done{text-align:center;padding:28px 10px}

@@ -12,6 +12,7 @@
       fbAsk: 'لملاحظاتك:', fbLink: 'أرسل ملاحظة',
       localNote: 'تقدّمك محفوظ على هذا الجهاز فقط. سجّل الدخول ليُحفظ في حسابك وتجده على أي جهاز.',
       localMode: 'الموقع في وضع التجربة: الحسابات تُفعَّل بعد ربط قاعدة البيانات، وتقدّمك محفوظ على هذا الجهاز.',
+      theme: 'المظهر', themes: { light: 'نهاري', dark: 'ليلي', auto: 'تلقائي' }, themeAuto: 'تلقائي (حسب الجهاز)',
       backCourse: 'العودة إلى صفحة المقرر', loading: 'جارٍ التحميل…', loadErr: 'تعذّر تحميل البيانات. أعد تحميل الصفحة.',
       of: 'من', q: 'سؤال', qs: 'سؤالاً', topics: 'مواضيع', topic: 'موضوع', chapter: 'الفصل',
       hoursAcad: function (h) { return h === 1 ? 'ساعة أكاديمية واحدة' : h === 2 ? 'ساعتان أكاديميتان' : (h <= 10 ? fmt(h) + ' ساعات أكاديمية' : fmt(h) + ' ساعة أكاديمية'); },
@@ -28,6 +29,7 @@
       fbAsk: 'Feedback:', fbLink: 'Send a note',
       localNote: 'Your progress is saved on this device only. Sign in to keep it in your account on any device.',
       localMode: 'Trial mode: accounts switch on once the database is connected. Your progress is saved on this device.',
+      theme: 'Appearance', themes: { light: 'Light', dark: 'Dark', auto: 'Auto' }, themeAuto: 'Auto (follows the device)',
       backCourse: 'Back to the course page', loading: 'Loading…', loadErr: 'Could not load the data. Reload the page.',
       of: 'of', q: 'question', qs: 'questions', topics: 'topics', topic: 'topic', chapter: 'Chapter',
       hoursAcad: function (h) { return h + (h === 1 ? ' academic hour' : ' academic hours'); },
@@ -52,6 +54,39 @@
     document.write('<script src="js/i18n-fr.js' + (me && me.indexOf('?') > -1 ? me.slice(me.indexOf('?')) : '') + '"><\/script>');
   }
   var LANGS = [{ k: 'ar', n: 'العربية', s: 'ع' }, { k: 'en', n: 'English', s: 'EN' }, { k: 'fr', n: 'Français', s: 'FR' }];
+
+  /* ── appearance: day («نهاري»), night («ليلي») or automatic («تلقائي», the default: as the device is set) ──
+     The choice stays on this device (localStorage ndu.theme = light | dark; automatic leaves nothing). It is applied
+     here, in the <head>, before the page is painted, so a page never flashes white at night. On automatic the page
+     also follows the device when it changes (a phone that turns dark at sunset), and a choice made in one tab
+     reaches the site's other open tabs. The night colours are at the end of css/site.css. */
+  var THEMES = ['light', 'dark', 'auto'], THEME = 'auto', themeUI = [];
+  function themeOf(v) { return v === 'light' || v === 'dark' ? v : 'auto'; }
+  try { THEME = themeOf(localStorage.getItem('ndu.theme')); } catch (e) {}
+  var darkQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    var dark = THEME === 'dark' || (THEME === 'auto' && !!darkQ && darkQ.matches);
+    var h = document.documentElement;
+    if (h.getAttribute('data-theme') !== (dark ? 'dark' : 'light')) {
+      // the colours change at once: no fade on the elements that animate their colours
+      h.classList.add('theme-swap');
+      h.setAttribute('data-theme', dark ? 'dark' : 'light');
+      if (document.body) window.getComputedStyle(document.body).backgroundColor;
+      h.classList.remove('theme-swap');
+    }
+    themeUI.forEach(function (f) { f(); });
+  }
+  applyTheme();
+  if (darkQ) {
+    var onQ = function () { if (THEME === 'auto') applyTheme(); };
+    if (darkQ.addEventListener) darkQ.addEventListener('change', onQ); else if (darkQ.addListener) darkQ.addListener(onQ);
+  }
+  window.addEventListener('storage', function (e) { if (e.key === 'ndu.theme') { THEME = themeOf(e.newValue); applyTheme(); } });
+  function setTheme(v) {
+    THEME = themeOf(v);
+    try { if (THEME === 'auto') localStorage.removeItem('ndu.theme'); else localStorage.setItem('ndu.theme', THEME); } catch (e) {}
+    applyTheme();
+  }
   function t(k) { return STR[LANG][k]; }
   // English labels for the Arabic example words offered under the search boxes (the search itself runs on the Arabic word)
   var GLOSS = {
@@ -105,6 +140,42 @@
     return el('div', { class: 'lrow', role: 'group', 'aria-label': STR[LANG].langLabel }, LANGS.map(function (x) {
       return el('button', { type: 'button', class: 'btn' + (x.k === UI ? ' on' : ''), lang: x.k, 'aria-pressed': x.k === UI ? 'true' : 'false', text: x.n, onclick: function () { if (x.k !== UI) setLang(x.k); } });
     }));
+  }
+  function themeIcon(v) { return v === 'light' ? ICON.sun : v === 'dark' ? ICON.moon : ICON.auto; }
+  // the appearance: a button beside the languages in the header, with a short list (screens 1024px wide and more)
+  function themePick(cls) {
+    var T = STR[LANG], b = el('button', { type: 'button', class: 'nbtn ghost icon tbtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': T.theme, title: T.theme });
+    var items = THEMES.map(function (v) {
+      return el('button', { type: 'button', role: 'menuitemradio', 'data-v': v, html: themeIcon(v), onclick: function () { setTheme(v); hide(); b.focus(); } }, [el('span', { text: v === 'auto' ? T.themeAuto : T.themes[v] })]);
+    });
+    var list = el('div', { class: 'lmenu tmenu', role: 'menu', 'aria-label': T.theme, hidden: true }, items);
+    function hide() { list.hidden = true; b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', out, true); document.removeEventListener('keydown', esc); }
+    function out(e) { if (!w.contains(e.target)) hide(); }
+    function esc(e) { if (e.key === 'Escape') { hide(); b.focus(); } }
+    b.addEventListener('click', function () {
+      if (!list.hidden) return hide();
+      list.hidden = false; b.setAttribute('aria-expanded', 'true');
+      document.addEventListener('click', out, true); document.addEventListener('keydown', esc);
+    });
+    var w = el('span', { class: 'lsw ' + (cls || '') }, [b, list]);
+    themeUI.push(function () {
+      b.innerHTML = themeIcon(THEME);
+      items.forEach(function (x) { var on = x.getAttribute('data-v') === THEME; x.className = on ? 'on' : ''; x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    });
+    applyTheme();
+    return w;
+  }
+  // the same three choices side by side, in the side menu (every screen, and the only place on a phone)
+  function themeRow() {
+    var T = STR[LANG];
+    var bs = THEMES.map(function (v) {
+      return el('button', { type: 'button', class: 'btn', 'data-v': v, html: themeIcon(v), onclick: function () { setTheme(v); } }, [el('span', { text: T.themes[v] })]);
+    });
+    themeUI.push(function () {
+      bs.forEach(function (x) { var on = x.getAttribute('data-v') === THEME; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    });
+    applyTheme();
+    return el('div', { class: 'lrow trow', role: 'group', 'aria-label': T.theme }, bs);
   }
   var AR = '٠١٢٣٤٥٦٧٨٩';
   // Arabic counted nouns: 1 and 2 as words, 3–10 plural, 11–99 accusative singular, round hundreds singular
@@ -172,6 +243,9 @@
     gpa: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2"/></svg>',
     cal: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
     home: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+    sun: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    moon: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/></svg>',
+    auto: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
     globe: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     flag: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12.5l-2.5 4.5 2.5 4.5H5"/></svg>',
@@ -396,6 +470,7 @@
     if (!top) return;
     var nav = el('nav', { class: 'nav', 'aria-label': LANG === 'ar' ? 'الحساب واللغة' : 'Account and language' }, [
       langPick('hm'),
+      themePick('tsw'),
       el('a', { href: 'search.html', class: 'nbtn ghost icon' + (active === 'search' ? ' on' : ''), 'aria-label': t('search'), title: t('search'), 'aria-current': active === 'search' ? 'page' : null, html: ICON.search }),
       el('a', { href: 'progress.html', class: 'nbtn' + (active === 'progress' ? ' on' : ''), 'aria-current': active === 'progress' ? 'page' : null, html: ICON.user }, [t('progress')])
     ]);
@@ -454,6 +529,7 @@
         ]), true)
       ]),
       el('div', { class: 'mfoot' }, [
+        themeRow(),
         langRow(),
         ON ? el('a', { class: 'btn pri macct', href: 'login.html', text: t('signIn') }) : null
       ])

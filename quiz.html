@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0A4644">
 <title>بنك الأسئلة — مكتبة المقررات</title>
 <link rel="icon" href="assets/img/crest-color.png">
-<link rel="stylesheet" href="css/site.css?v=20261210c">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 <script src="js/config.js"></script>
-<script src="js/app.js?v=20261210c"></script>
+<script src="js/app.js?v=20261211a"></script>
 </head>
 <body>
 <header id="top"></header>
@@ -136,7 +136,7 @@
       head.appendChild(el('div', { style: 'margin-top:6px' }, [
         // the course name and the line under it, kept apart by a thin bar (the « · » dot was too small to see next to Arabic letters)
         el('p', { class: 'muted hsub', style: 'margin:0;font-size:14px' }, s2 ? [ar ? M.ar : M.en, ' ', el('span', { class: 'hsep', 'aria-hidden': 'true' }), ' ', s2] : [ar ? M.ar : M.en]),
-        el('h1', { class: 'h-font', lang: isAr ? 'ar' : null, style: 'margin:2px 0 0;font-size:34px;line-height:1.4;color:#0A4644', text: t })
+        el('h1', { class: 'h-font', lang: isAr ? 'ar' : null, style: 'margin:2px 0 0;font-size:34px;line-height:1.4;color:var(--deep)', text: t })
       ]));
       document.title = t + (ar ? ' — بنك الأسئلة' : ' — Question bank');
     }
